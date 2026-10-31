@@ -20,7 +20,7 @@ jobs:
         run: |
           lake update
           lake exe cache get || echo "Mathlib cache unavailable; continuing to source build."
-          lake build --keep-going
+          lake build
       - name: Hygiene scan
         if: always()
         working-directory: lean4

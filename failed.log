@@ -1,0 +1,138 @@
+﻿build	Build pinned Lean project	∩╗┐2026-10-31T15:09:14.0708147Z ##[group]Run lake update
+build	Build pinned Lean project	2026-10-31T15:09:14.0708453Z ^[[36;1mlake update^[[0m
+build	Build pinned Lean project	2026-10-31T15:09:14.0709035Z ^[[36;1mlake exe cache get || echo "Mathlib cache unavailable; continuing to source build."^[[0m
+build	Build pinned Lean project	2026-10-31T15:09:14.0709464Z ^[[36;1mlake build --keep-going^[[0m
+build	Build pinned Lean project	2026-10-31T15:09:14.0725187Z shell: /usr/bin/bash -e {0}
+build	Build pinned Lean project	2026-10-31T15:09:14.0725472Z ##[endgroup]
+build	Build pinned Lean project	2026-10-31T15:09:14.6811826Z info: downloading https://releases.lean-lang.org/lean4/v4.19.0/lean-4.19.0-linux.tar.zst
+build	Build pinned Lean project	2026-10-31T15:09:17.7460070Z info: installing /home/runner/.elan/toolchains/leanprover--lean4---v4.19.0
+build	Build pinned Lean project	2026-10-31T15:09:22.6945628Z info: curvatureFormalization: no previous manifest, creating one from scratch
+build	Build pinned Lean project	2026-10-31T15:10:08.1413242Z info: mathlib: cloning https://github.com/leanprover-community/mathlib4.git
+build	Build pinned Lean project	2026-10-31T15:10:08.1423162Z info: mathlib: checking out revision 'c44e0c8ee63ca166450922a373c7409c5d26b00b'
+build	Build pinned Lean project	2026-10-31T15:10:08.1429562Z info: toolchain not updated; already up-to-date
+build	Build pinned Lean project	2026-10-31T15:10:09.3290003Z info: plausible: cloning https://github.com/leanprover-community/plausible
+build	Build pinned Lean project	2026-10-31T15:10:09.3291455Z info: plausible: checking out revision '77e08eddc486491d7b9e470926b3dbe50319451a'
+build	Build pinned Lean project	2026-10-31T15:10:09.8445784Z info: LeanSearchClient: cloning https://github.com/leanprover-community/LeanSearchClient
+build	Build pinned Lean project	2026-10-31T15:10:09.8453998Z info: LeanSearchClient: checking out revision '25078369972d295301f5a1e53c3e5850cf6d9d4c'
+build	Build pinned Lean project	2026-10-31T15:10:10.4431282Z info: importGraph: cloning https://github.com/leanprover-community/import-graph
+build	Build pinned Lean project	2026-10-31T15:10:10.4442757Z info: importGraph: checking out revision 'e6a9f0f5ee3ccf7443a0070f92b62f8db12ae82b'
+build	Build pinned Lean project	2026-10-31T15:10:11.3819274Z info: proofwidgets: cloning https://github.com/leanprover-community/ProofWidgets4
+build	Build pinned Lean project	2026-10-31T15:10:11.3820631Z info: proofwidgets: checking out revision 'c4919189477c3221e6a204008998b0d724f49904'
+build	Build pinned Lean project	2026-10-31T15:10:13.0188887Z info: aesop: cloning https://github.com/leanprover-community/aesop
+build	Build pinned Lean project	2026-10-31T15:10:13.0206514Z info: aesop: checking out revision '5d50b08dedd7d69b3d9b3176e0d58a23af228884'
+build	Build pinned Lean project	2026-10-31T15:10:13.6238419Z info: Qq: cloning https://github.com/leanprover-community/quote4
+build	Build pinned Lean project	2026-10-31T15:10:13.6249912Z info: Qq: checking out revision 'fa4f7f15d97591a9cf3aa7724ba371c7fc6dda02'
+build	Build pinned Lean project	2026-10-31T15:10:17.3660664Z info: batteries: cloning https://github.com/leanprover-community/batteries
+build	Build pinned Lean project	2026-10-31T15:10:17.3661615Z info: batteries: checking out revision 'f5d04a9c4973d401c8c92500711518f7c656f034'
+build	Build pinned Lean project	2026-10-31T15:10:17.9117103Z info: Cli: cloning https://github.com/leanprover/lean4-cli
+build	Build pinned Lean project	2026-10-31T15:10:17.9118096Z info: Cli: checking out revision '02dbd02bc00ec4916e99b04b2245b30200e200d0'
+build	Build pinned Lean project	2026-10-31T15:10:17.9129720Z info: mathlib: running post-update hooks
+build	Build pinned Lean project	2026-10-31T15:10:18.2150479Z Γ£ö [2/12] Built Cache.Lean
+build	Build pinned Lean project	2026-10-31T15:10:18.3150031Z Γ£ö [3/12] Built Cache.Lean:c.o
+build	Build pinned Lean project	2026-10-31T15:10:19.8210027Z Γ£ö [4/12] Built Cache.IO
+build	Build pinned Lean project	2026-10-31T15:10:21.2219975Z Γ£ö [5/12] Built Cache.Hashing
+build	Build pinned Lean project	2026-10-31T15:10:23.0255676Z Γ£ö [6/12] Built Cache.Hashing:c.o
+build	Build pinned Lean project	2026-10-31T15:10:23.7263015Z Γ£ö [7/12] Built Cache.IO:c.o
+build	Build pinned Lean project	2026-10-31T15:10:24.2292204Z Γ£ö [8/12] Built Cache.Requests
+build	Build pinned Lean project	2026-10-31T15:10:25.2298889Z Γ£ö [9/12] Built Cache.Main
+build	Build pinned Lean project	2026-10-31T15:10:26.0306442Z Γ£ö [10/12] Built Cache.Requests:c.o
+build	Build pinned Lean project	2026-10-31T15:10:26.3312437Z Γ£ö [11/12] Built Cache.Main:c.o
+build	Build pinned Lean project	2026-10-31T15:10:26.9338547Z Γ£ö [12/12] Built cache
+build	Build pinned Lean project	2026-10-31T15:10:28.6540717Z   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+build	Build pinned Lean project	2026-10-31T15:10:28.6559195Z                                  Dload  Upload   Total   Spent    Left  Speed
+build	Build pinned Lean project	2026-10-31T15:10:28.6565913Z 
+build	Build pinned Lean project	2026-10-31T15:10:28.6579911Z   0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+build	Build pinned Lean project	2026-10-31T15:10:28.6598114Z   0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+build	Build pinned Lean project	2026-10-31T15:10:28.6614424Z 
+build	Build pinned Lean project	2026-10-31T15:10:28.6635170Z 100 1075k  100 1075k    0     0  3087k      0 --:--:-- --:--:-- --:--:-- 3087k
+build	Build pinned Lean project	2026-10-31T15:10:28.6649401Z 
+build	Build pinned Lean project	2026-10-31T15:10:28.6934442Z installing leantar 0.1.15
+build	Build pinned Lean project	2026-10-31T15:10:30.1281261Z Attempting to download 6641 file(s)
+build	Build pinned Lean project	2026-10-31T15:10:32.5089681Z 
+build	Build pinned Lean project	2026-10-31T15:10:32.6187802Z Downloaded: 1 file(s) [attempted 1/6641 = 0%]
+build	Build pinned Lean project	2026-10-31T15:10:32.7171356Z Downloaded: 47 file(s) [attempted 47/6641 = 0%]
+build	Build pinned Lean project	2026-10-31T15:10:32.8177643Z Downloaded: 119 file(s) [attempted 119/6641 = 1%]
+build	Build pinned Lean project	2026-10-31T15:10:32.9190457Z Downloaded: 198 file(s) [attempted 198/6641 = 2%]
+build	Build pinned Lean project	2026-10-31T15:10:33.0191968Z Downloaded: 278 file(s) [attempted 278/6641 = 4%]
+build	Build pinned Lean project	2026-10-31T15:10:33.1215856Z Downloaded: 357 file(s) [attempted 357/6641 = 5%]
+build	Build pinned Lean project	2026-10-31T15:10:33.2233855Z Downloaded: 449 file(s) [attempted 449/6641 = 6%]
+build	Build pinned Lean project	2026-10-31T15:10:33.3266357Z Downloaded: 539 file(s) [attempted 539/6641 = 8%]
+build	Build pinned Lean project	2026-10-31T15:10:33.4265192Z Downloaded: 627 file(s) [attempted 627/6641 = 9%]
+build	Build pinned Lean project	2026-10-31T15:10:33.5266924Z Downloaded: 715 file(s) [attempted 715/6641 = 10%]
+build	Build pinned Lean project	2026-10-31T15:10:33.6269946Z Downloaded: 807 file(s) [attempted 807/6641 = 12%]
+build	Build pinned Lean project	2026-10-31T15:10:33.7272912Z Downloaded: 897 file(s) [attempted 897/6641 = 13%]
+build	Build pinned Lean project	2026-10-31T15:10:33.8308082Z Downloaded: 983 file(s) [attempted 983/6641 = 14%]
+build	Build pinned Lean project	2026-10-31T15:10:33.9337386Z Downloaded: 1070 file(s) [attempted 1070/6641 = 16%]
+build	Build pinned Lean project	2026-10-31T15:10:34.0337130Z Downloaded: 1165 file(s) [attempted 1165/6641 = 17%]
+build	Build pinned Lean project	2026-10-31T15:10:34.1335475Z Downloaded: 1250 file(s) [attempted 1250/6641 = 18%]
+build	Build pinned Lean project	2026-10-31T15:10:34.2353062Z Downloaded: 1335 file(s) [attempted 1335/6641 = 20%]
+build	Build pinned Lean project	2026-10-31T15:10:34.3354805Z Downloaded: 1425 file(s) [attempted 1425/6641 = 21%]
+build	Build pinned Lean project	2026-10-31T15:10:34.4394419Z Downloaded: 1515 file(s) [attempted 1515/6641 = 22%]
+build	Build pinned Lean project	2026-10-31T15:10:34.5392983Z Downloaded: 1598 file(s) [attempted 1598/6641 = 24%]
+build	Build pinned Lean project	2026-10-31T15:10:34.6416639Z Downloaded: 1691 file(s) [attempted 1691/6641 = 25%]
+build	Build pinned Lean project	2026-10-31T15:10:34.7454636Z Downloaded: 1778 file(s) [attempted 1778/6641 = 26%]
+build	Build pinned Lean project	2026-10-31T15:10:34.8451187Z Downloaded: 1870 file(s) [attempted 1870/6641 = 28%]
+build	Build pinned Lean project	2026-10-31T15:10:34.9475377Z Downloaded: 1961 file(s) [attempted 1961/6641 = 29%]
+build	Build pinned Lean project	2026-10-31T15:10:35.0470410Z Downloaded: 2043 file(s) [attempted 2043/6641 = 30%]
+build	Build pinned Lean project	2026-10-31T15:10:35.1471714Z Downloaded: 2133 file(s) [attempted 2133/6641 = 32%]
+build	Build pinned Lean project	2026-10-31T15:10:35.2477364Z Downloaded: 2219 file(s) [attempted 2219/6641 = 33%]
+build	Build pinned Lean project	2026-10-31T15:10:35.3489236Z Downloaded: 2311 file(s) [attempted 2311/6641 = 34%]
+build	Build pinned Lean project	2026-10-31T15:10:35.4517897Z Downloaded: 2396 file(s) [attempted 2396/6641 = 36%]
+build	Build pinned Lean project	2026-10-31T15:10:35.5507039Z Downloaded: 2488 file(s) [attempted 2488/6641 = 37%]
+build	Build pinned Lean project	2026-10-31T15:10:35.6510232Z Downloaded: 2576 file(s) [attempted 2576/6641 = 38%]
+build	Build pinned Lean project	2026-10-31T15:10:35.7509784Z Downloaded: 2668 file(s) [attempted 2668/6641 = 40%]
+build	Build pinned Lean project	2026-10-31T15:10:35.8522993Z Downloaded: 2754 file(s) [attempted 2754/6641 = 41%]
+build	Build pinned Lean project	2026-10-31T15:10:35.9554792Z Downloaded: 2839 file(s) [attempted 2839/6641 = 42%]
+build	Build pinned Lean project	2026-10-31T15:10:36.0565178Z Downloaded: 2931 file(s) [attempted 2931/6641 = 44%]
+build	Build pinned Lean project	2026-10-31T15:10:36.1592595Z Downloaded: 3021 file(s) [attempted 3021/6641 = 45%]
+build	Build pinned Lean project	2026-10-31T15:10:36.2606861Z Downloaded: 3111 file(s) [attempted 3111/6641 = 46%]
+build	Build pinned Lean project	2026-10-31T15:10:36.3634042Z Downloaded: 3204 file(s) [attempted 3204/6641 = 48%]
+build	Build pinned Lean project	2026-10-31T15:10:36.4639366Z Downloaded: 3291 file(s) [attempted 3291/6641 = 49%]
+build	Build pinned Lean project	2026-10-31T15:10:36.5632029Z Downloaded: 3381 file(s) [attempted 3381/6641 = 50%]
+build	Build pinned Lean project	2026-10-31T15:10:36.6648177Z Downloaded: 3469 file(s) [attempted 3469/6641 = 52%]
+build	Build pinned Lean project	2026-10-31T15:10:36.7646655Z Downloaded: 3556 file(s) [attempted 3556/6641 = 53%]
+build	Build pinned Lean project	2026-10-31T15:10:36.8643844Z Downloaded: 3649 file(s) [attempted 3649/6641 = 54%]
+build	Build pinned Lean project	2026-10-31T15:10:36.9666424Z Downloaded: 3734 file(s) [attempted 3734/6641 = 56%]
+build	Build pinned Lean project	2026-10-31T15:10:37.0662785Z Downloaded: 3822 file(s) [attempted 3822/6641 = 57%]
+build	Build pinned Lean project	2026-10-31T15:10:37.1669620Z Downloaded: 3912 file(s) [attempted 3912/6641 = 58%]
+build	Build pinned Lean project	2026-10-31T15:10:37.2675732Z Downloaded: 4003 file(s) [attempted 4003/6641 = 60%]
+build	Build pinned Lean project	2026-10-31T15:10:37.3690150Z Downloaded: 4089 file(s) [attempted 4089/6641 = 61%]
+build	Build pinned Lean project	2026-10-31T15:10:37.4688047Z Downloaded: 4184 file(s) [attempted 4184/6641 = 63%]
+build	Build pinned Lean project	2026-10-31T15:10:37.5690053Z Downloaded: 4272 file(s) [attempted 4272/6641 = 64%]
+build	Build pinned Lean project	2026-10-31T15:10:37.6681588Z Downloaded: 4357 file(s) [attempted 4357/6641 = 65%]
+build	Build pinned Lean project	2026-10-31T15:10:37.7685690Z Downloaded: 4441 file(s) [attempted 4441/6641 = 66%]
+build	Build pinned Lean project	2026-10-31T15:10:37.8703598Z Downloaded: 4530 file(s) [attempted 4530/6641 = 68%]
+build	Build pinned Lean project	2026-10-31T15:10:37.9705683Z Downloaded: 4622 file(s) [attempted 4622/6641 = 69%]
+build	Build pinned Lean project	2026-10-31T15:10:38.0722002Z Downloaded: 4714 file(s) [attempted 4714/6641 = 70%]
+build	Build pinned Lean project	2026-10-31T15:10:38.1717738Z Downloaded: 4792 file(s) [attempted 4792/6641 = 72%]
+build	Build pinned Lean project	2026-10-31T15:10:38.2725726Z Downloaded: 4882 file(s) [attempted 4882/6641 = 73%]
+build	Build pinned Lean project	2026-10-31T15:10:38.3737935Z Downloaded: 4972 file(s) [attempted 4972/6641 = 74%]
+build	Build pinned Lean project	2026-10-31T15:10:38.4750259Z Downloaded: 5065 file(s) [attempted 5065/6641 = 76%]
+build	Build pinned Lean project	2026-10-31T15:10:38.5757703Z Downloaded: 5152 file(s) [attempted 5152/6641 = 77%]
+build	Build pinned Lean project	2026-10-31T15:10:38.6768420Z Downloaded: 5238 file(s) [attempted 5238/6641 = 78%]
+build	Build pinned Lean project	2026-10-31T15:10:38.7787048Z Downloaded: 5330 file(s) [attempted 5330/6641 = 80%]
+build	Build pinned Lean project	2026-10-31T15:10:38.8840931Z Downloaded: 5422 file(s) [attempted 5422/6641 = 81%]
+build	Build pinned Lean project	2026-10-31T15:10:38.9843329Z Downloaded: 5512 file(s) [attempted 5512/6641 = 82%]
+build	Build pinned Lean project	2026-10-31T15:10:39.0846498Z Downloaded: 5600 file(s) [attempted 5600/6641 = 84%]
+build	Build pinned Lean project	2026-10-31T15:10:39.1856677Z Downloaded: 5690 file(s) [attempted 5690/6641 = 85%]
+build	Build pinned Lean project	2026-10-31T15:10:39.2916203Z Downloaded: 5782 file(s) [attempted 5782/6641 = 87%]
+build	Build pinned Lean project	2026-10-31T15:10:39.3949793Z Downloaded: 5870 file(s) [attempted 5870/6641 = 88%]
+build	Build pinned Lean project	2026-10-31T15:10:39.4961167Z Downloaded: 5962 file(s) [attempted 5962/6641 = 89%]
+build	Build pinned Lean project	2026-10-31T15:10:39.5955278Z Downloaded: 6054 file(s) [attempted 6054/6641 = 91%]
+build	Build pinned Lean project	2026-10-31T15:10:39.6956755Z Downloaded: 6140 file(s) [attempted 6140/6641 = 92%]
+build	Build pinned Lean project	2026-10-31T15:10:39.7951260Z Downloaded: 6225 file(s) [attempted 6225/6641 = 93%]
+build	Build pinned Lean project	2026-10-31T15:10:39.8968209Z Downloaded: 6316 file(s) [attempted 6316/6641 = 95%]
+build	Build pinned Lean project	2026-10-31T15:10:39.9988760Z Downloaded: 6405 file(s) [attempted 6405/6641 = 96%]
+build	Build pinned Lean project	2026-10-31T15:10:40.0989123Z Downloaded: 6490 file(s) [attempted 6490/6641 = 97%]
+build	Build pinned Lean project	2026-10-31T15:10:40.1999775Z Downloaded: 6575 file(s) [attempted 6575/6641 = 99%]
+build	Build pinned Lean project	2026-10-31T15:10:40.2000686Z Downloaded: 6641 file(s) [attempted 6641/6641 = 100%] (100% success)
+build	Build pinned Lean project	2026-10-31T15:11:12.1081061Z Decompressing 6641 file(s)
+build	Build pinned Lean project	2026-10-31T15:11:12.1081581Z Unpacked in 31887 ms
+build	Build pinned Lean project	2026-10-31T15:11:12.1082056Z Completed successfully!
+build	Build pinned Lean project	2026-10-31T15:11:16.1365404Z No files to download
+build	Build pinned Lean project	2026-10-31T15:11:16.1366131Z Decompressing 6641 file(s)
+build	Build pinned Lean project	2026-10-31T15:11:16.1366576Z Unpacked in 771 ms
+build	Build pinned Lean project	2026-10-31T15:11:16.1368140Z Completed successfully!
+build	Build pinned Lean project	2026-10-31T15:11:16.2049735Z error: unknown long option '--keep-going'
+build	Build pinned Lean project	2026-10-31T15:11:16.2147890Z ##[error]Process completed with exit code 1.
+[0x7FF8C04D5150] ANOMALY: meaningless REX prefix used
