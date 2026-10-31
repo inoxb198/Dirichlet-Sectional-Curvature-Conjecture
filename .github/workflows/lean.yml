@@ -15,12 +15,27 @@ jobs:
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
           sh /tmp/elan-init.sh -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Build pinned Lean project
+      - name: Fetch Mathlib and cache
         working-directory: lean4
         run: |
           lake update
           lake exe cache get || echo "Mathlib cache unavailable; continuing to source build."
-          lake build
+      - name: Build every project module
+        working-directory: lean4
+        run: |
+          mods=$(find . -name '*.lean' -not -path './.lake/*' -not -name lakefile.lean -not -name Main.lean | sed 's|^\./||; s|\.lean$||; s|/|.|g; s|^|+|' | sort | tr '\n' ' ')
+          echo "Building $(echo $mods | wc -w) modules"
+          lake build $mods
+      - name: Verify every module produced an olean
+        working-directory: lean4
+        run: |
+          missing=0
+          for f in $(find . -name '*.lean' -not -path './.lake/*' -not -name lakefile.lean -not -name Main.lean); do
+            m=${f#./}; m=${m%.lean}
+            if [ -z "$(find .lake/build -path "*/$m.olean" | head -1)" ]; then echo "MISSING $m"; missing=1; fi
+          done
+          [ $missing -eq 0 ] && echo "All modules compiled"
+          exit $missing
       - name: Hygiene scan
         if: always()
         working-directory: lean4
