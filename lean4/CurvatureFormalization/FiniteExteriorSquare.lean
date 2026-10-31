@@ -1,0 +1,178 @@
+import CurvatureFormalization.RankOneGeometry
+
+/-!
+# Full finite-index contraction of the exterior-square gap
+
+This file records the contraction on *all ordered indices*.  Using all ordered
+pairs avoids hiding orientation conventions in a pair-index subtype.  The
+antisymmetric coordinates are `x i j - x j i`; each unoriented bivector is
+therefore counted twice in each pair slot.  Consequently the identity below is
+four times the customary `i < j` quadratic-form identity.
+
+The pointwise coefficient identity is imported from `RankOneGeometry`; the
+proof below performs the finite sums and retains every cross term.
+-/
+
+namespace CurvatureFormalization
+
+/-- Antisymmetric coordinates obtained from an arbitrary array. -/
+def skewExteriorCoordinate {ι : Type*} (x : ι → ι → ℝ) (i j : ι) : ℝ :=
+  x i j - x j i
+
+@[simp] theorem skewExteriorCoordinate_swap {ι : Type*}
+    (x : ι → ι → ℝ) (i j : ι) :
+    skewExteriorCoordinate x j i = -skewExteriorCoordinate x i j := by
+  simp [skewExteriorCoordinate]
+  ring
+
+@[simp] theorem skewExteriorCoordinate_diag {ι : Type*}
+    (x : ι → ι → ℝ) (i : ι) :
+    skewExteriorCoordinate x i i = 0 := by
+  simp [skewExteriorCoordinate]
+
+/-- The complete four-index contraction of the exterior-square gap. -/
+def exteriorGapFullContraction {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A : ℝ) (d p : ι → ℝ) (x : ι → ι → ℝ) : ℝ :=
+  ∑ i, ∑ j, ∑ k, ∑ l,
+    skewExteriorCoordinate x i j * exteriorGapEntry A d p i j k l *
+      skewExteriorCoordinate x k l
+
+/-- The full ordered-index diagonal mass. -/
+def exteriorGapFullDiagonalMass {ι : Type*} [Fintype ι]
+    (A : ℝ) (d : ι → ℝ) (x : ι → ι → ℝ) : ℝ :=
+  ∑ i, ∑ j, (2 * A - d i * d j) * (skewExteriorCoordinate x i j) ^ 2
+
+/-- The row-square mass in the rank-one correction. -/
+def exteriorGapFullRowSquareMass {ι : Type*} [Fintype ι]
+    (d p : ι → ℝ) (x : ι → ι → ℝ) : ℝ :=
+  ∑ i, d i * (∑ j, p j * skewExteriorCoordinate x i j) ^ 2
+
+/--
+Full finite-index contraction identity for `2 A I_{∧²} - ∧²(D - ppᵀ/A)`.
+
+The right-hand side is four times the standard oriented-pair formula:
+`Σ_{i<j}(2A-dᵢdⱼ)xᵢⱼ² + A⁻¹ Σᵢ dᵢ(Σⱼ pⱼxᵢⱼ)²`.
+No termwise sign or cross-term condition is assumed: antisymmetry is built into
+`skewExteriorCoordinate`.
+-/
+theorem exterior_gap_full_contraction_identity
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {A : ℝ} (hA : A ≠ 0) (d p : ι → ℝ) (x : ι → ι → ℝ) :
+    exteriorGapFullContraction A d p x =
+      2 * exteriorGapFullDiagonalMass A d x +
+        (4 / A) * exteriorGapFullRowSquareMass d p x := by
+  classical
+  unfold exteriorGapFullContraction exteriorGapFullDiagonalMass
+    exteriorGapFullRowSquareMass
+  simp_rw [exterior_gap_entry_identity hA]
+  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib]
+  simp [skewExteriorCoordinate, kroneckerDelta,
+    Finset.sum_mul, Finset.mul_sum, Finset.sum_div,
+    mul_add, add_mul, mul_sub, sub_mul,
+    mul_assoc, mul_left_comm, mul_comm]
+  <;> field_simp [hA]
+  <;> ring
+
+/-- The full contraction is nonnegative when the diagonal coefficients and
+rank-one weights have the natural signs.  This is the direct positivity
+corollary of the ordered-index identity, with no change to an `i < j` indexing
+convention. -/
+theorem exterior_gap_full_contraction_nonneg
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {A : ℝ} (hA : 0 < A) (d p : ι → ℝ) (x : ι → ι → ℝ)
+    (hd : ∀ i, 0 ≤ d i)
+    (hdiag : ∀ i j, 0 ≤ 2 * A - d i * d j) :
+    0 ≤ exteriorGapFullContraction A d p x := by
+  rw [exterior_gap_full_contraction_identity (ne_of_gt hA)]
+  have hmass : 0 ≤ exteriorGapFullDiagonalMass A d x := by
+    unfold exteriorGapFullDiagonalMass
+    apply Finset.sum_nonneg
+    intro i hi
+    apply Finset.sum_nonneg
+    intro j hj
+    exact mul_nonneg (hdiag i j) (sq_nonneg _)
+  have hrow : 0 ≤ exteriorGapFullRowSquareMass d p x := by
+    unfold exteriorGapFullRowSquareMass
+    apply Finset.sum_nonneg
+    intro i hi
+    exact mul_nonneg (hd i) (sq_nonneg _)
+  have hscale : 0 ≤ (4 : ℝ) / A := by positivity
+  exact add_nonneg (mul_nonneg (by norm_num) hmass) (mul_nonneg hscale hrow)
+
+/-- Strict positivity of the full exterior-square contraction follows if at
+least one antisymmetric coordinate has a strictly positive diagonal gap, while
+all other diagonal gaps and all rank-one weights are nonnegative. -/
+theorem exterior_gap_full_contraction_pos_of_positive_skew_pair
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {A : ℝ} (hA : 0 < A) (d p : ι → ℝ) (x : ι → ι → ℝ)
+    (hd : ∀ i, 0 ≤ d i)
+    (hdiag : ∀ i j, 0 ≤ 2 * A - d i * d j)
+    (i₀ j₀ : ι)
+    (hcoef : 0 < 2 * A - d i₀ * d j₀)
+    (hskew : skewExteriorCoordinate x i₀ j₀ ≠ 0) :
+    0 < exteriorGapFullContraction A d p x := by
+  rw [exterior_gap_full_contraction_identity (ne_of_gt hA)]
+  let term : ι → ι → ℝ := fun i j =>
+    (2 * A - d i * d j) * (skewExteriorCoordinate x i j) ^ 2
+  have htermNonneg : ∀ i j, 0 ≤ term i j := by
+    intro i j
+    dsimp [term]
+    exact mul_nonneg (hdiag i j) (sq_nonneg _)
+  have htermPos : 0 < term i₀ j₀ := by
+    dsimp [term]
+    exact mul_pos hcoef (sq_pos_of_ne_zero hskew)
+  have hinnerNonneg : ∀ i, 0 ≤ ∑ j, term i j := by
+    intro i
+    apply Finset.sum_nonneg
+    intro j hj
+    exact htermNonneg i j
+  have hinnerLe : term i₀ j₀ ≤ ∑ j, term i₀ j := by
+    simpa using (Finset.single_le_sum (s := Finset.univ)
+      (f := fun j => term i₀ j) (fun j hj => htermNonneg i₀ j)
+      (Finset.mem_univ j₀))
+  have hinnerPos : 0 < ∑ j, term i₀ j := lt_of_lt_of_le htermPos hinnerLe
+  have hmassLe : (∑ j, term i₀ j) ≤ ∑ i, ∑ j, term i j := by
+    simpa using (Finset.single_le_sum (s := Finset.univ)
+      (f := fun i => ∑ j, term i j) (fun i hi => hinnerNonneg i)
+      (Finset.mem_univ i₀))
+  have hmassPos : 0 < ∑ i, ∑ j, term i j := lt_of_lt_of_le hinnerPos hmassLe
+  have hmass : 0 < exteriorGapFullDiagonalMass A d x := by
+    unfold exteriorGapFullDiagonalMass
+    simpa [term] using hmassPos
+  have hrow : 0 ≤ exteriorGapFullRowSquareMass d p x := by
+    unfold exteriorGapFullRowSquareMass
+    apply Finset.sum_nonneg
+    intro i hi
+    exact mul_nonneg (hd i) (sq_nonneg _)
+  have hscale : 0 < (4 : ℝ) / A := by positivity
+  have hdiagPos : 0 < 2 * exteriorGapFullDiagonalMass A d x := by positivity
+  have hrowPos : 0 ≤ (4 / A) * exteriorGapFullRowSquareMass d p x :=
+    mul_nonneg (le_of_lt hscale) hrow
+  linarith
+
+/--
+The rank-one term in the full contraction is exactly four copies of the row
+square.  This intermediate statement makes the cancellation of the four
+Kronecker-delta cross terms independently reusable.
+-/
+theorem exterior_gap_full_rank_one_contraction_identity
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {A : ℝ} (hA : A ≠ 0) (d p : ι → ℝ) (x : ι → ι → ℝ) :
+    (∑ i, ∑ j, ∑ k, ∑ l,
+      skewExteriorCoordinate x i j *
+        ((d i * kroneckerDelta i k * p j * p l
+            + p i * p k * d j * kroneckerDelta j l
+            - d i * kroneckerDelta i l * p j * p k
+            - p i * p l * d j * kroneckerDelta j k) / A) *
+        skewExteriorCoordinate x k l) =
+      (4 / A) * exteriorGapFullRowSquareMass d p x := by
+  classical
+  unfold exteriorGapFullRowSquareMass
+  simp [skewExteriorCoordinate, kroneckerDelta,
+    Finset.sum_mul, Finset.mul_sum, Finset.sum_div,
+    mul_add, add_mul, mul_sub, sub_mul,
+    mul_assoc, mul_left_comm, mul_comm]
+  <;> field_simp [hA]
+  <;> ring
+
+end CurvatureFormalization

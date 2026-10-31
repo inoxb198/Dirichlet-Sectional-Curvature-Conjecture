@@ -1,0 +1,247 @@
+import CurvatureFormalization.SmoothDirichletThirdVariationV18
+
+/-!
+# Explicit frame-plus-normal decomposition for the Dirichlet graph
+
+For the concrete graph frame `E_i = (e_i / sqrt(f(alpha_i), 1/sqrt(f(sum alpha)))`
+and the candidate timelike unit normal, this file gives *explicit coefficients*
+which decompose any ambient vector into its tangent-frame and normal components.
+The proof is coordinate algebra and uses the defining relation
+`A = f(sum alpha) - sum_i f(alpha_i)`.  Applied to the mixed second variation,
+these coefficients provide the first Gauss--Weingarten decomposition without
+an abstract inverse-Gram or spanning assumption.
+
+Differentiating the coefficient functions and the normal is still required to
+construct the full `GaussWeingartenVectorData` record; this file closes only
+the pointwise frame decomposition.
+-/
+
+namespace CurvatureFormalization
+
+/-- Coefficient of the timelike normal in the graph-frame decomposition. -/
+noncomputable def dirichletGraphNormalCoefficient {ι : Type*} [Fintype ι]
+    (f : ℝ → ℝ) (alpha : ι → ℝ) (A : ℝ)
+    (W : (ι → ℝ) × ℝ) : ℝ :=
+  -lorentzianMinkowskiInner W (dirichletLorentzianNormal f alpha A)
+
+/-- Tangent-frame coefficient obtained by solving the spatial-coordinate equations. -/
+noncomputable def dirichletGraphTangentCoefficient {ι : Type*} [Fintype ι]
+    (f : ℝ → ℝ) (alpha : ι → ℝ) (A : ℝ)
+    (W : (ι → ℝ) × ℝ) (i : ι) : ℝ :=
+  Real.sqrt (f (alpha i)) * W.1 i -
+    dirichletGraphNormalCoefficient f alpha A W * f (alpha i) / Real.sqrt A
+
+@[simp] theorem coordinateBasisVector_sum_eq_one
+    {ι : Type*} [Fintype ι] [DecidableEq ι] (i : ι) :
+    (∑ j, coordinateBasisVector i j) = 1 := by
+  classical
+  simp [coordinateBasisVector, eq_comm]
+
+/-- Expanded formula for the normal coefficient. -/
+theorem dirichletGraphNormalCoefficient_formula
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (f : ℝ → ℝ) (alpha : ι → ℝ) (A : ℝ)
+    (W : (ι → ℝ) × ℝ) (hA : 0 < A) :
+    dirichletGraphNormalCoefficient f alpha A W =
+      (W.2 * Real.sqrt (f (∑ i, alpha i)) -
+        ∑ i, W.1 i * Real.sqrt (f (alpha i))) / Real.sqrt A := by
+  classical
+  have hrootA : Real.sqrt A ≠ 0 := ne_of_gt (Real.sqrt_pos.2 hA)
+  have hspace :
+      (∑ i, W.1 i * (Real.sqrt (f (alpha i)) / Real.sqrt A)) =
+        (∑ i, W.1 i * Real.sqrt (f (alpha i))) / Real.sqrt A := by
+    calc
+      (∑ i, W.1 i * (Real.sqrt (f (alpha i)) / Real.sqrt A)) =
+          ∑ i, (W.1 i * Real.sqrt (f (alpha i))) / Real.sqrt A := by
+        apply Finset.sum_congr rfl
+        intro i hi
+        field_simp [hrootA]
+        <;> ring
+      _ = (∑ i, W.1 i * Real.sqrt (f (alpha i))) / Real.sqrt A := by
+        rw [Finset.sum_div]
+  unfold dirichletGraphNormalCoefficient lorentzianMinkowskiInner
+    dirichletLorentzianNormal
+  rw [hspace]
+  field_simp [hrootA]
+  <;> ring
+
+/-- Any ambient vector splits uniquely into the coordinate tangent frame and
+its timelike graph normal.  This proves the existence of the pointwise
+Gauss--Weingarten coefficients by explicit coordinate reconstruction. -/
+theorem dirichlet_graph_vector_frame_normal_decomposition
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (f : ℝ → ℝ) (alpha : ι → ℝ) (A : ℝ)
+    (W : (ι → ℝ) × ℝ)
+    (hA : 0 < A)
+    (hfCoord : ∀ i, 0 < f (alpha i))
+    (hfSum : 0 < f (∑ i, alpha i))
+    (hAdef : A = f (∑ i, alpha i) - ∑ i, f (alpha i)) :
+    W =
+      (∑ i, dirichletGraphTangentCoefficient f alpha A W i •
+        dirichletLorentzianTangent f alpha (coordinateBasisVector i)) +
+      dirichletGraphNormalCoefficient f alpha A W •
+        dirichletLorentzianNormal f alpha A := by
+  classical
+  let beta : ℝ := dirichletGraphNormalCoefficient f alpha A W
+  let F : ℝ := f (∑ i, alpha i)
+  let Q : ℝ := ∑ i, f (alpha i)
+  have hFpos : 0 < F := by simpa [F] using hfSum
+  have hrootA : Real.sqrt A ≠ 0 := ne_of_gt (Real.sqrt_pos.2 hA)
+  have hrootF : Real.sqrt F ≠ 0 := ne_of_gt (Real.sqrt_pos.2 hFpos)
+  have hsqA : Real.sqrt A ^ 2 = A := Real.sq_sqrt (le_of_lt hA)
+  have hsqF : Real.sqrt F ^ 2 = F := Real.sq_sqrt (le_of_lt hFpos)
+  have hbeta : beta =
+      (W.2 * Real.sqrt F -
+        ∑ i, W.1 i * Real.sqrt (f (alpha i))) / Real.sqrt A := by
+    dsimp [beta, F]
+    exact dirichletGraphNormalCoefficient_formula f alpha A W hA
+  have hgammaSum :
+      (∑ i, dirichletGraphTangentCoefficient f alpha A W i) =
+        (∑ i, Real.sqrt (f (alpha i)) * W.1 i) -
+          beta * Q / Real.sqrt A := by
+    calc
+      (∑ i, dirichletGraphTangentCoefficient f alpha A W i) =
+          ∑ i, (Real.sqrt (f (alpha i)) * W.1 i -
+            beta * f (alpha i) / Real.sqrt A) := by
+              rfl
+      _ = (∑ i, Real.sqrt (f (alpha i)) * W.1 i) -
+            ∑ i, beta * f (alpha i) / Real.sqrt A := by
+              rw [Finset.sum_sub_distrib]
+      _ = (∑ i, Real.sqrt (f (alpha i)) * W.1 i) -
+            beta * Q / Real.sqrt A := by
+              congr 1
+              calc
+                (∑ i, beta * f (alpha i) / Real.sqrt A) =
+                    (∑ i, beta * f (alpha i)) / Real.sqrt A := by
+                      rw [Finset.sum_div]
+                _ = beta * Q / Real.sqrt A := by
+                      rw [Finset.mul_sum]
+  have hbetaTime :
+      beta * Real.sqrt A / Real.sqrt F =
+        W.2 - (∑ i, W.1 i * Real.sqrt (f (alpha i))) / Real.sqrt F := by
+    rw [hbeta]
+    field_simp [hrootA, hrootF]
+    <;> ring
+  have htimeRegroup :
+      (∑ i, dirichletGraphTangentCoefficient f alpha A W i) / Real.sqrt F +
+          beta * Real.sqrt F / Real.sqrt A =
+        (∑ i, Real.sqrt (f (alpha i)) * W.1 i) / Real.sqrt F +
+          beta * Real.sqrt A / Real.sqrt F := by
+    rw [hgammaSum]
+    field_simp [hrootA, hrootF]
+    rw [hsqA, hsqF, hAdef]
+    <;> ring
+  apply Prod.ext
+  · funext i
+    have hrootI : Real.sqrt (f (alpha i)) ≠ 0 :=
+      ne_of_gt (Real.sqrt_pos.2 (hfCoord i))
+    have hsqI : Real.sqrt (f (alpha i)) ^ 2 = f (alpha i) :=
+      Real.sq_sqrt (le_of_lt (hfCoord i))
+    have hsum :
+        (∑ k, dirichletGraphTangentCoefficient f alpha A W k *
+          (coordinateBasisVector k i / Real.sqrt (f (alpha i)))) =
+            dirichletGraphTangentCoefficient f alpha A W i /
+              Real.sqrt (f (alpha i)) := by
+      simp [coordinateBasisVector, eq_comm]
+    change W.1 i =
+      (∑ k, dirichletGraphTangentCoefficient f alpha A W k *
+        (coordinateBasisVector k i / Real.sqrt (f (alpha i)))) +
+        beta * (Real.sqrt (f (alpha i)) / Real.sqrt A)
+    rw [hsum]
+    unfold dirichletGraphTangentCoefficient
+    dsimp [beta]
+    field_simp [hrootI, hrootA]
+    rw [hsqI]
+    <;> ring
+  · change W.2 =
+      (∑ k, dirichletGraphTangentCoefficient f alpha A W k *
+        ((∑ j, coordinateBasisVector k j) / Real.sqrt F)) +
+        beta * (Real.sqrt F / Real.sqrt A)
+    simp only [coordinateBasisVector_sum_eq_one]
+    have htimeSum :
+        (∑ k, dirichletGraphTangentCoefficient f alpha A W k *
+          (1 / Real.sqrt F)) =
+          (∑ k, dirichletGraphTangentCoefficient f alpha A W k) / Real.sqrt F := by
+      calc
+        (∑ k, dirichletGraphTangentCoefficient f alpha A W k *
+            (1 / Real.sqrt F)) =
+            ∑ k, dirichletGraphTangentCoefficient f alpha A W k / Real.sqrt F := by
+              apply Finset.sum_congr rfl
+              intro k hk
+              simp [div_eq_mul_inv]
+        _ = _ := by rw [Finset.sum_div]
+    rw [htimeSum, htimeRegroup, hbetaTime]
+    ring
+
+/-- The tangent coefficient of the actual mixed second variation.  This is the
+coordinate connection coefficient obtained by solving the graph-frame
+reconstruction equations, rather than an independently postulated symbol. -/
+noncomputable def dirichletGraphConnectionCoefficient
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (f : ℝ → ℝ) (chiDD : ℝ → ℝ) (alpha : ι → ℝ) (A : ℝ)
+    (i j k : ι) : ℝ :=
+  dirichletGraphTangentCoefficient f alpha A
+    (dirichletLorentzianSecondVariation chiDD alpha
+      (coordinateBasisVector i) (coordinateBasisVector j)) k
+
+/-- The timelike-normal coefficient of the actual mixed second variation. -/
+noncomputable def dirichletGraphWeingartenSecondFormCoefficient
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (f : ℝ → ℝ) (chiDD : ℝ → ℝ) (alpha : ι → ℝ) (A : ℝ)
+    (i j : ι) : ℝ :=
+  dirichletGraphNormalCoefficient f alpha A
+    (dirichletLorentzianSecondVariation chiDD alpha
+      (coordinateBasisVector i) (coordinateBasisVector j))
+
+/-- The mixed second variation of the explicit graph has the coordinate
+Gauss--Weingarten decomposition with the coefficients just constructed.
+This closes the *pointwise first-frame decomposition* for the concrete graph;
+only differentiating these coefficient functions and the normal remains. -/
+theorem dirichlet_graph_second_variation_weingarten_decomposition
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (f chiDD : ℝ → ℝ) (alpha : ι → ℝ) (A : ℝ)
+    (hA : 0 < A)
+    (hfCoord : ∀ i, 0 < f (alpha i))
+    (hfSum : 0 < f (∑ i, alpha i))
+    (hAdef : A = f (∑ i, alpha i) - ∑ i, f (alpha i))
+    (i j : ι) :
+    dirichletLorentzianSecondVariation chiDD alpha
+        (coordinateBasisVector i) (coordinateBasisVector j) =
+      (∑ k, dirichletGraphConnectionCoefficient f chiDD alpha A i j k •
+        dirichletLorentzianTangent f alpha (coordinateBasisVector k)) +
+      dirichletGraphWeingartenSecondFormCoefficient f chiDD alpha A i j •
+        dirichletLorentzianNormal f alpha A := by
+  exact dirichlet_graph_vector_frame_normal_decomposition f alpha A
+    (dirichletLorentzianSecondVariation chiDD alpha
+      (coordinateBasisVector i) (coordinateBasisVector j))
+    hA hfCoord hfSum hAdef
+
+/-- Under the derivative identity `chi''=-φ/(2 f^(3/2))`, the normal
+coefficient produced by the decomposition agrees with minus the explicit
+Dirichlet second-form entry.  The minus sign is forced by the timelike normal's
+norm `-1`; it is not a convention that can be chosen independently. -/
+theorem dirichletGraphWeingartenSecondFormCoefficient_eq_neg_entry
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (f phi chiDD : ℝ → ℝ) (alpha : ι → ℝ) (A : ℝ)
+    (hA : 0 < A)
+    (hfCoord : ∀ i, 0 < f (alpha i))
+    (hfSum : 0 < f (∑ i, alpha i))
+    (hchiDD : ∀ x, chiDD x =
+      -phi x / (2 * (Real.sqrt (f x)) ^ 3))
+    (i j : ι) :
+    dirichletGraphWeingartenSecondFormCoefficient f chiDD alpha A i j =
+      -dirichletLorentzianSecondFormEntry f phi alpha A i j := by
+  have hpair := dirichletLorentzianSecondFormEntry_is_normal_pairing
+    f phi chiDD alpha (coordinateBasisVector i) (coordinateBasisVector j) A
+    hA hfCoord hfSum hchiDD
+  have hpair' :
+      dirichletLorentzianSecondFormEntry f phi alpha A i j =
+        lorentzianMinkowskiInner
+          (dirichletLorentzianSecondVariation chiDD alpha
+            (coordinateBasisVector i) (coordinateBasisVector j))
+          (dirichletLorentzianNormal f alpha A) := by
+    simpa [coordinateBasisVector, eq_comm] using hpair
+  unfold dirichletGraphWeingartenSecondFormCoefficient dirichletGraphNormalCoefficient
+  rw [← hpair']
+
+end CurvatureFormalization
