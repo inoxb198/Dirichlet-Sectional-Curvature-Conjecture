@@ -127,7 +127,7 @@ theorem schur_scalar_lower_bound_nonneg_q
     d * u ^ 2 / (A + d * q) ≤ m + d / A * (u + p) ^ 2 := by
   by_cases hqpos : 0 < q
   · exact schur_scalar_lower_bound hA hd hqpos hCS
-  · have hq0 : q = 0 := le_antisymm hq (le_of_not_gt hqpos)
+  · have hq0 : q = 0 := le_antisymm (not_lt.mp hqpos) hq
     have hp2 : p ^ 2 ≤ 0 := by simpa [hq0] using hCS
     have hp0 : p = 0 := by nlinarith [sq_nonneg p]
     subst q
@@ -165,7 +165,7 @@ theorem finite_sum_schur_lower_bound_nonneg_q
     exact mul_nonneg (le_of_lt (heta i hi)) (sq_nonneg (z i))
   have hCS := weighted_sum_cauchy_schwarz s eta coeff z heta
   have hCS' : P ^ 2 ≤ Q * M := by simpa [P, Q, M] using hCS
-  have hmain := schur_scalar_lower_bound_nonneg_q hA hd hQnonneg hMnonneg hCS'
+  have hmain := schur_scalar_lower_bound_nonneg_q (u := u) hA hd hQnonneg hMnonneg hCS'
   simpa [P, Q, M] using hmain
 
 end CurvatureFormalization

@@ -85,7 +85,7 @@ theorem tail_transfer_positive
     (hT2 : T20 * A0 / (A0 + E + Y2) ≤ T2)
     (hL0 : 0 < 2 * A0 - X + T10 + T20) :
     0 < 2 * (A0 + E) - X + T1 + T2 := by
-  have hle := tail_transfer_L_ge_L0 hA0 hE hY1 hY2
+  have hle := tail_transfer_L_ge_L0 (X := X) hA0 hE hY1 hY2
     hT10_nonneg hT20_nonneg hT10_le hT20_le
     hY1_bound hY2_bound hT1 hT2
   exact lt_of_lt_of_le hL0 hle

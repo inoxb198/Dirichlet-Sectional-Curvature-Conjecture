@@ -63,7 +63,7 @@ theorem inBox_left_or_right_of_splitX
   · exact Or.inl ⟨hxlo, hxm, hylo, hyhi⟩
   · have hmx : (m : ℝ) ≤ x := le_of_lt (lt_of_not_ge hxm)
     have hloR : (b.xLo : ℝ) ≤ (m : ℝ) := by exact_mod_cast hlo
-    exact Or.inr ⟨le_trans hloR hmx, hxhi, hylo, hyhi⟩
+    exact Or.inr ⟨hmx, hxhi, hylo, hyhi⟩
 
 /-- A point of a parent box lies in at least one child after a `y` split. -/
 theorem inBox_lower_or_upper_of_splitY
@@ -77,7 +77,7 @@ theorem inBox_lower_or_upper_of_splitY
   · exact Or.inl ⟨hxlo, hxhi, hylo, hym⟩
   · have hmy : (m : ℝ) ≤ y := le_of_lt (lt_of_not_ge hym)
     have hloR : (b.yLo : ℝ) ≤ (m : ℝ) := by exact_mod_cast hlo
-    exact Or.inr ⟨hxlo, hxhi, le_trans hloR hmy, hyhi⟩
+    exact Or.inr ⟨hxlo, hxhi, hmy, hyhi⟩
 
 /-!
 If every terminal leaf has a pointwise positivity certificate, then the root

@@ -39,7 +39,7 @@ theorem positive_on_quadrant_from_regions
   · by_cases hb10 : b ≤ 10
     · exact hcompact a b haLower ha10 hbLower hb10
     · by_cases hb1000 : b ≤ 1000
-      · exact hmixed a b (Or.inr ⟨by linarith, hb1000, haLower, hb10⟩)
+      · exact hmixed a b (Or.inr ⟨by linarith, hb1000, haLower, ha10⟩)
       · exact htail a b (Or.inr ⟨by linarith, haLower, ha10⟩)
   · by_cases hb10 : b ≤ 10
     · by_cases ha1000 : a ≤ 1000

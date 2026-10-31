@@ -15,11 +15,11 @@ files or the derivative/monotonicity facts for `1/S₂`.
 namespace BetaCurvature
 
 /-- One term in the reciprocal-square series. -/
-def reciprocalSquareTerm (x : ℝ) (k : ℕ) : ℝ :=
+noncomputable def reciprocalSquareTerm (x : ℝ) (k : ℕ) : ℝ :=
   1 / (x + (k : ℝ)) ^ 2
 
 /-- One term in the reciprocal-cube series. -/
-def reciprocalCubeTerm (x : ℝ) (k : ℕ) : ℝ :=
+noncomputable def reciprocalCubeTerm (x : ℝ) (k : ℕ) : ℝ :=
   1 / (x + (k : ℝ)) ^ 3
 
 /-- Exact telescoping domination of one reciprocal-square term. -/
@@ -55,11 +55,11 @@ theorem inv_cube_le_telescope {z : ℝ} (hz : 1 < z) :
 The real-power presentation of the reciprocal-square series.  This is the
 shifted p-series form accepted by Mathlib's general convergence theorem.
 -/
-def reciprocalSquareRpowTerm (x : ℝ) (k : ℕ) : ℝ :=
+noncomputable def reciprocalSquareRpowTerm (x : ℝ) (k : ℕ) : ℝ :=
   1 / |(k : ℝ) + x| ^ (2 : ℝ)
 
 /-- The real-power presentation of the reciprocal-cube series. -/
-def reciprocalCubeRpowTerm (x : ℝ) (k : ℕ) : ℝ :=
+noncomputable def reciprocalCubeRpowTerm (x : ℝ) (k : ℕ) : ℝ :=
   1 / |(k : ℝ) + x| ^ (3 : ℝ)
 
 /--
@@ -85,6 +85,7 @@ theorem reciprocalSquareRpowTerm_eq_term
   rw [abs_of_pos hbase]
   rw [show x + (k : ℝ) = (k : ℝ) + x by ring]
   rw [← Real.rpow_natCast ((k : ℝ) + x) 2]
+  norm_num
 
 /-- The same identification for reciprocal cubes. -/
 theorem reciprocalCubeRpowTerm_eq_term
@@ -147,7 +148,11 @@ theorem trigammaSeries_eq_partial_add_tail
     (∑ k ∈ Finset.range N, reciprocalSquareTerm x k) +
       ∑' k : ℕ, reciprocalSquareTerm x (N + k) = trigammaSeries x := by
   unfold trigammaSeries
-  exact (summable_reciprocalSquareTerm hx).sum_add_tsum_nat_add N
+  have h := (summable_reciprocalSquareTerm hx).sum_add_tsum_nat_add N
+  have e : ∀ k : ℕ, reciprocalSquareTerm x (k + N) = reciprocalSquareTerm x (N + k) :=
+    fun k => by rw [Nat.add_comm]
+  simp only [e] at h
+  exact h
 
 /-- The same finite-head/tail decomposition for the reciprocal-cube series. -/
 theorem reciprocalCubeSeries_eq_partial_add_tail
@@ -155,7 +160,11 @@ theorem reciprocalCubeSeries_eq_partial_add_tail
     (∑ k ∈ Finset.range N, reciprocalCubeTerm x k) +
       ∑' k : ℕ, reciprocalCubeTerm x (N + k) = reciprocalCubeSeries x := by
   unfold reciprocalCubeSeries
-  exact (summable_reciprocalCubeTerm hx).sum_add_tsum_nat_add N
+  have h := (summable_reciprocalCubeTerm hx).sum_add_tsum_nat_add N
+  have e : ∀ k : ℕ, reciprocalCubeTerm x (k + N) = reciprocalCubeTerm x (N + k) :=
+    fun k => by rw [Nat.add_comm]
+  simp only [e] at h
+  exact h
 
 /-- Every finite initial reciprocal-square sum is bounded above by the series. -/
 theorem reciprocalSquare_partial_le_series
@@ -215,7 +224,8 @@ theorem reciprocalTrigammaSeries_le_sq {x : ℝ} (hx : 0 < x) :
   have hmul : 1 ≤ trigammaSeries x * x ^ 2 :=
     (div_le_iff₀ hx2).1 hfirst
   unfold reciprocalTrigammaSeries
-  exact (inv_le_iff₀ hSpos).2 hmul
+  rw [inv_eq_one_div, div_le_iff₀ hSpos]
+  linarith [hmul, mul_comm (trigammaSeries x) (x ^ 2)]
 
 /-- The reciprocal trigamma series is positive. -/
 theorem reciprocalTrigammaSeries_pos {x : ℝ} (hx : 0 < x) :
@@ -250,12 +260,20 @@ theorem finite_reciprocal_square_tail_bound
     have hkcast : 0 ≤ (k : ℝ) := by positivity
     have hz : 1 < x + (N : ℝ) + (k : ℝ) := by linarith
     have ht := inv_sq_le_telescope hz
-    simpa [reciprocalSquareTerm, g, Nat.cast_add, Nat.cast_one,
-      add_assoc, add_left_comm, add_comm] using ht
+    have hg0 : g k = 1 / (x + (N : ℝ) + (k : ℝ) - 1) := rfl
+    have hg1 : g (k + 1) = 1 / (x + (N : ℝ) + (k : ℝ)) := by
+      dsimp [g]; push_cast; ring
+    have hr : reciprocalSquareTerm x (N + k) = 1 / (x + (N : ℝ) + (k : ℝ)) ^ 2 := by
+      unfold reciprocalSquareTerm; push_cast; ring
+    calc reciprocalSquareTerm x (N + k) = 1 / (x + (N : ℝ) + (k : ℝ)) ^ 2 := hr
+      _ ≤ 1 / (x + (N : ℝ) + (k : ℝ) - 1) - 1 / (x + (N : ℝ) + (k : ℝ)) := ht
+      _ = g k - g (k + 1) := by rw [hg0, hg1]
   have htel := sum_range_sub_shift g M
   have hgM : 0 ≤ g M := by
+    have hMn : (0 : ℝ) ≤ (M : ℝ) := Nat.cast_nonneg M
     dsimp [g]
-    positivity
+    apply div_nonneg zero_le_one
+    linarith
   calc
     (∑ k ∈ Finset.range M, reciprocalSquareTerm x (N + k)) ≤
         ∑ k ∈ Finset.range M, (g k - g (k + 1)) := by
@@ -284,8 +302,14 @@ theorem finite_reciprocal_cube_tail_bound
     have hkcast : 0 ≤ (k : ℝ) := by positivity
     have hz : 1 < x + (N : ℝ) + (k : ℝ) := by linarith
     have ht := inv_cube_le_telescope hz
-    simpa [reciprocalCubeTerm, g, Nat.cast_add, Nat.cast_one,
-      add_assoc, add_left_comm, add_comm] using ht
+    have hg0 : g k = 1 / (x + (N : ℝ) + (k : ℝ) - 1) ^ 2 := rfl
+    have hg1 : g (k + 1) = 1 / (x + (N : ℝ) + (k : ℝ)) ^ 2 := by
+      dsimp [g]; push_cast; ring
+    have hr : reciprocalCubeTerm x (N + k) = 1 / (x + (N : ℝ) + (k : ℝ)) ^ 3 := by
+      unfold reciprocalCubeTerm; push_cast; ring
+    calc reciprocalCubeTerm x (N + k) = 1 / (x + (N : ℝ) + (k : ℝ)) ^ 3 := hr
+      _ ≤ 1 / (x + (N : ℝ) + (k : ℝ) - 1) ^ 2 - 1 / (x + (N : ℝ) + (k : ℝ)) ^ 2 := ht
+      _ = g k - g (k + 1) := by rw [hg0, hg1]
   have htel := sum_range_sub_shift g M
   have hgM : 0 ≤ g M := by
     dsimp [g]
@@ -335,7 +359,9 @@ theorem reciprocalSquareTerm_antitone
     {u v : ℝ} (hu : 0 < u) (huv : u ≤ v) (k : ℕ) :
     reciprocalSquareTerm v k ≤ reciprocalSquareTerm u k := by
   have huK : 0 < u + (k : ℝ) := by positivity
-  have hvK : 0 < v + (k : ℝ) := by positivity
+  have hvK : 0 < v + (k : ℝ) := by
+    have hk0 : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
+    linarith
   have hbase : u + (k : ℝ) ≤ v + (k : ℝ) := by linarith
   have hsq : (u + (k : ℝ)) ^ 2 ≤ (v + (k : ℝ)) ^ 2 := by
     nlinarith [hbase, huK, hvK]

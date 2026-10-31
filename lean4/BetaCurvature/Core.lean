@@ -21,7 +21,7 @@ namespace BetaCurvature
 def gap (delta prod residual : ℝ) : ℝ := 2 * delta ^ 2 - prod * residual
 
 /-- Curvature written in the reduced scalar representation. -/
-def reducedCurvature (delta prod residual : ℝ) : ℝ :=
+noncomputable def reducedCurvature (delta prod residual : ℝ) : ℝ :=
   -(prod * residual) / (4 * delta ^ 2)
 
 /-- Exact algebraic equivalence between the curvature bound and the gap. -/

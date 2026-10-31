@@ -93,6 +93,6 @@ theorem timelike_principal_sectional_numerator_negative
     (hi : 0 < kappa i) (hj : 0 < kappa j) :
     timelikePrincipalSectionalNumerator kappa i j < 0 := by
   unfold timelikePrincipalSectionalNumerator
-  exact neg_neg_of_pos (mul_pos hi hj)
+  nlinarith [mul_pos hi hj]
 
 end CurvatureFormalization

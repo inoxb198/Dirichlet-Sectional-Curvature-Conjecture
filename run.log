@@ -1,0 +1,218 @@
+﻿build	Set up job	∩╗┐2026-10-31T15:14:45.4444871Z Current runner version: '2.338.2'
+build	Set up job	2026-10-31T15:14:45.4492952Z ##[group]Runner Image Provisioner
+build	Set up job	2026-10-31T15:14:45.4494015Z Hosted Compute Agent
+build	Set up job	2026-10-31T15:14:45.4494799Z Version: 20261021.618
+build	Set up job	2026-10-31T15:14:45.4495669Z Commit: 21505ad2541d5be6135ed84fc33697146cf75b8e
+build	Set up job	2026-10-31T15:14:45.4496616Z Build Date: 2026-10-21T00:45:21Z
+build	Set up job	2026-10-31T15:14:45.4497551Z Worker ID: {576bec5b-eaf8-4cd4-9d02-d78a5f560efd}
+build	Set up job	2026-10-31T15:14:45.4498512Z Region: centralus
+build	Set up job	2026-10-31T15:14:45.4499209Z Cloud: Azure
+build	Set up job	2026-10-31T15:14:45.4500246Z ##[endgroup]
+build	Set up job	2026-10-31T15:14:45.4502388Z ##[group]Operating System
+build	Set up job	2026-10-31T15:14:45.4503162Z Ubuntu
+build	Set up job	2026-10-31T15:14:45.4503942Z 24.04.5
+build	Set up job	2026-10-31T15:14:45.4504702Z LTS
+build	Set up job	2026-10-31T15:14:45.4505410Z ##[endgroup]
+build	Set up job	2026-10-31T15:14:45.4506146Z ##[group]Runner Image
+build	Set up job	2026-10-31T15:14:45.4506852Z Image: ubuntu-24.04
+build	Set up job	2026-10-31T15:14:45.4507651Z Version: 20261025.353.1
+build	Set up job	2026-10-31T15:14:45.4508980Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261025.353/images/ubuntu/Ubuntu2404-Readme.md
+build	Set up job	2026-10-31T15:14:45.4511570Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261025.353
+build	Set up job	2026-10-31T15:14:45.4512843Z ##[endgroup]
+build	Set up job	2026-10-31T15:14:45.4514497Z ##[group]GITHUB_TOKEN Permissions
+build	Set up job	2026-10-31T15:14:45.4516910Z Contents: read
+build	Set up job	2026-10-31T15:14:45.4517809Z Metadata: read
+build	Set up job	2026-10-31T15:14:45.4518495Z Packages: read
+build	Set up job	2026-10-31T15:14:45.4519673Z ##[endgroup]
+build	Set up job	2026-10-31T15:14:45.4522498Z Secret source: Actions
+build	Set up job	2026-10-31T15:14:45.4523767Z Cache mode: write
+build	Set up job	2026-10-31T15:14:45.4524951Z Prepare workflow directory
+build	Set up job	2026-10-31T15:14:45.5048430Z Prepare all required actions
+build	Set up job	2026-10-31T15:14:45.5161622Z Getting action download info
+build	Set up job	2026-10-31T15:14:45.7707041Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+build	Set up job	2026-10-31T15:14:45.9833645Z Complete job name: build
+build	Run actions/checkout@v4	∩╗┐2026-10-31T15:14:46.0613709Z ##[group]Run actions/checkout@v4
+build	Run actions/checkout@v4	2026-10-31T15:14:46.0614401Z with:
+build	Run actions/checkout@v4	2026-10-31T15:14:46.0614783Z   repository: inoxb198/curvature-lean-v23
+build	Run actions/checkout@v4	2026-10-31T15:14:46.0618105Z   token: ***
+build	Run actions/checkout@v4	2026-10-31T15:14:46.0618470Z   ssh-strict: true
+build	Run actions/checkout@v4	2026-10-31T15:14:46.0618840Z   ssh-user: git
+build	Run actions/checkout@v4	2026-10-31T15:14:46.0619212Z   persist-credentials: true
+build	Run actions/checkout@v4	2026-10-31T15:14:46.0619609Z   clean: true
+build	Run actions/checkout@v4	2026-10-31T15:14:46.0620263Z   sparse-checkout-cone-mode: true
+build	Run actions/checkout@v4	2026-10-31T15:14:46.0620691Z   fetch-depth: 1
+build	Run actions/checkout@v4	2026-10-31T15:14:46.0621053Z   fetch-tags: false
+build	Run actions/checkout@v4	2026-10-31T15:14:46.0621424Z   show-progress: true
+build	Run actions/checkout@v4	2026-10-31T15:14:46.0621794Z   lfs: false
+build	Run actions/checkout@v4	2026-10-31T15:14:46.0622148Z   submodules: false
+build	Run actions/checkout@v4	2026-10-31T15:14:46.0622516Z   set-safe-directory: true
+build	Run actions/checkout@v4	2026-10-31T15:14:46.0622926Z   allow-unsafe-pr-checkout: false
+build	Run actions/checkout@v4	2026-10-31T15:14:46.0623555Z ##[endgroup]
+build	Run actions/checkout@v4	2026-10-31T15:14:46.4101072Z Syncing repository: inoxb198/curvature-lean-v23
+build	Run actions/checkout@v4	2026-10-31T15:14:46.4124158Z ##[group]Getting Git version info
+build	Run actions/checkout@v4	2026-10-31T15:14:46.4126170Z Working directory is '/home/runner/work/curvature-lean-v23/curvature-lean-v23'
+build	Run actions/checkout@v4	2026-10-31T15:14:46.4128911Z [command]/usr/bin/git version
+build	Run actions/checkout@v4	2026-10-31T15:14:46.4130759Z git version 2.56.0
+build	Run actions/checkout@v4	2026-10-31T15:14:46.4135137Z ##[endgroup]
+build	Run actions/checkout@v4	2026-10-31T15:14:46.4140549Z Temporarily overriding HOME='/home/runner/work/_temp/0a2fb70d-c580-4e04-a4a9-71801ac16e10' before making global git config changes
+build	Run actions/checkout@v4	2026-10-31T15:14:46.4142438Z Adding repository directory to the temporary git global config as a safe directory
+build	Run actions/checkout@v4	2026-10-31T15:14:46.4145334Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/curvature-lean-v23/curvature-lean-v23
+build	Run actions/checkout@v4	2026-10-31T15:14:46.4232066Z Deleting the contents of '/home/runner/work/curvature-lean-v23/curvature-lean-v23'
+build	Run actions/checkout@v4	2026-10-31T15:14:46.4244337Z ##[group]Initializing the repository
+build	Run actions/checkout@v4	2026-10-31T15:14:46.4248882Z [command]/usr/bin/git init /home/runner/work/curvature-lean-v23/curvature-lean-v23
+build	Run actions/checkout@v4	2026-10-31T15:14:46.4533938Z hint: Using 'master' as the name for the initial branch. This default branch name
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5365915Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5372338Z hint: to use in all of your new repositories, which will suppress this warning,
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5405566Z hint: call:
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5406202Z hint:
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5406954Z hint: 	git config --global init.defaultBranch <name>
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5407702Z hint:
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5408475Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5409524Z hint: 'development'. The just-created branch can be renamed via this command:
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5410762Z hint:
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5420705Z hint: 	git branch -m <name>
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5421634Z hint:
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5422636Z hint: Disable this message with "git config set advice.defaultBranchName false"
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5424331Z Initialized empty Git repository in /home/runner/work/curvature-lean-v23/curvature-lean-v23/.git/
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5427315Z [command]/usr/bin/git remote add origin https://github.com/inoxb198/curvature-lean-v23
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5430371Z ##[endgroup]
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5431556Z ##[group]Disabling automatic garbage collection
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5432643Z [command]/usr/bin/git config --local gc.auto 0
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5435083Z ##[endgroup]
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5436393Z ##[group]Setting up auth
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5437526Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5441362Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5444986Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5459460Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5687392Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5732958Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5947138Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5991717Z ##[endgroup]
+build	Run actions/checkout@v4	2026-10-31T15:14:46.5992675Z ##[group]Fetching the repository
+build	Run actions/checkout@v4	2026-10-31T15:14:46.6000028Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +b1fd4264b599d31f43853578b27204c11af12a81:refs/remotes/origin/main
+build	Run actions/checkout@v4	2026-10-31T15:14:47.3993822Z From https://github.com/inoxb198/curvature-lean-v23
+build	Run actions/checkout@v4	2026-10-31T15:14:47.3995986Z  * [new ref]         b1fd4264b599d31f43853578b27204c11af12a81 -> origin/main
+build	Run actions/checkout@v4	2026-10-31T15:14:47.4001897Z ##[endgroup]
+build	Run actions/checkout@v4	2026-10-31T15:14:47.4003538Z ##[group]Determining the checkout info
+build	Run actions/checkout@v4	2026-10-31T15:14:47.4005619Z ##[endgroup]
+build	Run actions/checkout@v4	2026-10-31T15:14:47.4010253Z [command]/usr/bin/git sparse-checkout disable
+build	Run actions/checkout@v4	2026-10-31T15:14:47.4063323Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+build	Run actions/checkout@v4	2026-10-31T15:14:47.4098665Z ##[group]Checking out the ref
+build	Run actions/checkout@v4	2026-10-31T15:14:47.4102592Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+build	Run actions/checkout@v4	2026-10-31T15:14:47.4712313Z Switched to a new branch 'main'
+build	Run actions/checkout@v4	2026-10-31T15:14:47.4713993Z branch 'main' set up to track 'origin/main'.
+build	Run actions/checkout@v4	2026-10-31T15:14:47.4732334Z ##[endgroup]
+build	Run actions/checkout@v4	2026-10-31T15:14:47.4769049Z [command]/usr/bin/git log -1 --format=%H
+build	Run actions/checkout@v4	2026-10-31T15:14:47.4801170Z b1fd4264b599d31f43853578b27204c11af12a81
+build	Install elan	∩╗┐2026-10-31T15:14:47.5176690Z ##[group]Run curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+build	Install elan	2026-10-31T15:14:47.5179728Z ^[[36;1mcurl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh^[[0m
+build	Install elan	2026-10-31T15:14:47.5182000Z ^[[36;1msh /tmp/elan-init.sh -y --default-toolchain none^[[0m
+build	Install elan	2026-10-31T15:14:47.5183556Z ^[[36;1mecho "$HOME/.elan/bin" >> "$GITHUB_PATH"^[[0m
+build	Install elan	2026-10-31T15:14:47.5205868Z shell: /usr/bin/bash -e {0}
+build	Install elan	2026-10-31T15:14:47.5206829Z ##[endgroup]
+build	Install elan	2026-10-31T15:14:47.5870296Z info: downloading installer
+build	Build pinned Lean project	∩╗┐2026-10-31T15:14:47.9461465Z ##[group]Run lake update
+build	Build pinned Lean project	2026-10-31T15:14:47.9461737Z ^[[36;1mlake update^[[0m
+build	Build pinned Lean project	2026-10-31T15:14:47.9462041Z ^[[36;1mlake exe cache get || echo "Mathlib cache unavailable; continuing to source build."^[[0m
+build	Build pinned Lean project	2026-10-31T15:14:47.9462391Z ^[[36;1mlake build^[[0m
+build	Build pinned Lean project	2026-10-31T15:14:47.9484173Z shell: /usr/bin/bash -e {0}
+build	Build pinned Lean project	2026-10-31T15:14:47.9484414Z ##[endgroup]
+build	Build pinned Lean project	2026-10-31T15:14:48.3267490Z info: downloading https://releases.lean-lang.org/lean4/v4.19.0/lean-4.19.0-linux.tar.zst
+build	Build pinned Lean project	2026-10-31T15:14:53.0628154Z info: installing /home/runner/.elan/toolchains/leanprover--lean4---v4.19.0
+build	Build pinned Lean project	2026-10-31T15:14:59.4261423Z info: curvatureFormalization: no previous manifest, creating one from scratch
+build	Build pinned Lean project	2026-10-31T15:15:37.0344246Z info: mathlib: cloning https://github.com/leanprover-community/mathlib4.git
+build	Build pinned Lean project	2026-10-31T15:15:37.0360925Z info: mathlib: checking out revision 'c44e0c8ee63ca166450922a373c7409c5d26b00b'
+build	Build pinned Lean project	2026-10-31T15:15:37.0361739Z info: toolchain not updated; already up-to-date
+build	Build pinned Lean project	2026-10-31T15:15:38.0325153Z info: plausible: cloning https://github.com/leanprover-community/plausible
+build	Build pinned Lean project	2026-10-31T15:15:38.0326380Z info: plausible: checking out revision '77e08eddc486491d7b9e470926b3dbe50319451a'
+build	Build pinned Lean project	2026-10-31T15:15:38.3411313Z info: LeanSearchClient: cloning https://github.com/leanprover-community/LeanSearchClient
+build	Build pinned Lean project	2026-10-31T15:15:38.3412571Z info: LeanSearchClient: checking out revision '25078369972d295301f5a1e53c3e5850cf6d9d4c'
+build	Build pinned Lean project	2026-10-31T15:15:38.7283975Z info: importGraph: cloning https://github.com/leanprover-community/import-graph
+build	Build pinned Lean project	2026-10-31T15:15:38.7284907Z info: importGraph: checking out revision 'e6a9f0f5ee3ccf7443a0070f92b62f8db12ae82b'
+build	Build pinned Lean project	2026-10-31T15:15:39.3424665Z info: proofwidgets: cloning https://github.com/leanprover-community/ProofWidgets4
+build	Build pinned Lean project	2026-10-31T15:15:39.3430789Z info: proofwidgets: checking out revision 'c4919189477c3221e6a204008998b0d724f49904'
+build	Build pinned Lean project	2026-10-31T15:15:40.5848687Z info: aesop: cloning https://github.com/leanprover-community/aesop
+build	Build pinned Lean project	2026-10-31T15:15:40.5849677Z info: aesop: checking out revision '5d50b08dedd7d69b3d9b3176e0d58a23af228884'
+build	Build pinned Lean project	2026-10-31T15:15:41.0035485Z info: Qq: cloning https://github.com/leanprover-community/quote4
+build	Build pinned Lean project	2026-10-31T15:15:41.0036451Z info: Qq: checking out revision 'fa4f7f15d97591a9cf3aa7724ba371c7fc6dda02'
+build	Build pinned Lean project	2026-10-31T15:15:44.0196924Z info: batteries: cloning https://github.com/leanprover-community/batteries
+build	Build pinned Lean project	2026-10-31T15:15:44.0198024Z info: batteries: checking out revision 'f5d04a9c4973d401c8c92500711518f7c656f034'
+build	Build pinned Lean project	2026-10-31T15:15:44.4817281Z info: Cli: cloning https://github.com/leanprover/lean4-cli
+build	Build pinned Lean project	2026-10-31T15:15:44.4818294Z info: Cli: checking out revision '02dbd02bc00ec4916e99b04b2245b30200e200d0'
+build	Build pinned Lean project	2026-10-31T15:15:44.4831356Z info: mathlib: running post-update hooks
+build	Build pinned Lean project	2026-10-31T15:15:44.6842506Z Γ£ö [2/12] Built Cache.Lean
+build	Build pinned Lean project	2026-10-31T15:15:44.8864024Z Γ£ö [3/12] Built Cache.Lean:c.o
+build	Build pinned Lean project	2026-10-31T15:15:46.0951159Z Γ£ö [4/12] Built Cache.IO
+build	Build pinned Lean project	2026-10-31T15:15:47.3971207Z Γ£ö [5/12] Built Cache.Hashing
+build	Build pinned Lean project	2026-10-31T15:15:48.8991412Z Γ£ö [6/12] Built Cache.Hashing:c.o
+build	Build pinned Lean project	2026-10-31T15:15:49.1991072Z Γ£ö [7/12] Built Cache.IO:c.o
+build	Build pinned Lean project	2026-10-31T15:15:49.8012292Z Γ£ö [8/12] Built Cache.Requests
+build	Build pinned Lean project	2026-10-31T15:15:50.7025648Z Γ£ö [9/12] Built Cache.Main
+build	Build pinned Lean project	2026-10-31T15:15:51.3032551Z Γ£ö [10/12] Built Cache.Requests:c.o
+build	Build pinned Lean project	2026-10-31T15:15:51.6041045Z Γ£ö [11/12] Built Cache.Main:c.o
+build	Build pinned Lean project	2026-10-31T15:15:52.2042823Z Γ£ö [12/12] Built cache
+build	Build pinned Lean project	2026-10-31T15:15:54.0373939Z   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+build	Build pinned Lean project	2026-10-31T15:15:54.0374796Z                                  Dload  Upload   Total   Spent    Left  Speed
+build	Build pinned Lean project	2026-10-31T15:15:54.0375479Z 
+build	Build pinned Lean project	2026-10-31T15:15:54.0376154Z   0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+build	Build pinned Lean project	2026-10-31T15:15:54.0379190Z   0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+build	Build pinned Lean project	2026-10-31T15:15:54.0380455Z   0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+build	Build pinned Lean project	2026-10-31T15:15:54.0380961Z 
+build	Build pinned Lean project	2026-10-31T15:15:54.0381264Z 100 1075k  100 1075k    0     0  3847k      0 --:--:-- --:--:-- --:--:-- 3847k
+build	Build pinned Lean project	2026-10-31T15:15:54.0381966Z 
+build	Build pinned Lean project	2026-10-31T15:15:54.0685587Z installing leantar 0.1.15
+build	Build pinned Lean project	2026-10-31T15:15:55.3481023Z Attempting to download 6641 file(s)
+build	Build pinned Lean project	2026-10-31T15:15:56.1251943Z 
+build	Build pinned Lean project	2026-10-31T15:15:56.2255105Z Downloaded: 1 file(s) [attempted 1/6641 = 0%]
+build	Build pinned Lean project	2026-10-31T15:15:56.3293017Z Downloaded: 40 file(s) [attempted 40/6641 = 0%]
+build	Build pinned Lean project	2026-10-31T15:15:56.4281789Z Downloaded: 339 file(s) [attempted 339/6641 = 5%]
+build	Build pinned Lean project	2026-10-31T15:15:56.5301439Z Downloaded: 672 file(s) [attempted 672/6641 = 10%]
+build	Build pinned Lean project	2026-10-31T15:15:56.6300942Z Downloaded: 1003 file(s) [attempted 1003/6641 = 15%]
+build	Build pinned Lean project	2026-10-31T15:15:56.7292107Z Downloaded: 1369 file(s) [attempted 1369/6641 = 20%]
+build	Build pinned Lean project	2026-10-31T15:15:56.8319225Z Downloaded: 1704 file(s) [attempted 1704/6641 = 25%]
+build	Build pinned Lean project	2026-10-31T15:15:56.9312168Z Downloaded: 2068 file(s) [attempted 2068/6641 = 31%]
+build	Build pinned Lean project	2026-10-31T15:15:57.0317509Z Downloaded: 2414 file(s) [attempted 2414/6641 = 36%]
+build	Build pinned Lean project	2026-10-31T15:15:57.1360927Z Downloaded: 2769 file(s) [attempted 2769/6641 = 41%]
+build	Build pinned Lean project	2026-10-31T15:15:57.2346768Z Downloaded: 3140 file(s) [attempted 3140/6641 = 47%]
+build	Build pinned Lean project	2026-10-31T15:15:57.3351730Z Downloaded: 3481 file(s) [attempted 3481/6641 = 52%]
+build	Build pinned Lean project	2026-10-31T15:15:57.4351490Z Downloaded: 3832 file(s) [attempted 3832/6641 = 57%]
+build	Build pinned Lean project	2026-10-31T15:15:57.5361400Z Downloaded: 4209 file(s) [attempted 4209/6641 = 63%]
+build	Build pinned Lean project	2026-10-31T15:15:57.6369621Z Downloaded: 4575 file(s) [attempted 4575/6641 = 68%]
+build	Build pinned Lean project	2026-10-31T15:15:57.7422647Z Downloaded: 4906 file(s) [attempted 4906/6641 = 73%]
+build	Build pinned Lean project	2026-10-31T15:15:57.8451042Z Downloaded: 5275 file(s) [attempted 5275/6641 = 79%]
+build	Build pinned Lean project	2026-10-31T15:15:57.9454419Z Downloaded: 5625 file(s) [attempted 5625/6641 = 84%]
+build	Build pinned Lean project	2026-10-31T15:15:58.0456029Z Downloaded: 5976 file(s) [attempted 5976/6641 = 89%]
+build	Build pinned Lean project	2026-10-31T15:15:58.2290891Z Downloaded: 6327 file(s) [attempted 6327/6641 = 95%]
+build	Build pinned Lean project	2026-10-31T15:15:58.2744431Z Downloaded: 6638 file(s) [attempted 6638/6641 = 99%]
+build	Build pinned Lean project	2026-10-31T15:15:58.2750606Z Downloaded: 6641 file(s) [attempted 6641/6641 = 100%] (100% success)
+build	Build pinned Lean project	2026-10-31T15:16:49.3410834Z Decompressing 6641 file(s)
+build	Build pinned Lean project	2026-10-31T15:16:49.3411528Z Unpacked in 51037 ms
+build	Build pinned Lean project	2026-10-31T15:16:49.3413818Z Completed successfully!
+build	Build pinned Lean project	2026-10-31T15:17:07.6033557Z No files to download
+build	Build pinned Lean project	2026-10-31T15:17:07.6034205Z Decompressing 6641 file(s)
+build	Build pinned Lean project	2026-10-31T15:17:07.6034927Z Unpacked in 1057 ms
+build	Build pinned Lean project	2026-10-31T15:17:07.6035410Z Completed successfully!
+build	Build pinned Lean project	2026-10-31T15:17:08.2551104Z Build completed successfully.
+build	Hygiene scan	∩╗┐2026-10-31T15:17:08.2768241Z ##[group]Run python3 scripts/check_lean_hygiene.py
+build	Hygiene scan	2026-10-31T15:17:08.2768579Z ^[[36;1mpython3 scripts/check_lean_hygiene.py^[[0m
+build	Hygiene scan	2026-10-31T15:17:08.2819490Z shell: /usr/bin/bash -e {0}
+build	Hygiene scan	2026-10-31T15:17:08.2819723Z ##[endgroup]
+build	Hygiene scan	2026-10-31T15:17:14.1931278Z Lean hygiene scan passed: 61 source files; no sorry/admit/axiom tokens.
+build	Hygiene scan	2026-10-31T15:17:14.1932207Z This scan does not parse Lean syntax and does not certify elaboration.
+build	Post Run actions/checkout@v4	∩╗┐2026-10-31T15:17:14.2122132Z Post job cleanup.
+build	Post Run actions/checkout@v4	2026-10-31T15:17:14.3290754Z [command]/usr/bin/git version
+build	Post Run actions/checkout@v4	2026-10-31T15:17:14.3330546Z git version 2.56.0
+build	Post Run actions/checkout@v4	2026-10-31T15:17:14.3404161Z Temporarily overriding HOME='/home/runner/work/_temp/4ec2fa0d-8b50-4b99-9102-ddeb67cb6d67' before making global git config changes
+build	Post Run actions/checkout@v4	2026-10-31T15:17:14.3405302Z Adding repository directory to the temporary git global config as a safe directory
+build	Post Run actions/checkout@v4	2026-10-31T15:17:14.3406379Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/curvature-lean-v23/curvature-lean-v23
+build	Post Run actions/checkout@v4	2026-10-31T15:17:14.3450920Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+build	Post Run actions/checkout@v4	2026-10-31T15:17:14.3532874Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+build	Post Run actions/checkout@v4	2026-10-31T15:17:14.3946116Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+build	Post Run actions/checkout@v4	2026-10-31T15:17:14.4051005Z http.https://github.com/.extraheader
+build	Post Run actions/checkout@v4	2026-10-31T15:17:14.4120642Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+build	Post Run actions/checkout@v4	2026-10-31T15:17:14.4227760Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+build	Post Run actions/checkout@v4	2026-10-31T15:17:14.4587601Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+build	Post Run actions/checkout@v4	2026-10-31T15:17:14.4639606Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+build	Complete job	∩╗┐2026-10-31T15:17:14.5081184Z Cleaning up orphan processes
+build	Complete job	2026-10-31T15:17:14.5571180Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+[0x7FF8C04D5150] ANOMALY: meaningless REX prefix used
