@@ -15,7 +15,7 @@ def reducedGap (delta prod residual : ℝ) : ℝ :=
   2 * delta ^ 2 - prod * residual
 
 /-- Curvature in reduced scalar coordinates. -/
-def reducedCurvature (delta prod residual : ℝ) : ℝ :=
+noncomputable def reducedCurvature (delta prod residual : ℝ) : ℝ :=
   -(prod * residual) / (4 * delta ^ 2)
 
 /-- The reduced curvature bound is equivalent to positivity of its gap. -/

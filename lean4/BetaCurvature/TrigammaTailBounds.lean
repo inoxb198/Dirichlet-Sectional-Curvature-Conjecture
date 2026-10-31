@@ -96,6 +96,7 @@ theorem reciprocalCubeRpowTerm_eq_term
   rw [abs_of_pos hbase]
   rw [show x + (k : ℝ) = (k : ℝ) + x by ring]
   rw [← Real.rpow_natCast ((k : ℝ) + x) 3]
+  norm_num
 
 /--
 A series model for the trigamma function, represented as a convergent real

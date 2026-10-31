@@ -13,24 +13,24 @@ analytic/geometric inputs.
 namespace BetaCurvature
 
 /-- First correction term in the two-coordinate boundary expression. -/
-def boundaryT₁ (δ da fb du db : ℝ) : ℝ :=
+noncomputable def boundaryT₁ (δ da fb du db : ℝ) : ℝ :=
   da * fb * (du - db) / δ
 
 /-- Second correction term in the two-coordinate boundary expression. -/
-def boundaryT₂ (δ db fa du da : ℝ) : ℝ :=
+noncomputable def boundaryT₂ (δ db fa du da : ℝ) : ℝ :=
   db * fa * (du - da) / δ
 
 /-- The boundary scalar `L₀ = 2 Δ - det C` in expanded form. -/
-def boundaryScalar (δ da db fa fb du : ℝ) : ℝ :=
+noncomputable def boundaryScalar (δ da db fa fb du : ℝ) : ℝ :=
   2 * δ - da * db + boundaryT₁ δ da fb du db + boundaryT₂ δ db fa du da
 
 /-- Two-dimensional determinant after the rank-one correction. -/
-def betaDeterminant (δ da db fa fb du : ℝ) : ℝ :=
+noncomputable def betaDeterminant (δ da db fa fb du : ℝ) : ℝ :=
   da * db -
     (da * fb * (du - db) + db * fa * (du - da)) / δ
 
 /-- Numerator of the reduced curvature gap. -/
-def betaGapNumerator (δ da db fa fb fu du : ℝ) : ℝ :=
+noncomputable def betaGapNumerator (δ da db fa fb fu du : ℝ) : ℝ :=
   2 * δ ^ 2 - da * db * du * (fu / du - fa / da - fb / db)
 
 /-- Exact determinant identity; no inequalities or approximations are used. -/

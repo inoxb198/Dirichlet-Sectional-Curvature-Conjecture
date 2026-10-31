@@ -62,7 +62,7 @@ theorem RationalInterval.abs_le_radius
   have hLoAbs : |I.lo| ≤ I.radius := le_max_left _ _
   have hHiAbs : |I.hi| ≤ I.radius := le_max_right _ _
   have hleft : -I.radius ≤ I.lo := by
-    have h := neg_abs_le_self I.lo
+    have h := (abs_le.mp (le_refl |I.lo|)).1
     linarith
   have hright : I.hi ≤ I.radius := by
     exact le_trans (le_abs_self I.hi) hHiAbs
@@ -189,11 +189,20 @@ theorem ScalarBoxCertificate.positive_on_box
   let P : ℝ := cert.phiUpper
   let F : ℝ := cert.fUpper
   let G : ℝ := cert.gapUpper
-  have hDpos : 0 < D := by exact_mod_cast cert.deltaLower_pos
-  have hPnonneg : 0 ≤ P := by exact_mod_cast cert.phiUpper_nonneg
-  have hFnonneg : 0 ≤ F := by exact_mod_cast cert.fUpper_nonneg
-  have hGnonneg : 0 ≤ G := by exact_mod_cast cert.gapUpper_nonneg
+  have hDpos : 0 < D := by
+    show (0 : ℝ) < ((cert.deltaLower : ℚ) : ℝ)
+    exact_mod_cast cert.deltaLower_pos
+  have hPnonneg : 0 ≤ P := by
+    show (0 : ℝ) ≤ ((cert.phiUpper : ℚ) : ℝ)
+    exact_mod_cast cert.phiUpper_nonneg
+  have hFnonneg : 0 ≤ F := by
+    show (0 : ℝ) ≤ ((cert.fUpper : ℚ) : ℝ)
+    exact_mod_cast cert.fUpper_nonneg
+  have hGnonneg : 0 ≤ G := by
+    show (0 : ℝ) ≤ ((cert.gapUpper : ℚ) : ℝ)
+    exact_mod_cast cert.gapUpper_nonneg
   have hmargin : 0 < D ^ 2 - P * F * G := by
+    show (0 : ℝ) < ((cert.deltaLower : ℚ) : ℝ) ^ 2 - ((cert.phiUpper : ℚ) : ℝ) * ((cert.fUpper : ℚ) : ℝ) * ((cert.gapUpper : ℚ) : ℝ)
     exact_mod_cast cert.rational_margin_pos
   have hD : D ≤ additiveIncrement f a b := cert.delta_lower_bound a b hab
   have hDeltaPos : 0 < additiveIncrement f a b := lt_of_lt_of_le hDpos hD
@@ -221,8 +230,7 @@ theorem ScalarBoxCertificate.positive_on_box
   have hI : D ^ 2 - P * F * G ≤
       reciprocalTrigammaAuxiliaryI f phi a b := by
     unfold reciprocalTrigammaAuxiliaryI
-    dsimp [D, P, F, G]
-    unfold additiveIncrement
+    unfold additiveIncrement at hDeltaSq ⊢
     nlinarith [hDeltaSq, hprod]
   exact lt_of_lt_of_le hmargin hI
 
