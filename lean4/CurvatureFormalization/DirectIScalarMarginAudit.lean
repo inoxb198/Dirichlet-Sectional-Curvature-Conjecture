@@ -39,6 +39,11 @@ def ValidMargin (r : DirectIScalarCornerRecord) : Prop :=
   r.marginNumerator = r.deltaTicks * r.deltaTicks * grid -
     r.phiTicks * r.fTicks * r.gapTicks
 
+instance instDecidableValidMargin (r : DirectIScalarCornerRecord) :
+    Decidable (ValidMargin r) := by
+  unfold ValidMargin
+  infer_instance
+
 def marginOK (r : DirectIScalarCornerRecord) : Bool := decide (ValidMargin r)
 
 theorem normalizedCornerMargin_pos (r : DirectIScalarCornerRecord)
