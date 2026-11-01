@@ -20,12 +20,25 @@ jobs:
         run: |
           lake update
           lake exe cache get || echo "Mathlib cache unavailable; continuing to source build."
+      - name: Restore project build cache
+        uses: actions/cache/restore@v4
+        with:
+          path: lean4/.lake/build
+          key: lean-build-${{ github.sha }}
+          restore-keys: |
+            lean-build-
       - name: Build every project module
         working-directory: lean4
         run: |
           mods=$(find . -name '*.lean' -not -path './.lake/*' -not -name lakefile.lean -not -name Main.lean | sed 's|^\./||; s|\.lean$||; s|/|.|g; s|^|+|' | sort | tr '\n' ' ')
           echo "Building $(echo $mods | wc -w) modules"
           lake build $mods
+      - name: Save project build cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: lean4/.lake/build
+          key: lean-build-${{ github.sha }}
       - name: Verify every module produced an olean
         working-directory: lean4
         run: |

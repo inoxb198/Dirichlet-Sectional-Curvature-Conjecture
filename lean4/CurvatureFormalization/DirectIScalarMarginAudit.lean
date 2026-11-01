@@ -39,6 +39,10 @@ def ValidMargin (r : DirectIScalarCornerRecord) : Prop :=
   r.marginNumerator = r.deltaTicks * r.deltaTicks * grid -
     r.phiTicks * r.fTicks * r.gapTicks
 
+instance (r : DirectIScalarCornerRecord) : Decidable (ValidMargin r) := by
+  unfold ValidMargin
+  infer_instance
+
 def marginOK (r : DirectIScalarCornerRecord) : Bool := decide (ValidMargin r)
 
 theorem normalizedCornerMargin_pos (r : DirectIScalarCornerRecord)
@@ -80,13 +84,7 @@ def directICornerMarginOK (r : DirectIScalarCornerRecord) : Bool :=
 theorem directICornerMarginCheck_spec (rows : List DirectIScalarCornerRecord) :
     rows.all directICornerMarginOK = true ↔
       ∀ r ∈ rows, DirectIScalarCornerRecord.ValidMargin r := by
-  induction rows with
-  | nil => simp [directICornerMarginOK, DirectIScalarCornerRecord.marginOK,
-      DirectIScalarCornerRecord.ValidMargin]
-  | cons r rs ih =>
-      simp [directICornerMarginOK, DirectIScalarCornerRecord.marginOK,
-        DirectIScalarCornerRecord.ValidMargin, ih, and_assoc, and_left_comm, and_comm,
-        List.mem_cons]
+  simp [List.all_eq_true, directICornerMarginOK, DirectIScalarCornerRecord.marginOK]
 
 /-- Enumerate every terminal box in depth-first left-to-right order. -/
 def archiveBoxLeaves {xLo xHi yLo yHi : ℚ} :
@@ -32932,7 +32930,7 @@ def mid100Rows : List DirectIScalarCornerRecord :=
   mid100RowsChunk062 ++
   mid100RowsChunk063
 theorem mid100Rows_all_margins_valid : mid100Rows.all directICornerMarginOK = true := by
-  simp only [ mid100Rows, List.all_append, mid100RowsChunk000_valid, mid100RowsChunk001_valid, mid100RowsChunk002_valid, mid100RowsChunk003_valid, mid100RowsChunk004_valid, mid100RowsChunk005_valid, mid100RowsChunk006_valid, mid100RowsChunk007_valid, mid100RowsChunk008_valid, mid100RowsChunk009_valid, mid100RowsChunk010_valid, mid100RowsChunk011_valid, mid100RowsChunk012_valid, mid100RowsChunk013_valid, mid100RowsChunk014_valid, mid100RowsChunk015_valid, mid100RowsChunk016_valid, mid100RowsChunk017_valid, mid100RowsChunk018_valid, mid100RowsChunk019_valid, mid100RowsChunk020_valid, mid100RowsChunk021_valid, mid100RowsChunk022_valid, mid100RowsChunk023_valid, mid100RowsChunk024_valid, mid100RowsChunk025_valid, mid100RowsChunk026_valid, mid100RowsChunk027_valid, mid100RowsChunk028_valid, mid100RowsChunk029_valid, mid100RowsChunk030_valid, mid100RowsChunk031_valid, mid100RowsChunk032_valid, mid100RowsChunk033_valid, mid100RowsChunk034_valid, mid100RowsChunk035_valid, mid100RowsChunk036_valid, mid100RowsChunk037_valid, mid100RowsChunk038_valid, mid100RowsChunk039_valid, mid100RowsChunk040_valid, mid100RowsChunk041_valid, mid100RowsChunk042_valid, mid100RowsChunk043_valid, mid100RowsChunk044_valid, mid100RowsChunk045_valid, mid100RowsChunk046_valid, mid100RowsChunk047_valid, mid100RowsChunk048_valid, mid100RowsChunk049_valid, mid100RowsChunk050_valid, mid100RowsChunk051_valid, mid100RowsChunk052_valid, mid100RowsChunk053_valid, mid100RowsChunk054_valid, mid100RowsChunk055_valid, mid100RowsChunk056_valid, mid100RowsChunk057_valid, mid100RowsChunk058_valid, mid100RowsChunk059_valid, mid100RowsChunk060_valid, mid100RowsChunk061_valid, mid100RowsChunk062_valid, mid100RowsChunk063_valid ]
+  simp only [ mid100Rows, List.all_append, mid100RowsChunk000_valid, mid100RowsChunk001_valid, mid100RowsChunk002_valid, mid100RowsChunk003_valid, mid100RowsChunk004_valid, mid100RowsChunk005_valid, mid100RowsChunk006_valid, mid100RowsChunk007_valid, mid100RowsChunk008_valid, mid100RowsChunk009_valid, mid100RowsChunk010_valid, mid100RowsChunk011_valid, mid100RowsChunk012_valid, mid100RowsChunk013_valid, mid100RowsChunk014_valid, mid100RowsChunk015_valid, mid100RowsChunk016_valid, mid100RowsChunk017_valid, mid100RowsChunk018_valid, mid100RowsChunk019_valid, mid100RowsChunk020_valid, mid100RowsChunk021_valid, mid100RowsChunk022_valid, mid100RowsChunk023_valid, mid100RowsChunk024_valid, mid100RowsChunk025_valid, mid100RowsChunk026_valid, mid100RowsChunk027_valid, mid100RowsChunk028_valid, mid100RowsChunk029_valid, mid100RowsChunk030_valid, mid100RowsChunk031_valid, mid100RowsChunk032_valid, mid100RowsChunk033_valid, mid100RowsChunk034_valid, mid100RowsChunk035_valid, mid100RowsChunk036_valid, mid100RowsChunk037_valid, mid100RowsChunk038_valid, mid100RowsChunk039_valid, mid100RowsChunk040_valid, mid100RowsChunk041_valid, mid100RowsChunk042_valid, mid100RowsChunk043_valid, mid100RowsChunk044_valid, mid100RowsChunk045_valid, mid100RowsChunk046_valid, mid100RowsChunk047_valid, mid100RowsChunk048_valid, mid100RowsChunk049_valid, mid100RowsChunk050_valid, mid100RowsChunk051_valid, mid100RowsChunk052_valid, mid100RowsChunk053_valid, mid100RowsChunk054_valid, mid100RowsChunk055_valid, mid100RowsChunk056_valid, mid100RowsChunk057_valid, mid100RowsChunk058_valid, mid100RowsChunk059_valid, mid100RowsChunk060_valid, mid100RowsChunk061_valid, mid100RowsChunk062_valid, mid100RowsChunk063_valid, Bool.and_self ]
 def mid100RowsBoxes : List RationalBox := mid100Rows.map DirectIScalarCornerRecord.box
 theorem mid100Rows_boxes_match_archive : mid100RowsBoxes = archiveBoxLeaves ArchiveCertificateData.auxiliaryIMid100Cover := by native_decide
 theorem mid100Rows_records_have_positive_margins : ∀ r ∈ mid100Rows, DirectIScalarCornerRecord.ValidMargin r := by
@@ -41665,7 +41663,7 @@ def a005Rows : List DirectIScalarCornerRecord :=
   a005RowsChunk015 ++
   a005RowsChunk016
 theorem a005Rows_all_margins_valid : a005Rows.all directICornerMarginOK = true := by
-  simp only [ a005Rows, List.all_append, a005RowsChunk000_valid, a005RowsChunk001_valid, a005RowsChunk002_valid, a005RowsChunk003_valid, a005RowsChunk004_valid, a005RowsChunk005_valid, a005RowsChunk006_valid, a005RowsChunk007_valid, a005RowsChunk008_valid, a005RowsChunk009_valid, a005RowsChunk010_valid, a005RowsChunk011_valid, a005RowsChunk012_valid, a005RowsChunk013_valid, a005RowsChunk014_valid, a005RowsChunk015_valid, a005RowsChunk016_valid ]
+  simp only [ a005Rows, List.all_append, a005RowsChunk000_valid, a005RowsChunk001_valid, a005RowsChunk002_valid, a005RowsChunk003_valid, a005RowsChunk004_valid, a005RowsChunk005_valid, a005RowsChunk006_valid, a005RowsChunk007_valid, a005RowsChunk008_valid, a005RowsChunk009_valid, a005RowsChunk010_valid, a005RowsChunk011_valid, a005RowsChunk012_valid, a005RowsChunk013_valid, a005RowsChunk014_valid, a005RowsChunk015_valid, a005RowsChunk016_valid, Bool.and_self ]
 def a005RowsBoxes : List RationalBox := a005Rows.map DirectIScalarCornerRecord.box
 theorem a005Rows_boxes_match_archive : a005RowsBoxes = archiveBoxLeaves ArchiveCertificateData.auxiliaryIA005Cover := by native_decide
 theorem a005Rows_records_have_positive_margins : ∀ r ∈ a005Rows, DirectIScalarCornerRecord.ValidMargin r := by

@@ -423,7 +423,6 @@ theorem hasDerivAt_reciprocalTrigammaSeries
     simp [reciprocalTrigammaSeries, one_div]
   have hcoeff : -(-2 * reciprocalCubeSeries x) / (trigammaSeries x) ^ 2 =
       2 * reciprocalCubeSeries x / (trigammaSeries x) ^ 2 := by
-    field_simp [hpos]
     ring
   rw [hfun, ← hcoeff]
   exact hinv

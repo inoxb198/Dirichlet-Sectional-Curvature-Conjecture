@@ -666,7 +666,7 @@ theorem smallA01_chunk020_all_valid : smallA01RowsChunk020.all smallAScaledInput
   · exact smallA01_chunk020_tail_valid
 
 theorem smallA01Rows_all_valid : smallA01Rows.all smallAScaledInputOK = true := by
-  simp only [smallA01Rows, List.all_append, smallA01_chunk000_all_valid, smallA01_chunk001_all_valid, smallA01_chunk002_all_valid, smallA01_chunk003_all_valid, smallA01_chunk004_all_valid, smallA01_chunk005_all_valid, smallA01_chunk006_all_valid, smallA01_chunk007_all_valid, smallA01_chunk008_all_valid, smallA01_chunk009_all_valid, smallA01_chunk010_all_valid, smallA01_chunk011_all_valid, smallA01_chunk012_all_valid, smallA01_chunk013_all_valid, smallA01_chunk014_all_valid, smallA01_chunk015_all_valid, smallA01_chunk016_all_valid, smallA01_chunk017_all_valid, smallA01_chunk018_all_valid, smallA01_chunk019_all_valid, smallA01_chunk020_all_valid]
+  simp only [smallA01Rows, List.all_append, smallA01_chunk000_all_valid, smallA01_chunk001_all_valid, smallA01_chunk002_all_valid, smallA01_chunk003_all_valid, smallA01_chunk004_all_valid, smallA01_chunk005_all_valid, smallA01_chunk006_all_valid, smallA01_chunk007_all_valid, smallA01_chunk008_all_valid, smallA01_chunk009_all_valid, smallA01_chunk010_all_valid, smallA01_chunk011_all_valid, smallA01_chunk012_all_valid, smallA01_chunk013_all_valid, smallA01_chunk014_all_valid, smallA01_chunk015_all_valid, smallA01_chunk016_all_valid, smallA01_chunk017_all_valid, smallA01_chunk018_all_valid, smallA01_chunk019_all_valid, smallA01_chunk020_all_valid, Bool.and_self]
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in

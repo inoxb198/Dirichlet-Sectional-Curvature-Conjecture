@@ -249,7 +249,6 @@ theorem rank_one_inverse_scalar_cancellation
     {A S : ℝ} (hA : A ≠ 0) (hAS : A + S ≠ 0) :
     1 / A - 1 / (A + S) - S / (A * (A + S)) = 0 := by
   field_simp [hA, hAS]
-  ring
 
 /--
 The Gram and candidate-inverse entries multiply to the identity. This is the
@@ -468,7 +467,8 @@ theorem lorentzian_shape_operator_diagonal_similarity_entry
   · have hij0 : kroneckerDelta i j = 0 := by simp [kroneckerDelta, hij]
     rw [hij0]
     field_simp [hA, hjRoot]
-    linear_combination -v i * v j * Real.sqrt (delta i) * hjSq
+    rw [hjSq]
+    ring
 
 /--
 The entry-level matrix product `G⁻¹B` has the shape-operator formula above.

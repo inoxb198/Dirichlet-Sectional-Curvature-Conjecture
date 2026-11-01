@@ -249,6 +249,14 @@ def DirectIScalarBoxGeometry (r : DirectIScalarCornerRecord) : Prop :=
   r.box.xLo ≤ r.box.xHi ∧ r.box.yLo ≤ r.box.yHi ∧
     0 < r.box.xLo ∧ 0 < r.box.yLo
 
+instance (r : DirectIScalarCornerRecord) : Decidable (DirectIScalarEndpointBounds r) := by
+  unfold DirectIScalarEndpointBounds
+  infer_instance
+
+instance (r : DirectIScalarCornerRecord) : Decidable (DirectIScalarBoxGeometry r) := by
+  unfold DirectIScalarBoxGeometry
+  infer_instance
+
 /-- Boolean endpoint checker for exact rational data. -/
 def directIScalarEndpointInputOK (r : DirectIScalarCornerRecord) : Bool :=
   decide (DirectIScalarBoxGeometry r ∧ DirectIScalarEndpointBounds r)
@@ -263,11 +271,7 @@ theorem directIScalarEndpointInputCheck_spec_rows
     (rows : List DirectIScalarCornerRecord) :
     rows.all directIScalarEndpointInputOK = true ↔
       ∀ r ∈ rows, DirectIScalarBoxGeometry r ∧ DirectIScalarEndpointBounds r := by
-  induction rows with
-  | nil => simp [directIScalarEndpointInputOK]
-  | cons r rs ih =>
-      simp [directIScalarEndpointInputOK, ih, and_assoc, and_left_comm, and_comm,
-        List.mem_cons]
+  simp [List.all_eq_true, directIScalarEndpointInputOK]
 
 /-- Convert a verified rational record into an actual sound series scalar leaf. -/
 def directIScalarLeafOfRecord (r : DirectIScalarCornerRecord)

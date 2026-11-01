@@ -89,6 +89,10 @@ def Valid (r : SmallAScaledRecord) : Prop :=
   qSmallABoxFUpper r.box ≤ r.fUpper ∧
   qSmallABoxGapRatioUpper r.box ≤ r.gapRatioUpper
 
+instance (r : SmallAScaledRecord) : Decidable (Valid r) := by
+  unfold Valid
+  infer_instance
+
 def inputOK (r : SmallAScaledRecord) : Bool := decide (Valid r)
 
 theorem inputCheck_spec (r : SmallAScaledRecord) :
@@ -101,11 +105,7 @@ def smallAScaledInputOK (r : SmallAScaledRecord) : Bool :=
 
 theorem smallAScaledInputCheck_spec_rows (rows : List SmallAScaledRecord) :
     rows.all smallAScaledInputOK = true ↔ ∀ r ∈ rows, SmallAScaledRecord.Valid r := by
-  induction rows with
-  | nil => simp [smallAScaledInputOK, SmallAScaledRecord.inputOK, SmallAScaledRecord.Valid]
-  | cons r rs ih =>
-      simp [smallAScaledInputOK, SmallAScaledRecord.inputOK, ih,
-        and_assoc, and_left_comm, and_comm, List.mem_cons]
+  simp [List.all_eq_true, smallAScaledInputOK, SmallAScaledRecord.inputOK]
 
 /-- Construct a proof-carrying `SmallAScaledScalarLeaf` from a verified `SmallAScaledRecord`. -/
 def smallAScaledLeafOfRecord (r : SmallAScaledRecord) (h : SmallAScaledRecord.Valid r) :

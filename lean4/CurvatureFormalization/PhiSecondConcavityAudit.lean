@@ -145,6 +145,10 @@ def Valid (r : PhiSecondCornerRecord) : Prop :=
     r.upperTicks < 0 ∧
     qPhiSecondNumeratorUpper r.xLo r.xHi ≤ (r.upperTicks : ℚ) / grid
 
+instance (r : PhiSecondCornerRecord) : Decidable (Valid r) := by
+  unfold Valid
+  infer_instance
+
 def inputOK (r : PhiSecondCornerRecord) : Bool := decide (Valid r)
 
 theorem inputCheck_spec (r : PhiSecondCornerRecord) :
@@ -171,12 +175,7 @@ def phiSecondCornerInputOK (r : PhiSecondCornerRecord) : Bool :=
 
 theorem phiSecondCornerInputCheck_spec_rows (rows : List PhiSecondCornerRecord) :
     rows.all phiSecondCornerInputOK = true ↔ ∀ r ∈ rows, PhiSecondCornerRecord.Valid r := by
-  induction rows with
-  | nil => simp [phiSecondCornerInputOK, PhiSecondCornerRecord.inputOK,
-      PhiSecondCornerRecord.Valid]
-  | cons r rs ih =>
-      simp [phiSecondCornerInputOK, PhiSecondCornerRecord.inputOK, ih,
-        and_assoc, and_left_comm, and_comm, List.mem_cons]
+  simp [List.all_eq_true, phiSecondCornerInputOK, PhiSecondCornerRecord.inputOK]
 
 /-- Enumerate interval leaves of a recursive exact-rational cover, in DFS order. -/
 def archiveIntervalLeaves {lo hi : ℚ} :

@@ -125,12 +125,12 @@ theorem exterior_pair_schur_lower_bound
       d₁ * (p₂ * x) ^ 2 / (A + d₁ * Q₁) ≤
         exteriorTailMass s η₁ z₁ +
           d₁ / A * (p₂ * x + exteriorTailLinear s coeff z₁) ^ 2 :=
-    finite_sum_schur_lower_bound_nonneg_q s η₁ coeff z₁ hη₁ hA hd₁ (p₂ * x)
+    finite_sum_schur_lower_bound_nonneg_q (u := p₂ * x) s η₁ coeff z₁ hη₁ hA hd₁
   have hblock₂ :
       d₂ * (p₁ * x) ^ 2 / (A + d₂ * Q₂) ≤
         exteriorTailMass s η₂ z₂ +
           d₂ / A * (p₁ * x + exteriorTailLinear s coeff z₂) ^ 2 :=
-    finite_sum_schur_lower_bound_nonneg_q s η₂ coeff z₂ hη₂ hA hd₂ (p₁ * x)
+    finite_sum_schur_lower_bound_nonneg_q (u := p₁ * x) s η₂ coeff z₂ hη₂ hA hd₂
   have hnormal₁ :
       d₁ * (p₂ * x) ^ 2 / (A + d₁ * Q₁) =
         (d₁ * p₂ ^ 2 / (A + d₁ * Q₁)) * x ^ 2 := by
@@ -255,9 +255,7 @@ theorem exterior_tail_Q_upper_bound
     _ ≤ ∑ i ∈ s, (fTail i * ds) / (2 * A - d * dc) := by
           exact Finset.sum_le_sum hterm
     _ = (∑ i ∈ s, fTail i) * ds / (2 * A - d * dc) := by
-          rw [Finset.sum_div]
-          congr 1
-          rw [Finset.sum_mul]
+          rw [← Finset.sum_div, ← Finset.sum_mul]
     _ ≤ fTot * ds / (2 * A - d * dc) := by
           apply div_le_div_of_nonneg_right
           · exact mul_le_mul_of_nonneg_right hsum hds
@@ -349,8 +347,8 @@ theorem exterior_pair_gap_eq_aggregate_corner_gap
     {A d₁ d₂ dC ds fA fB ft p₁ p₂ : ℝ}
     (hD₁ : 0 < 2 * A - d₁ * dC)
     (hD₂ : 0 < 2 * A - d₂ * dC)
-    (hN₁ : 0 < A * (2 * A - d₁ * dC) + d₁ * ds * ft)
-    (hN₂ : 0 < A * (2 * A - d₂ * dC) + d₂ * ds * ft)
+    (_hN₁ : 0 < A * (2 * A - d₁ * dC) + d₁ * ds * ft)
+    (_hN₂ : 0 < A * (2 * A - d₂ * dC) + d₂ * ds * ft)
     (hp₂ : p₂ ^ 2 = fB * (ds - d₂))
     (hp₁ : p₁ ^ 2 = fA * (ds - d₁)) :
     exteriorPairSchurGap A d₁ d₂ p₁ p₂
@@ -359,24 +357,28 @@ theorem exterior_pair_gap_eq_aggregate_corner_gap
       exteriorAggregateCornerGap A d₁ d₂ dC ds fA fB ft := by
   have hD₁ne : 2 * A - d₁ * dC ≠ 0 := ne_of_gt hD₁
   have hD₂ne : 2 * A - d₂ * dC ≠ 0 := ne_of_gt hD₂
-  have hN₁ne : A * (2 * A - d₁ * dC) + d₁ * ds * ft ≠ 0 := ne_of_gt hN₁
-  have hN₂ne : A * (2 * A - d₂ * dC) + d₂ * ds * ft ≠ 0 := ne_of_gt hN₂
-  have hUden₁ : A + d₁ * (ds * ft / (2 * A - d₁ * dC)) ≠ 0 := by
-    have hEq : A + d₁ * (ds * ft / (2 * A - d₁ * dC)) =
-        (A * (2 * A - d₁ * dC) + d₁ * ds * ft) / (2 * A - d₁ * dC) := by
-      field_simp [hD₁ne]
-    rw [hEq]
-    exact div_ne_zero hN₁ne hD₁ne
-  have hUden₂ : A + d₂ * (ds * ft / (2 * A - d₂ * dC)) ≠ 0 := by
-    have hEq : A + d₂ * (ds * ft / (2 * A - d₂ * dC)) =
-        (A * (2 * A - d₂ * dC) + d₂ * ds * ft) / (2 * A - d₂ * dC) := by
-      field_simp [hD₂ne]
-    rw [hEq]
-    exact div_ne_zero hN₂ne hD₂ne
+  have hEq₁ : A + d₁ * (ds * ft / (2 * A - d₁ * dC)) =
+      (A * (2 * A - d₁ * dC) + d₁ * ds * ft) / (2 * A - d₁ * dC) := by
+    field_simp [hD₁ne]
+    ring
+  have hEq₂ : A + d₂ * (ds * ft / (2 * A - d₂ * dC)) =
+      (A * (2 * A - d₂ * dC) + d₂ * ds * ft) / (2 * A - d₂ * dC) := by
+    field_simp [hD₂ne]
+    ring
+  have hTerm₁ :
+      d₁ * p₂ ^ 2 / (A + d₁ * (ds * ft / (2 * A - d₁ * dC))) =
+        (d₁ * fB * (ds - d₂) * (2 * A - d₁ * dC)) /
+          (A * (2 * A - d₁ * dC) + d₁ * ds * ft) := by
+    rw [hp₂, hEq₁, div_div_eq_mul_div]
+    ring
+  have hTerm₂ :
+      d₂ * p₁ ^ 2 / (A + d₂ * (ds * ft / (2 * A - d₂ * dC))) =
+        (d₂ * fA * (ds - d₁) * (2 * A - d₂ * dC)) /
+          (A * (2 * A - d₂ * dC) + d₂ * ds * ft) := by
+    rw [hp₁, hEq₂, div_div_eq_mul_div]
+    ring
   unfold exteriorPairSchurGap exteriorAggregateCornerGap
-  rw [hp₂, hp₁]
-  field_simp [hD₁ne, hD₂ne, hN₁ne, hN₂ne, hUden₁, hUden₂]
-  ring
+  rw [hTerm₁, hTerm₂]
 
 /--
 If the two tail Schur sums are bounded by the manuscript's aggregate upper
@@ -427,8 +429,10 @@ theorem exterior_pair_schur_form_positive_of_aggregate_corner_gap
     positivity
   have hdenU₁ : 0 < A + d₁ * (ds * ft / (2 * A - d₁ * dC)) := by positivity
   have hdenU₂ : 0 < A + d₂ * (ds * ft / (2 * A - d₂ * dC)) := by positivity
-  have hGapEq := exterior_pair_gap_eq_aggregate_corner_gap hD₁ hD₂
-    (by positivity) (by positivity) hp₂ hp₁
+  have hGapEq := exterior_pair_gap_eq_aggregate_corner_gap
+    (A := A) (d₁ := d₁) (d₂ := d₂) (dC := dC) (ds := ds)
+    (fA := fA) (fB := fB) (ft := ft) (p₁ := p₁) (p₂ := p₂)
+    hD₁ hD₂ (by positivity) (by positivity) hp₂ hp₁
   have hGapU : 0 < exteriorPairSchurGap A d₁ d₂ p₁ p₂
       (ds * ft / (2 * A - d₁ * dC))
       (ds * ft / (2 * A - d₂ * dC)) := by
@@ -455,7 +459,7 @@ aggregate corner expression (which is the Beta-boundary transfer target).
 -/
 theorem exterior_pair_schur_form_positive_of_superadditive_corner_gap
     {ι : Type*} (s : Finset ι)
-    (f xTail dTail coeff z₁ z₂ : ι → ℝ)
+    (f : ℝ → ℝ) (xTail dTail coeff z₁ z₂ : ι → ℝ)
     (A d₁ d₂ dC ds t fA fB p₁ p₂ x R : ℝ)
     (hf0 : f 0 = 0)
     (hsuper : ∀ u v : ℝ, 0 ≤ u → 0 ≤ v → f u + f v ≤ f (u + v))
@@ -657,8 +661,10 @@ theorem exterior_pair_schur_form_positive_of_aggregate_corner_gap_support
     positivity
   have hdenU₂ : 0 < A + d₂ * (ds * ft / (2 * A - d₂ * dC)) := by
     positivity
-  have hGapEq := exterior_pair_gap_eq_aggregate_corner_gap hD₁ hD₂
-    (by positivity) (by positivity) hp₂ hp₁
+  have hGapEq := exterior_pair_gap_eq_aggregate_corner_gap
+    (A := A) (d₁ := d₁) (d₂ := d₂) (dC := dC) (ds := ds)
+    (fA := fA) (fB := fB) (ft := ft) (p₁ := p₁) (p₂ := p₂)
+    hD₁ hD₂ (by positivity) (by positivity) hp₂ hp₁
   have hLU : exteriorAggregateCornerGap A d₁ d₂ dC ds fA fB ft ≤
       exteriorPairSchurGap A d₁ d₂ p₁ p₂
         (ds * ft / (2 * A - d₁ * dC))
@@ -682,7 +688,7 @@ vector is nonzero.
 -/
 theorem exterior_pair_schur_form_positive_of_superadditive_corner_gap_support
     {ι : Type*} (s : Finset ι)
-    (f xTail dTail coeff z₁ z₂ : ι → ℝ)
+    (f : ℝ → ℝ) (xTail dTail coeff z₁ z₂ : ι → ℝ)
     (A d₁ d₂ dC ds t fA fB p₁ p₂ x R : ℝ)
     (hf0 : f 0 = 0)
     (hsuper : ∀ u v : ℝ, 0 ≤ u → 0 ≤ v → f u + f v ≤ f (u + v))
