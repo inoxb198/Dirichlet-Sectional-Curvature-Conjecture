@@ -117,12 +117,41 @@ theorem cubeEMRemainder_le_bound_gap {x : ℝ} (hx : 0 < x) :
 
 
 /-- Decomposition of the reciprocal-fourth-power series into a finite head and tail. -/
+theorem reciprocalFourthSeries_pos {x : ℝ} (hx : 0 < x) :
+    0 < reciprocalFourthSeries x := by
+  have hs : Summable (reciprocalFourthTerm x) := summable_reciprocalFourthTerm hx
+  have hterm : 0 < reciprocalFourthTerm x 0 := by
+    unfold reciprocalFourthTerm
+    positivity
+  have hle : reciprocalFourthTerm x 0 ≤ ∑' k : ℕ, reciprocalFourthTerm x k := by
+    have hsum := hs.sum_le_tsum ({0} : Finset ℕ) (by
+      intro k _hk
+      unfold reciprocalFourthTerm
+      positivity)
+    simpa using hsum
+  unfold reciprocalFourthSeries
+  exact lt_of_lt_of_le hterm hle
+
+theorem tendsto_const_add_natCast_atTop (x : ℝ) :
+    Tendsto (fun n : ℕ => x + (n : ℝ)) atTop atTop := by
+  rw [Filter.tendsto_atTop]
+  intro b
+  rw [Filter.eventually_atTop]
+  obtain ⟨N, hN⟩ := exists_nat_gt (b - x)
+  refine ⟨N, fun n hn => ?_⟩
+  have hnR : (N : ℝ) ≤ (n : ℝ) := Nat.cast_le.mpr hn
+  linarith
+
 theorem reciprocalFourthSeries_eq_partial_add_tail
     {x : ℝ} (hx : 0 < x) (N : ℕ) :
     (∑ k ∈ Finset.range N, reciprocalFourthTerm x k) +
       ∑' k : ℕ, reciprocalFourthTerm x (N + k) = reciprocalFourthSeries x := by
   unfold reciprocalFourthSeries
-  exact (summable_reciprocalFourthTerm hx).sum_add_tsum_nat_add N
+  have h := (summable_reciprocalFourthTerm hx).sum_add_tsum_nat_add N
+  have e : ∀ k : ℕ, reciprocalFourthTerm x (k + N) = reciprocalFourthTerm x (N + k) :=
+    fun k => by rw [Nat.add_comm]
+  simp only [e] at h
+  exact h
 
 /-- Every finite initial reciprocal-fourth-power sum is below its full series. -/
 theorem reciprocalFourth_partial_le_series
@@ -265,7 +294,7 @@ theorem fourthEM_remainder_sum_le {x : ℝ} (hx : 0 < x) (M : ℕ) :
 private theorem tendsto_fourthEMMain_atTop {x : ℝ} (_hx : 0 < x) :
     Tendsto (fun n : ℕ => fourthEMMain (x + (n : ℝ))) atTop (𝓝 0) := by
   have hbase : Tendsto (fun n : ℕ => x + (n : ℝ)) atTop atTop :=
-    tendsto_natCast_atTop_atTop.const_add x
+    tendsto_const_add_natCast_atTop x
   have hinv : Tendsto (fun n : ℕ => (x + (n : ℝ))⁻¹) atTop (𝓝 0) :=
     tendsto_inv_atTop_zero.comp hbase
   have h3 : Tendsto (fun n : ℕ => (x + (n : ℝ))⁻¹ ^ 3) atTop (𝓝 0) := by
@@ -318,7 +347,7 @@ theorem reciprocalFourthSeries_EM_enclosure {x : ℝ} (hx : 1 ≤ x) :
       apply fourthEMMain_pos
       have hM : 0 ≤ (M : ℝ) := by positivity
       linarith
-    have hboundEnd : 0 ≤ fourthEMBound (x + (M : ℝ)) := by positivity
+    have hboundEnd : 0 ≤ fourthEMBound (x + (M : ℝ)) := by unfold fourthEMBound; positivity
     linarith
   have hlowerLimit :
       Tendsto (fun M : ℕ => fourthEMMain x - fourthEMMain (x + (M : ℝ)))
@@ -361,8 +390,8 @@ theorem reciprocalFourthSeries_partial_EM_enclosure
   rw [hshift] at htail
   rw [← reciprocalFourthSeries_eq_partial_add_tail hx N]
   constructor
-  · exact add_le_add_left htail.1 _
-  · exact add_le_add_left htail.2 _
+  · linarith [htail.1]
+  · linarith [htail.2]
 
 
 /-- For arguments at least one, the square main tail polynomial is positive. -/
@@ -515,8 +544,8 @@ theorem cubeEM_remainder_sum_le {x : ℝ} (hx : 0 < x) (M : ℕ) :
 
 private theorem tendsto_squareEMMain_atTop {x : ℝ} (_hx : 0 < x) :
     Tendsto (fun n : ℕ => squareEMMain (x + (n : ℝ))) atTop (𝓝 0) := by
-  have hbase : Tendsto (fun n : ℕ => x + (n : ℝ)) atTop atTop := by
-    simpa [add_comm] using (tendsto_natCast_atTop_atTop.const_add x)
+  have hbase : Tendsto (fun n : ℕ => x + (n : ℝ)) atTop atTop :=
+    tendsto_const_add_natCast_atTop x
   have hinv : Tendsto (fun n : ℕ => (x + (n : ℝ))⁻¹) atTop (𝓝 0) := by
     simpa using tendsto_inv_atTop_zero.comp hbase
   have h2 : Tendsto (fun n : ℕ => (x + (n : ℝ))⁻¹ ^ 2) atTop (𝓝 0) := by
@@ -548,8 +577,8 @@ private theorem tendsto_squareEMMain_atTop {x : ℝ} (_hx : 0 < x) :
 
 private theorem tendsto_cubeEMMain_atTop {x : ℝ} (_hx : 0 < x) :
     Tendsto (fun n : ℕ => cubeEMMain (x + (n : ℝ))) atTop (𝓝 0) := by
-  have hbase : Tendsto (fun n : ℕ => x + (n : ℝ)) atTop atTop := by
-    simpa [add_comm] using (tendsto_natCast_atTop_atTop.const_add x)
+  have hbase : Tendsto (fun n : ℕ => x + (n : ℝ)) atTop atTop :=
+    tendsto_const_add_natCast_atTop x
   have hinv : Tendsto (fun n : ℕ => (x + (n : ℝ))⁻¹) atTop (𝓝 0) := by
     simpa using tendsto_inv_atTop_zero.comp hbase
   have h2 : Tendsto (fun n : ℕ => (x + (n : ℝ))⁻¹ ^ 2) atTop (𝓝 0) := by
@@ -606,7 +635,7 @@ theorem trigammaSeries_EM_enclosure {x : ℝ} (hx : 1 ≤ x) :
       apply squareEMMain_pos
       have hM : 0 ≤ (M : ℝ) := by positivity
       linarith
-    have hboundEnd : 0 ≤ squareEMBound (x + (M : ℝ)) := by positivity
+    have hboundEnd : 0 ≤ squareEMBound (x + (M : ℝ)) := by unfold squareEMBound; positivity
     linarith
   have hlowerLimit :
       Tendsto (fun M : ℕ => squareEMMain x - squareEMMain (x + (M : ℝ)))
@@ -649,7 +678,7 @@ theorem reciprocalCubeSeries_EM_enclosure {x : ℝ} (hx : 1 ≤ x) :
       apply cubeEMMain_pos
       have hM : 0 ≤ (M : ℝ) := by positivity
       linarith
-    have hboundEnd : 0 ≤ cubeEMBound (x + (M : ℝ)) := by positivity
+    have hboundEnd : 0 ≤ cubeEMBound (x + (M : ℝ)) := by unfold cubeEMBound; positivity
     linarith
   have hlowerLimit :
       Tendsto (fun M : ℕ => cubeEMMain x - cubeEMMain (x + (M : ℝ)))
@@ -691,8 +720,8 @@ theorem trigammaSeries_partial_EM_enclosure
   rw [hshift] at htail
   rw [← trigammaSeries_eq_partial_add_tail hx N]
   constructor
-  · exact add_le_add_left htail.1 _
-  · exact add_le_add_left htail.2 _
+  · linarith [htail.1]
+  · linarith [htail.2]
 
 /-- Sharp partial-sum plus signed-tail enclosure for `S₃`. -/
 theorem reciprocalCubeSeries_partial_EM_enclosure
@@ -716,8 +745,8 @@ theorem reciprocalCubeSeries_partial_EM_enclosure
   rw [hshift] at htail
   rw [← reciprocalCubeSeries_eq_partial_add_tail hx N]
   constructor
-  · exact add_le_add_left htail.1 _
-  · exact add_le_add_left htail.2 _
+  · linarith [htail.1]
+  · linarith [htail.2]
 
 end
 

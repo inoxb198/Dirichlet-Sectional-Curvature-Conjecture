@@ -214,8 +214,12 @@ theorem phiPrimeSeriesModel_le_eight_div_five_cube {x : ℝ} (hx4 : 4 ≤ x) :
     have heq : 1 / (5 * (x / 2) ^ 2) = 4 / (5 * x ^ 2) := by ring
     linarith
   have hmul : (x / 2) * phiPrimeSeriesModel x ≤ 4 / (5 * x ^ 2) := le_trans hsec hdiff
-  rw [le_div_iff₀ (by positivity)] at hmul ⊢
-  nlinarith
+  have hmul' : (x / 2) * phiPrimeSeriesModel x * (5 * x ^ 2) ≤ 4 :=
+    (le_div_iff₀ (by positivity : 0 < 5 * x ^ 2)).mp hmul
+  rw [le_div_iff₀ (by positivity : 0 < 5 * x ^ 3)]
+  have hident : phiPrimeSeriesModel x * (5 * x ^ 3) =
+      2 * ((x / 2) * phiPrimeSeriesModel x * (5 * x ^ 2)) := by ring
+  linarith
 
 /-- Lower bound `999 / 1000 ≤ phiSeriesModel x` for all `x ≥ 100`. -/
 theorem phiSeriesModel_ge_999_div_1000_of_ge_100 {x : ℝ} (hx100 : 100 ≤ x) :

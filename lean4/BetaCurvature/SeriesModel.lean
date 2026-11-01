@@ -216,7 +216,7 @@ theorem squareSeriesEMUpperAt_pos {x : ℝ} (hx : 0 < x) (N : ℕ) (hN : 0 < N) 
     0 < squareSeriesEMUpperAt x N := by
   unfold squareSeriesEMUpperAt
   have hlo := squareSeriesEMLowerAt_pos hx N hN
-  have hbound : 0 ≤ squareEMBound (x + (N : ℝ)) := by positivity
+  have hbound : 0 ≤ squareEMBound (x + (N : ℝ)) := by unfold squareEMBound; positivity
   unfold squareSeriesEMLowerAt at hlo
   linarith
 
@@ -240,7 +240,7 @@ theorem cubeSeriesEMUpperAt_pos {x : ℝ} (hx : 0 < x) (N : ℕ) (hN : 0 < N) :
     0 < cubeSeriesEMUpperAt x N := by
   unfold cubeSeriesEMUpperAt
   have hlo := cubeSeriesEMLowerAt_pos hx N hN
-  have hbound : 0 ≤ cubeEMBound (x + (N : ℝ)) := by positivity
+  have hbound : 0 ≤ cubeEMBound (x + (N : ℝ)) := by unfold cubeEMBound; positivity
   unfold cubeSeriesEMLowerAt at hlo
   linarith
 
@@ -530,7 +530,7 @@ theorem fourthSeriesEMUpperAt_pos {x : ℝ} (hx : 0 < x) (N : ℕ) (hN : 0 < N) 
     0 < fourthSeriesEMUpperAt x N := by
   unfold fourthSeriesEMUpperAt
   have hlo := fourthSeriesEMLowerAt_pos hx N hN
-  have hbound : 0 ≤ fourthEMBound (x + (N : ℝ)) := by positivity
+  have hbound : 0 ≤ fourthEMBound (x + (N : ℝ)) := by unfold fourthEMBound; positivity
   unfold fourthSeriesEMLowerAt at hlo
   linarith
 
@@ -737,7 +737,7 @@ theorem phiPrimeSeriesModel_pos_large {x : ℝ} (hx : 2 ≤ x) :
     mul_le_mul_of_nonneg_right hS₂up (le_of_lt hS₄pos)
   have hUpos : 0 < squareEMMain x + squareEMBound x := by
     have hm := squareEMMain_pos hx1
-    have hb : 0 ≤ squareEMBound x := by positivity
+    have hb : 0 ≤ squareEMBound x := by unfold squareEMBound; positivity
     linarith
   have hprod2 : (squareEMMain x + squareEMBound x) * reciprocalFourthSeries x ≤
       (squareEMMain x + squareEMBound x) * (fourthEMMain x + fourthEMBound x) :=

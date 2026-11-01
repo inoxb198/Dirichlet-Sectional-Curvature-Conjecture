@@ -108,7 +108,7 @@ theorem fifthSeriesEMUpperAt_pos {x : ℝ} (hx : 0 < x) (N : ℕ) (hN : 0 < N) :
     0 < fifthSeriesEMUpperAt x N := by
   unfold fifthSeriesEMUpperAt
   have hlo := fifthSeriesEMLowerAt_pos hx N hN
-  have hbound : 0 ≤ fifthEMBound (x + (N : ℝ)) := by positivity
+  have hbound : 0 ≤ fifthEMBound (x + (N : ℝ)) := by unfold fifthEMBound; positivity
   unfold fifthSeriesEMLowerAt at hlo
   linarith
 
@@ -151,11 +151,11 @@ theorem phiSecondNumerator_le_EMUpper
     exact lt_of_lt_of_le hterm (by simpa [reciprocalFifthSeries] using hle)
   have hS₂loPos : 0 < squareSeriesEMLowerAt x₁ N₂ :=
     squareSeriesEMLowerAt_pos (lt_of_lt_of_le hx₀ (le_trans hx₀x hxx₁)) N₂ hN₂
-  have _hS₂upPos : 0 < squareSeriesEMUpperAt x₀ N₂ :=
+  have hS₂upPos : 0 < squareSeriesEMUpperAt x₀ N₂ :=
     squareSeriesEMUpperAt_pos hx₀ N₂ hN₂
   have _hS₃loPos : 0 < cubeSeriesEMLowerAt x₁ N₃ :=
     cubeSeriesEMLowerAt_pos (lt_of_lt_of_le hx₀ (le_trans hx₀x hxx₁)) N₃ hN₃
-  have _hS₃upPos : 0 < cubeSeriesEMUpperAt x₀ N₃ :=
+  have hS₃upPos : 0 < cubeSeriesEMUpperAt x₀ N₃ :=
     cubeSeriesEMUpperAt_pos hx₀ N₃ hN₃
   have hS₄loPos : 0 < fourthSeriesEMLowerAt x₁ N₄ :=
     fourthSeriesEMLowerAt_pos (lt_of_lt_of_le hx₀ (le_trans hx₀x hxx₁)) N₄ hN₄
@@ -163,7 +163,7 @@ theorem phiSecondNumerator_le_EMUpper
   have hS₂sq : (trigammaSeries x) ^ 2 ≤ (squareSeriesEMUpperAt x₀ N₂) ^ 2 := by
     have hgap : 0 ≤ (squareSeriesEMUpperAt x₀ N₂ - trigammaSeries x) *
         (squareSeriesEMUpperAt x₀ N₂ + trigammaSeries x) :=
-      mul_nonneg (sub_nonneg.mpr h₂.2) (add_nonneg (by positivity) (le_of_lt hS₂pos))
+      mul_nonneg (sub_nonneg.mpr h₂.2) (add_nonneg (le_of_lt hS₂upPos) (le_of_lt hS₂pos))
     nlinarith
   have hfirst : reciprocalFifthSeries x * (trigammaSeries x)^2 ≤
       fifthSeriesEMUpperAt x₀ N₅ * (squareSeriesEMUpperAt x₀ N₂)^2 := by
@@ -196,7 +196,7 @@ theorem phiSecondNumerator_le_EMUpper
   have hS₃sq : (reciprocalCubeSeries x)^2 ≤ (cubeSeriesEMUpperAt x₀ N₃)^2 := by
     have hgap : 0 ≤ (cubeSeriesEMUpperAt x₀ N₃ - reciprocalCubeSeries x) *
         (cubeSeriesEMUpperAt x₀ N₃ + reciprocalCubeSeries x) :=
-      mul_nonneg (sub_nonneg.mpr h₃.2) (add_nonneg (by positivity) (le_of_lt hS₃pos))
+      mul_nonneg (sub_nonneg.mpr h₃.2) (add_nonneg (le_of_lt hS₃upPos) (le_of_lt hS₃pos))
     nlinarith
   have hS₃cube : (reciprocalCubeSeries x)^3 ≤ (cubeSeriesEMUpperAt x₀ N₃)^3 := by
     calc

@@ -467,8 +467,7 @@ theorem lorentzian_shape_operator_diagonal_similarity_entry
   · have hij0 : kroneckerDelta i j = 0 := by simp [kroneckerDelta, hij]
     rw [hij0]
     field_simp [hA, hjRoot]
-    rw [hjSq]
-    ring
+    linear_combination (-(Real.sqrt (delta i) * v i * v j * A)) * hjSq
 
 /--
 The entry-level matrix product `G⁻¹B` has the shape-operator formula above.

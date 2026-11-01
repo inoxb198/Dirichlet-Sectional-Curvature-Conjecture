@@ -136,7 +136,7 @@ theorem fifthEM_remainder_sum_le {x : ℝ} (hx : 0 < x) (M : ℕ) :
 private theorem tendsto_fifthEMMain_atTop {x : ℝ} (_hx : 0 < x) :
     Tendsto (fun n : ℕ => fifthEMMain (x + (n : ℝ))) atTop (𝓝 0) := by
   have hbase : Tendsto (fun n : ℕ => x + (n : ℝ)) atTop atTop :=
-    tendsto_natCast_atTop_atTop.const_add x
+    tendsto_const_add_natCast_atTop x
   have hinv : Tendsto (fun n : ℕ => (x + (n : ℝ))⁻¹) atTop (𝓝 0) :=
     tendsto_inv_atTop_zero.comp hbase
   have h4 : Tendsto (fun n : ℕ => (x + (n : ℝ))⁻¹ ^ 4) atTop (𝓝 0) := by
@@ -167,12 +167,27 @@ private theorem tendsto_fifthEMMain_atTop {x : ℝ} (_hx : 0 < x) :
   ring
 
 /-- The fifth-power series is the sum of a finite head and its shifted tail. -/
+theorem reciprocalFifthSeries_pos {x : ℝ} (hx : 0 < x) :
+    0 < reciprocalFifthSeries x := by
+  have hs : Summable (reciprocalFifthTerm x) := summable_reciprocalFifthTerm hx
+  have hterm : 0 < reciprocalFifthTerm x 0 := by
+    unfold reciprocalFifthTerm
+    positivity
+  have hle : reciprocalFifthTerm x 0 ≤ ∑' k : ℕ, reciprocalFifthTerm x k := by
+    have hsum := hs.sum_le_tsum ({0} : Finset ℕ) (by
+      intro k _hk
+      unfold reciprocalFifthTerm
+      positivity)
+    simpa using hsum
+  unfold reciprocalFifthSeries
+  exact lt_of_lt_of_le hterm hle
+
 theorem reciprocalFifthSeries_eq_partial_add_tail
     {x : ℝ} (hx : 0 < x) (N : ℕ) :
     (∑ k ∈ Finset.range N, reciprocalFifthTerm x k) +
         ∑' k : ℕ, reciprocalFifthTerm x (N + k) = reciprocalFifthSeries x := by
   unfold reciprocalFifthSeries
-  exact (summable_reciprocalFifthTerm hx).sum_add_tsum_nat_add N
+  simpa [Nat.add_comm] using (summable_reciprocalFifthTerm hx).sum_add_tsum_nat_add N
 
 /-- Each finite partial sum is bounded above by the positive fifth-power series. -/
 theorem reciprocalFifth_partial_le_series
@@ -208,7 +223,7 @@ theorem reciprocalFifthSeries_EM_enclosure {x : ℝ} (hx : 1 ≤ x) :
       exact le_of_lt (fifthEMMain_pos (by
         have hM : 0 ≤ (M : ℝ) := by positivity
         linarith))
-    have hboundEnd : 0 ≤ fifthEMBound (x + (M : ℝ)) := by positivity
+    have hboundEnd : 0 ≤ fifthEMBound (x + (M : ℝ)) := by unfold fifthEMBound; positivity
     linarith
   have hlowerLimit :
       Tendsto (fun M : ℕ => fifthEMMain x - fifthEMMain (x + (M : ℝ)))
@@ -251,8 +266,8 @@ theorem reciprocalFifthSeries_partial_EM_enclosure
   rw [hshift] at htail
   rw [← reciprocalFifthSeries_eq_partial_add_tail hx N]
   constructor
-  · exact add_le_add_left htail.1 _
-  · exact add_le_add_left htail.2 _
+  · linarith [htail.1]
+  · linarith [htail.2]
 
 end
 

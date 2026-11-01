@@ -96,11 +96,11 @@ theorem phiSecondSeriesModel_neg_large {x : ℝ} (hx : 10 ≤ x) :
   have hS₄loPos : 0 < fourthEMMain x := fourthEMMain_pos hx1
   have hS₅upPos : 0 < fifthEMMain x + fifthEMBound x := by
     have hm := fifthEMMain_pos hx1
-    have hb : 0 ≤ fifthEMBound x := by positivity
+    have hb : 0 ≤ fifthEMBound x := by unfold fifthEMBound; positivity
     linarith
   have hS₂sq : (trigammaSeries x) ^ 2 ≤ (squareEMMain x + squareEMBound x) ^ 2 := by
     nlinarith [mul_nonneg (sub_nonneg.mpr h₂.2)
-      (by positivity : 0 ≤ squareEMMain x + squareEMBound x + trigammaSeries x)]
+      (by linarith [h₂.2, hS₂pos] : 0 ≤ squareEMMain x + squareEMBound x + trigammaSeries x)]
   have hfirst : reciprocalFifthSeries x * (trigammaSeries x) ^ 2 ≤
       (fifthEMMain x + fifthEMBound x) * (squareEMMain x + squareEMBound x) ^ 2 := by
     calc
@@ -126,7 +126,7 @@ theorem phiSecondSeriesModel_neg_large {x : ℝ} (hx : 10 ≤ x) :
         mul_le_mul_of_nonneg_left h₂.1 (le_of_lt (mul_pos hS₃pos hS₄pos))
   have hS₃sq : (reciprocalCubeSeries x) ^ 2 ≤ (cubeEMMain x + cubeEMBound x) ^ 2 := by
     nlinarith [mul_nonneg (sub_nonneg.mpr h₃.2)
-      (by positivity : 0 ≤ cubeEMMain x + cubeEMBound x + reciprocalCubeSeries x)]
+      (by linarith [h₃.2, hS₃pos] : 0 ≤ cubeEMMain x + cubeEMBound x + reciprocalCubeSeries x)]
   have hS₃cube : (reciprocalCubeSeries x) ^ 3 ≤ (cubeEMMain x + cubeEMBound x) ^ 3 := by
     calc
       (reciprocalCubeSeries x) ^ 3 = (reciprocalCubeSeries x) ^ 2 * reciprocalCubeSeries x := by ring
@@ -471,14 +471,14 @@ theorem phiSeriesModel_gap_antitone_right
       intro y hy
       have hypos : 0 < y := lt_of_lt_of_le hb₀ hy.1
       exact ((phiSeriesModel_hasDerivAt (add_pos ha hypos)).comp y
-        ((hasDerivAt_id y).const_add a)).continuousAt.continuousWithinAt.sub
+        (show HasDerivAt (fun w : ℝ => a + w) 1 y by simpa using (hasDerivAt_const y a).add (hasDerivAt_id y))).continuousAt.continuousWithinAt.sub
         (phiSeriesModel_hasDerivAt hypos).continuousAt.continuousWithinAt
     have hdiff : ∀ y ∈ Set.Ioo b₀ b,
         HasDerivAt g (phiPrimeSeriesModel (a + y) - phiPrimeSeriesModel y) y := by
       intro y hy
       have hypos : 0 < y := lt_trans hb₀ hy.1
       have h1 : HasDerivAt (fun w => phiSeriesModel (a + w)) (phiPrimeSeriesModel (a + y)) y := by
-        simpa using (phiSeriesModel_hasDerivAt (add_pos ha hypos)).comp y ((hasDerivAt_id y).const_add a)
+        simpa using (phiSeriesModel_hasDerivAt (add_pos ha hypos)).comp y (show HasDerivAt (fun w : ℝ => a + w) 1 y by simpa using (hasDerivAt_const y a).add (hasDerivAt_id y))
       exact h1.sub (phiSeriesModel_hasDerivAt hypos)
     obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope g
       (fun y => phiPrimeSeriesModel (a + y) - phiPrimeSeriesModel y) hlt hcont hdiff
@@ -503,7 +503,7 @@ theorem fSeriesModel_taylor_lower_bound {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     have hcont₁ : ContinuousOn g₁ (Set.Icc 0 t) := by
       intro u hu
       have hbu : 0 < b + u := by linarith [hu.1]
-      exact (((phiSeriesModel_hasDerivAt hbu).comp u ((hasDerivAt_id u).const_add b)).sub_const
+      exact (((phiSeriesModel_hasDerivAt hbu).comp u (show HasDerivAt (fun w : ℝ => b + w) 1 u by simpa using (hasDerivAt_const u b).add (hasDerivAt_id u))).sub_const
         (phiSeriesModel b)).sub ((hasDerivAt_id u).mul_const (phiPrimeSeriesModel (a + b)))
         |>.continuousAt.continuousWithinAt
     have hdiff₁ : ∀ u ∈ Set.Ioo 0 t,
@@ -512,7 +512,7 @@ theorem fSeriesModel_taylor_lower_bound {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
       have hbu : 0 < b + u := by linarith [hu.1]
       have h1 : HasDerivAt (fun w => phiSeriesModel (b + w) - phiSeriesModel b)
           (phiPrimeSeriesModel (b + u)) u := by
-        simpa using ((phiSeriesModel_hasDerivAt hbu).comp u ((hasDerivAt_id u).const_add b)).sub_const (phiSeriesModel b)
+        simpa using ((phiSeriesModel_hasDerivAt hbu).comp u (show HasDerivAt (fun w : ℝ => b + w) 1 u by simpa using (hasDerivAt_const u b).add (hasDerivAt_id u))).sub_const (phiSeriesModel b)
       have h2 : HasDerivAt (fun w => w * phiPrimeSeriesModel (a + b)) (phiPrimeSeriesModel (a + b)) u := by
         simpa using (hasDerivAt_id u).mul_const (phiPrimeSeriesModel (a + b))
       exact h1.sub h2
@@ -532,7 +532,7 @@ theorem fSeriesModel_taylor_lower_bound {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
   have hcont₀ : ContinuousOn g₀ (Set.Icc 0 a) := by
     intro t ht
     have hbt : 0 < b + t := by linarith [ht.1]
-    have h1 := ((fSeriesModel_hasDerivAt hbt).comp t ((hasDerivAt_id t).const_add b)).sub_const (fSeriesModel b)
+    have h1 := ((fSeriesModel_hasDerivAt hbt).comp t (show HasDerivAt (fun w : ℝ => b + w) 1 t by simpa using (hasDerivAt_const t b).add (hasDerivAt_id t))).sub_const (fSeriesModel b)
     have h2 := (hasDerivAt_id t).mul_const (phiSeriesModel b)
     have h3 := (((hasDerivAt_id t).pow 2).div_const 2).mul_const (phiPrimeSeriesModel (a + b))
     exact ((h1.sub h2).sub h3).continuousAt.continuousWithinAt
@@ -540,7 +540,7 @@ theorem fSeriesModel_taylor_lower_bound {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     intro t ht
     have hbt : 0 < b + t := by linarith [ht.1]
     have h1 : HasDerivAt (fun w => fSeriesModel (b + w) - fSeriesModel b) (phiSeriesModel (b + t)) t := by
-      simpa using ((fSeriesModel_hasDerivAt hbt).comp t ((hasDerivAt_id t).const_add b)).sub_const (fSeriesModel b)
+      simpa using ((fSeriesModel_hasDerivAt hbt).comp t (show HasDerivAt (fun w : ℝ => b + w) 1 t by simpa using (hasDerivAt_const t b).add (hasDerivAt_id t))).sub_const (fSeriesModel b)
     have h2 : HasDerivAt (fun w => w * phiSeriesModel b) (phiSeriesModel b) t := by
       simpa using (hasDerivAt_id t).mul_const (phiSeriesModel b)
     have h3 : HasDerivAt (fun w => w ^ 2 / 2 * phiPrimeSeriesModel (a + b))
