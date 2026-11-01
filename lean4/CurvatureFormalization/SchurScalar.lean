@@ -46,7 +46,7 @@ theorem schur_scalar_lower_bound
           ((A + d * q) / (A * q)) *
             (p + d * q * u / (A + d * q)) ^ 2 := by
     field_simp [hAne, hqne, hAqne, hdenne]
-    <;> ring
+    ring
   linarith
 
 /--
@@ -63,7 +63,7 @@ theorem schur_scalar_lower_bound_attained
   have hqne : q ≠ 0 := ne_of_gt hq
   have hden : A + d * q ≠ 0 := ne_of_gt (show 0 < A + d * q by positivity)
   field_simp [hAne, hqne, hden]
-  <;> ring
+  ring
 
 /--
 Weighted Cauchy--Schwarz for a finite set. This proves the concrete bridge
@@ -89,8 +89,11 @@ theorem weighted_sum_cauchy_schwarz
     exact mul_nonneg (le_of_lt (heta i hi)) (sq_nonneg _)
   · intro i hi
     have hη : eta i ≠ 0 := ne_of_gt (heta i hi)
-    field_simp [hη]
-    <;> ring
+    calc
+      (coeff i * z i) ^ 2 = coeff i ^ 2 * (eta i / eta i) * z i ^ 2 := by
+        rw [div_self hη]
+        ring
+      _ = coeff i ^ 2 / eta i * (eta i * z i ^ 2) := by ring
 
 /--
 Finite-sum form of the scalar Schur bound. The weighted Cauchy--Schwarz
@@ -132,9 +135,7 @@ theorem schur_scalar_lower_bound_nonneg_q
     have hp0 : p = 0 := by nlinarith [sq_nonneg p]
     subst q
     subst p
-    have hratio : d * u ^ 2 / (A + d * 0) = d / A * u ^ 2 := by
-      field_simp [ne_of_gt hA]
-      <;> ring
+    have hratio : d * u ^ 2 / (A + d * 0) = d / A * u ^ 2 := by ring
     rw [hratio]
     nlinarith [hm]
 

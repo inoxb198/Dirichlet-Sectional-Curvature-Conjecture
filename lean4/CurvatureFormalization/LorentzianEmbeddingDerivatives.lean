@@ -14,6 +14,8 @@ are supplied as ordinary `HasDerivAt` hypotheses, so no axiom is introduced.
 
 namespace CurvatureFormalization
 
+noncomputable section
+
 /-- The graph map `alpha ↦ (chi(alphaᵢ), chi(Σ alphaᵢ))` into Minkowski space. -/
 def dirichletLorentzianEmbedding {ι : Type*} [Fintype ι]
     (chi : ℝ → ℝ) (alpha : ι → ℝ) : (ι → ℝ) × ℝ :=
@@ -201,7 +203,6 @@ theorem dirichletLorentzianTangent_pairing_identity
       ne_of_gt (Real.sqrt_pos.2 (hfCoord i))
     field_simp [hroot]
     rw [hsquare]
-    <;> ring
   have htime :
       ((∑ i, v i) / Real.sqrt (f (∑ i, alpha i))) *
         ((∑ i, w i) / Real.sqrt (f (∑ i, alpha i))) =
@@ -211,13 +212,12 @@ theorem dirichletLorentzianTangent_pairing_identity
       ne_of_gt (Real.sqrt_pos.2 hfSum)
     field_simp [hroot]
     rw [hsquare]
-    <;> ring
   unfold lorentzianMinkowskiInner dirichletLorentzianTangent dirichletMetricBilinear
   have hspace :
       (∑ i, (v i / Real.sqrt (f (alpha i))) *
         (w i / Real.sqrt (f (alpha i)))) = ∑ i, v i * w i / f (alpha i) := by
     apply Finset.sum_congr rfl
-    intro i hi
+    intro i _
     exact hcoord i
   rw [hspace, htime]
 
@@ -259,7 +259,7 @@ theorem dirichletLorentzianNormal_orthogonal
     calc
       _ = ∑ i, v i / Real.sqrt A := by
         apply Finset.sum_congr rfl
-        intro i hi
+        intro i _
         exact hcoord i
       _ = (∑ i, v i) / Real.sqrt A := by rw [Finset.sum_div]
   rw [hspace, htime]
@@ -302,7 +302,7 @@ theorem dirichletLorentzianNormal_timelike_unit
     calc
       _ = ∑ i, f (alpha i) / A := by
         apply Finset.sum_congr rfl
-        intro i hi
+        intro i _
         exact hcoord i
       _ = (∑ i, f (alpha i)) / A := by rw [Finset.sum_div]
   rw [hspace, htime]
@@ -334,8 +334,8 @@ def dirichletLorentzianSecondFormEntry {ι : Type*} [DecidableEq ι]
 theorem dirichletLorentzianSecondFormEntry_pairing
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     (f phi : ℝ → ℝ) (alpha v w : ι → ℝ) (A : ℝ)
-    (hA : 0 < A) (hfCoord : ∀ i, 0 < f (alpha i))
-    (hfSum : 0 < f (∑ i, alpha i)) :
+    (hA : 0 < A) (_hfCoord : ∀ i, 0 < f (alpha i))
+    (_hfSum : 0 < f (∑ i, alpha i)) :
     (∑ i, ∑ j,
       dirichletLorentzianSecondFormEntry f phi alpha A i j * v i * w j) =
       ((phi (∑ i, alpha i) / f (∑ i, alpha i)) *
@@ -358,14 +358,22 @@ theorem dirichletLorentzianSecondFormEntry_pairing
           ((phi (alpha i) / f (alpha i)) / (2 * Real.sqrt A))) * v i * w j) =
       (∑ i, (phi (alpha i) / f (alpha i)) * v i * w i) /
         (2 * Real.sqrt A) := by
-    simp [kroneckerDelta, eq_comm, Finset.sum_div, div_eq_mul_inv,
-      mul_assoc, mul_left_comm, mul_comm]
+    rw [Finset.sum_div]
+    refine Finset.sum_congr rfl (fun i _ => ?_)
+    have hinner :
+        (∑ j, (kroneckerDelta i j *
+          ((phi (alpha i) / f (alpha i)) / (2 * Real.sqrt A))) * v i * w j) =
+        ∑ j, if i = j then ((phi (alpha i) / f (alpha i)) / (2 * Real.sqrt A)) * v i * w j else 0 := by
+      refine Finset.sum_congr rfl (fun j _ => ?_)
+      by_cases hij : i = j <;> simp [kroneckerDelta, hij]
+    rw [hinner, Finset.sum_ite_eq Finset.univ i]
+    simp [Finset.mem_univ]
+    ring
   unfold dirichletLorentzianSecondFormEntry
   simp only [sub_mul]
   simp_rw [Finset.sum_sub_distrib]
   rw [hmain, hdiag]
   field_simp [hrootA]
-  <;> ring
 
 /--
 Second fundamental form as the Minkowski normal component of the mixed second
@@ -400,7 +408,7 @@ theorem dirichletLorentzian_second_form_pairing
     rw [hchiDD]
     field_simp [hroot, hrootA]
     rw [hsquare]
-    <;> ring
+    ring
   have htime :
       (chiDD (∑ i, alpha i) * (∑ i, v i) * (∑ i, w i)) *
         (Real.sqrt (f (∑ i, alpha i)) / Real.sqrt A) =
@@ -412,7 +420,7 @@ theorem dirichletLorentzian_second_form_pairing
     rw [hchiDD]
     field_simp [hroot, hrootA]
     rw [hsquare]
-    <;> ring
+    ring
   unfold lorentzianMinkowskiInner dirichletLorentzianSecondVariation
     dirichletLorentzianNormal
   have hspace :
@@ -421,10 +429,10 @@ theorem dirichletLorentzian_second_form_pairing
       (∑ i, -((phi (alpha i) / f (alpha i)) * v i * w i) /
         (2 * Real.sqrt A)) := by
     apply Finset.sum_congr rfl
-    intro i hi
+    intro i _
     exact hcoord i
-  rw [hspace, htime, Finset.sum_div]
-  <;> ring
+  rw [hspace, htime, ← Finset.sum_div, Finset.sum_neg_distrib]
+  ring
 
 
 /-- The coefficient matrix and the actual Minkowski normal pairing are identical.
@@ -444,5 +452,7 @@ theorem dirichletLorentzianSecondFormEntry_is_normal_pairing
         (dirichletLorentzianNormal f alpha A) := by
   rw [dirichletLorentzianSecondFormEntry_pairing f phi alpha v w A hA hfCoord hfSum,
     dirichletLorentzian_second_form_pairing f phi chiDD alpha v w A hA hfCoord hfSum hchiDD]
+
+end
 
 end CurvatureFormalization

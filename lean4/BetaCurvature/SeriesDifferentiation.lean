@@ -17,6 +17,8 @@ open Set
 
 namespace BetaCurvature
 
+noncomputable section
+
 /-- One reciprocal fourth-power term. -/
 def reciprocalFourthTerm (x : ℝ) (k : ℕ) : ℝ :=
   1 / (x + (k : ℝ)) ^ 4
@@ -35,10 +37,11 @@ theorem reciprocalFourthRpowTerm_eq_term
     {x : ℝ} (hx : 0 < x) (k : ℕ) :
     reciprocalFourthRpowTerm x k = reciprocalFourthTerm x k := by
   have hbase : 0 < (k : ℝ) + x := by positivity
+  have hpow : ((k : ℝ) + x) ^ (4 : ℝ) = (x + (k : ℝ)) ^ 4 := by
+    rw [show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+    ring
   unfold reciprocalFourthRpowTerm reciprocalFourthTerm
-  rw [abs_of_pos hbase]
-  rw [show x + (k : ℝ) = (k : ℝ) + x by ring]
-  rw [← Real.rpow_natCast ((k : ℝ) + x) 4]
+  rw [abs_of_pos hbase, hpow]
 
 /-- Summability of the fourth-power series on the positive half-line. -/
 theorem summable_reciprocalFourthTerm
@@ -69,10 +72,11 @@ theorem reciprocalFifthRpowTerm_eq_term
     {x : ℝ} (hx : 0 < x) (k : ℕ) :
     reciprocalFifthRpowTerm x k = reciprocalFifthTerm x k := by
   have hbase : 0 < (k : ℝ) + x := by positivity
+  have hpow : ((k : ℝ) + x) ^ (5 : ℝ) = (x + (k : ℝ)) ^ 5 := by
+    rw [show (5 : ℝ) = ((5 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+    ring
   unfold reciprocalFifthRpowTerm reciprocalFifthTerm
-  rw [abs_of_pos hbase]
-  rw [show x + (k : ℝ) = (k : ℝ) + x by ring]
-  rw [← Real.rpow_natCast ((k : ℝ) + x) 5]
+  rw [abs_of_pos hbase, hpow]
 
 /-- Summability of the natural-power reciprocal-fifth series on `(0,∞)`. -/
 theorem summable_reciprocalFifthTerm
@@ -92,24 +96,25 @@ theorem reciprocalCubeTerm_hasDerivAt
       (-3 * reciprocalFourthTerm x k) x := by
   have hlin : HasDerivAt (fun y : ℝ => y + (k : ℝ)) 1 x := by
     simpa using (hasDerivAt_id x).add_const (k : ℝ)
-  have hpow0 := hlin.pow 3
   have hpow : HasDerivAt (fun y : ℝ => (y + (k : ℝ)) ^ 3)
       (3 * (x + (k : ℝ)) ^ 2) x := by
-    simpa using hpow0
+    simpa using hlin.pow 3
   have hbase : 0 < x + (k : ℝ) := by positivity
   have hden : (x + (k : ℝ)) ^ 3 ≠ 0 :=
     ne_of_gt (pow_pos hbase 3)
   have hinv := hpow.inv hden
+  have hfun : (fun y : ℝ => reciprocalCubeTerm y k) =
+      (fun y : ℝ => ((y + (k : ℝ)) ^ 3)⁻¹) := by
+    funext y
+    simp [reciprocalCubeTerm, one_div]
   have hcoef :
       -(3 * (x + (k : ℝ)) ^ 2) / ((x + (k : ℝ)) ^ 3) ^ 2 =
         -3 * reciprocalFourthTerm x k := by
     unfold reciprocalFourthTerm
     field_simp [ne_of_gt hbase]
-    <;> ring
-  convert hinv using 1
-  · ext y
-    simp [reciprocalCubeTerm, div_eq_mul_inv]
-  · exact hcoef
+    ring
+  rw [hfun, ← hcoef]
+  exact hinv
 
 /-- A reciprocal-square term is differentiable, with derivative a cube term. -/
 theorem reciprocalSquareTerm_hasDerivAt
@@ -118,44 +123,38 @@ theorem reciprocalSquareTerm_hasDerivAt
       (-2 * reciprocalCubeTerm x k) x := by
   have hlin : HasDerivAt (fun y : ℝ => y + (k : ℝ)) 1 x := by
     simpa using (hasDerivAt_id x).add_const (k : ℝ)
-  have hpow0 := hlin.pow 2
   have hpow : HasDerivAt (fun y : ℝ => (y + (k : ℝ)) ^ 2)
       (2 * (x + (k : ℝ))) x := by
-    simpa using hpow0
+    simpa using hlin.pow 2
   have hbase : 0 < x + (k : ℝ) := by positivity
   have hden : (x + (k : ℝ)) ^ 2 ≠ 0 :=
     ne_of_gt (pow_pos hbase 2)
   have hinv := hpow.inv hden
+  have hfun : (fun y : ℝ => reciprocalSquareTerm y k) =
+      (fun y : ℝ => ((y + (k : ℝ)) ^ 2)⁻¹) := by
+    funext y
+    simp [reciprocalSquareTerm, one_div]
   have hcoef :
       -(2 * (x + (k : ℝ))) / ((x + (k : ℝ)) ^ 2) ^ 2 =
         -2 * reciprocalCubeTerm x k := by
     unfold reciprocalCubeTerm
     field_simp [ne_of_gt hbase]
-    <;> ring
-  convert hinv using 1
-  · ext y
-    simp [reciprocalSquareTerm, div_eq_mul_inv]
-  · exact hcoef
+    ring
+  rw [hfun, ← hcoef]
+  exact hinv
 
 /-- The reciprocal-cube term decreases with its positive base. -/
 theorem reciprocalCubeTerm_antitone
     {u v : ℝ} (hu : 0 < u) (huv : u ≤ v) (k : ℕ) :
     reciprocalCubeTerm v k ≤ reciprocalCubeTerm u k := by
-  let a : ℝ := u + (k : ℝ)
-  let b : ℝ := v + (k : ℝ)
-  have ha : 0 < a := by dsimp [a]; positivity
-  have hb : 0 < b := by dsimp [b]; positivity
-  have hab : a ≤ b := by dsimp [a, b]; linarith
-  have hcube : a ^ 3 ≤ b ^ 3 := by
-    have hdiff : 0 ≤ b - a := sub_nonneg.mpr hab
-    have hid : b ^ 3 - a ^ 3 = (b - a) * (b ^ 2 + b * a + a ^ 2) := by ring
-    rw [show a ^ 3 ≤ b ^ 3 ↔ 0 ≤ b ^ 3 - a ^ 3 by linarith]
-    rw [hid]
-    exact mul_nonneg hdiff (by positivity)
+  have ha : 0 < u + (k : ℝ) := by positivity
+  have hb : 0 < v + (k : ℝ) := by linarith
+  have hab : u + (k : ℝ) ≤ v + (k : ℝ) := by linarith
+  have hcube : (u + (k : ℝ)) ^ 3 ≤ (v + (k : ℝ)) ^ 3 :=
+    pow_le_pow_left₀ (le_of_lt ha) hab 3
   unfold reciprocalCubeTerm
-  change 1 / b ^ 3 ≤ 1 / a ^ 3
-  apply (div_le_div_iff₀ (pow_pos hb 3) (pow_pos ha 3)).2
-  nlinarith [hcube]
+  rw [div_le_div_iff₀ (pow_pos hb 3) (pow_pos ha 3)]
+  linarith
 
 /--
 Termwise differentiation of the reciprocal-square series.  The derivative
@@ -174,37 +173,31 @@ theorem hasDerivAt_trigammaSeries
   have hu : Summable u := by
     simpa [u, smul_eq_mul] using
       (Summable.const_smul (2 : ℝ) (summable_reciprocalCubeTerm hxhalf))
-  have htOpen : IsOpen t := by
-    dsimp [t]
-    exact isOpen_Ioi
-  have htPre : IsPreconnected t := by
-    dsimp [t]
-    exact isPreconnected_Ioi
+  have htOpen : IsOpen t := isOpen_Ioi
+  have htPre : IsPreconnected t := isPreconnected_Ioi
   have hxmem : x ∈ t := by
-    dsimp [t]
+    change x / 2 < x
     linarith
-  have hs0 : Summable (fun k : ℕ => g k x) := by
-    simpa [g] using summable_reciprocalSquareTerm hx
+  have hs0 : Summable (fun k : ℕ => g k x) :=
+    summable_reciprocalSquareTerm hx
   have hderiv : ∀ k y, y ∈ t → HasDerivAt (g k) (g' k y) y := by
     intro k y hy
-    have hypos : 0 < y := by
-      dsimp [t] at hy
-      linarith
-    simpa [g, g'] using reciprocalSquareTerm_hasDerivAt hypos k
+    have hyhalf : x / 2 < y := hy
+    have hypos : 0 < y := by linarith
+    exact reciprocalSquareTerm_hasDerivAt hypos k
   have hbound : ∀ k y, y ∈ t → ‖g' k y‖ ≤ u k := by
     intro k y hy
-    have hyhalf : x / 2 < y := by
-      dsimp [t] at hy
-      exact hy
+    have hyhalf : x / 2 < y := hy
+    have hypos : 0 < y := by linarith
     have hterm : 0 ≤ reciprocalCubeTerm y k := by
       unfold reciprocalCubeTerm
       positivity
     have htermMono : reciprocalCubeTerm y k ≤ reciprocalCubeTerm (x / 2) k :=
       reciprocalCubeTerm_antitone hxhalf (le_of_lt hyhalf) k
     have hnorm : ‖g' k y‖ = 2 * reciprocalCubeTerm y k := by
-      dsimp [g']
-      rw [norm_mul]
-      simp [Real.norm_eq_abs, abs_of_nonneg hterm]
+      change ‖(-2 : ℝ) * reciprocalCubeTerm y k‖ = 2 * reciprocalCubeTerm y k
+      rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hterm]
+      norm_num
     calc
       ‖g' k y‖ = 2 * reciprocalCubeTerm y k := hnorm
       _ ≤ 2 * reciprocalCubeTerm (x / 2) k :=
@@ -212,7 +205,7 @@ theorem hasDerivAt_trigammaSeries
       _ = u k := rfl
   have hsum := hasDerivAt_tsum_of_isPreconnected
     (u := u) hu htOpen htPre hderiv hbound hxmem hs0 hxmem
-  simpa [g, trigammaSeries] using hsum
+  exact hsum
 
 /-- A reciprocal-fourth-power term differentiates to a fifth-power term. -/
 theorem reciprocalFourthTerm_hasDerivAt
@@ -221,64 +214,51 @@ theorem reciprocalFourthTerm_hasDerivAt
       (-4 * reciprocalFifthTerm x k) x := by
   have hlin : HasDerivAt (fun y : ℝ => y + (k : ℝ)) 1 x := by
     simpa using (hasDerivAt_id x).add_const (k : ℝ)
-  have hpow0 := hlin.pow 4
   have hpow : HasDerivAt (fun y : ℝ => (y + (k : ℝ)) ^ 4)
       (4 * (x + (k : ℝ)) ^ 3) x := by
-    simpa using hpow0
+    simpa using hlin.pow 4
   have hbase : 0 < x + (k : ℝ) := by positivity
   have hden : (x + (k : ℝ)) ^ 4 ≠ 0 :=
     ne_of_gt (pow_pos hbase 4)
   have hinv := hpow.inv hden
+  have hfun : (fun y : ℝ => reciprocalFourthTerm y k) =
+      (fun y : ℝ => ((y + (k : ℝ)) ^ 4)⁻¹) := by
+    funext y
+    simp [reciprocalFourthTerm, one_div]
   have hcoef :
       -(4 * (x + (k : ℝ)) ^ 3) / ((x + (k : ℝ)) ^ 4) ^ 2 =
         -4 * reciprocalFifthTerm x k := by
     unfold reciprocalFifthTerm
     field_simp [ne_of_gt hbase]
-    <;> ring
-  convert hinv using 1
-  · ext y
-    simp [reciprocalFourthTerm, div_eq_mul_inv]
-  · exact hcoef
+    ring
+  rw [hfun, ← hcoef]
+  exact hinv
 
 /-- Reciprocal fifth-power terms decrease with their positive base. -/
 theorem reciprocalFifthTerm_antitone
     {u v : ℝ} (hu : 0 < u) (huv : u ≤ v) (k : ℕ) :
     reciprocalFifthTerm v k ≤ reciprocalFifthTerm u k := by
-  let a : ℝ := u + (k : ℝ)
-  let b : ℝ := v + (k : ℝ)
-  have ha : 0 < a := by dsimp [a]; positivity
-  have hb : 0 < b := by dsimp [b]; positivity
-  have hab : a ≤ b := by dsimp [a, b]; linarith
-  have hpow : a ^ 5 ≤ b ^ 5 := by
-    have hdiff : 0 ≤ b - a := sub_nonneg.mpr hab
-    have hfact : b ^ 5 - a ^ 5 =
-        (b - a) * (b ^ 4 + b ^ 3 * a + b ^ 2 * a ^ 2 + b * a ^ 3 + a ^ 4) := by ring
-    rw [show a ^ 5 ≤ b ^ 5 ↔ 0 ≤ b ^ 5 - a ^ 5 by linarith]
-    rw [hfact]
-    exact mul_nonneg hdiff (by positivity)
+  have ha : 0 < u + (k : ℝ) := by positivity
+  have hb : 0 < v + (k : ℝ) := by linarith
+  have hab : u + (k : ℝ) ≤ v + (k : ℝ) := by linarith
+  have hpow : (u + (k : ℝ)) ^ 5 ≤ (v + (k : ℝ)) ^ 5 :=
+    pow_le_pow_left₀ (le_of_lt ha) hab 5
   unfold reciprocalFifthTerm
-  change 1 / b ^ 5 ≤ 1 / a ^ 5
-  apply (div_le_div_iff₀ (pow_pos hb 5) (pow_pos ha 5)).2
-  nlinarith [hpow]
+  rw [div_le_div_iff₀ (pow_pos hb 5) (pow_pos ha 5)]
+  linarith
 
 /-- Reciprocal fourth-power terms decrease with their positive base. -/
 theorem reciprocalFourthTerm_antitone
     {u v : ℝ} (hu : 0 < u) (huv : u ≤ v) (k : ℕ) :
     reciprocalFourthTerm v k ≤ reciprocalFourthTerm u k := by
-  let a : ℝ := u + (k : ℝ)
-  let b : ℝ := v + (k : ℝ)
-  have ha : 0 < a := by dsimp [a]; positivity
-  have hb : 0 < b := by dsimp [b]; positivity
-  have hab : a ≤ b := by dsimp [a, b]; linarith
-  have hpow : a ^ 4 ≤ b ^ 4 := by
-    have hsq : a ^ 2 ≤ b ^ 2 := by nlinarith [hab, ha, hb]
-    have hprod : a ^ 2 * a ^ 2 ≤ b ^ 2 * b ^ 2 :=
-      mul_le_mul hsq hsq (sq_nonneg a) (sq_nonneg b)
-    simpa [pow_mul] using hprod
+  have ha : 0 < u + (k : ℝ) := by positivity
+  have hb : 0 < v + (k : ℝ) := by linarith
+  have hab : u + (k : ℝ) ≤ v + (k : ℝ) := by linarith
+  have hpow : (u + (k : ℝ)) ^ 4 ≤ (v + (k : ℝ)) ^ 4 :=
+    pow_le_pow_left₀ (le_of_lt ha) hab 4
   unfold reciprocalFourthTerm
-  change 1 / b ^ 4 ≤ 1 / a ^ 4
-  apply (div_le_div_iff₀ (pow_pos hb 4) (pow_pos ha 4)).2
-  nlinarith [hpow]
+  rw [div_le_div_iff₀ (pow_pos hb 4) (pow_pos ha 4)]
+  linarith
 
 /--
 Termwise differentiation of the reciprocal-cube series. The derivative series
@@ -297,37 +277,31 @@ theorem hasDerivAt_reciprocalCubeSeries
   have hu : Summable u := by
     simpa [u, smul_eq_mul] using
       (Summable.const_smul (3 : ℝ) (summable_reciprocalFourthTerm hxhalf))
-  have htOpen : IsOpen t := by
-    dsimp [t]
-    exact isOpen_Ioi
-  have htPre : IsPreconnected t := by
-    dsimp [t]
-    exact isPreconnected_Ioi
+  have htOpen : IsOpen t := isOpen_Ioi
+  have htPre : IsPreconnected t := isPreconnected_Ioi
   have hxmem : x ∈ t := by
-    dsimp [t]
+    change x / 2 < x
     linarith
-  have hs0 : Summable (fun k : ℕ => g k x) := by
-    simpa [g, reciprocalCubeSeries] using summable_reciprocalCubeTerm hx
+  have hs0 : Summable (fun k : ℕ => g k x) :=
+    summable_reciprocalCubeTerm hx
   have hderiv : ∀ k y, y ∈ t → HasDerivAt (g k) (g' k y) y := by
     intro k y hy
-    have hypos : 0 < y := by
-      dsimp [t] at hy
-      linarith
-    simpa [g, g'] using reciprocalCubeTerm_hasDerivAt hypos k
+    have hyhalf : x / 2 < y := hy
+    have hypos : 0 < y := by linarith
+    exact reciprocalCubeTerm_hasDerivAt hypos k
   have hbound : ∀ k y, y ∈ t → ‖g' k y‖ ≤ u k := by
     intro k y hy
-    have hyhalf : x / 2 < y := by
-      dsimp [t] at hy
-      exact hy
+    have hyhalf : x / 2 < y := hy
+    have hypos : 0 < y := by linarith
     have hterm : 0 ≤ reciprocalFourthTerm y k := by
       unfold reciprocalFourthTerm
       positivity
     have htermMono : reciprocalFourthTerm y k ≤ reciprocalFourthTerm (x / 2) k :=
       reciprocalFourthTerm_antitone hxhalf (le_of_lt hyhalf) k
     have hnorm : ‖g' k y‖ = 3 * reciprocalFourthTerm y k := by
-      dsimp [g']
-      rw [norm_mul]
-      simp [Real.norm_eq_abs, abs_of_nonneg hterm]
+      change ‖(-3 : ℝ) * reciprocalFourthTerm y k‖ = 3 * reciprocalFourthTerm y k
+      rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hterm]
+      norm_num
     calc
       ‖g' k y‖ = 3 * reciprocalFourthTerm y k := hnorm
       _ ≤ 3 * reciprocalFourthTerm (x / 2) k :=
@@ -335,7 +309,7 @@ theorem hasDerivAt_reciprocalCubeSeries
       _ = u k := rfl
   have hsum := hasDerivAt_tsum_of_isPreconnected
     (u := u) hu htOpen htPre hderiv hbound hxmem hs0 hxmem
-  simpa [g, reciprocalCubeSeries] using hsum
+  exact hsum
 
 /-- Termwise differentiation of the reciprocal-fourth-power series. -/
 theorem hasDerivAt_reciprocalFourthSeries
@@ -350,37 +324,31 @@ theorem hasDerivAt_reciprocalFourthSeries
   have hu : Summable u := by
     simpa [u, smul_eq_mul] using
       (Summable.const_smul (4 : ℝ) (summable_reciprocalFifthTerm hxhalf))
-  have htOpen : IsOpen t := by
-    dsimp [t]
-    exact isOpen_Ioi
-  have htPre : IsPreconnected t := by
-    dsimp [t]
-    exact isPreconnected_Ioi
+  have htOpen : IsOpen t := isOpen_Ioi
+  have htPre : IsPreconnected t := isPreconnected_Ioi
   have hxmem : x ∈ t := by
-    dsimp [t]
+    change x / 2 < x
     linarith
-  have hs0 : Summable (fun k : ℕ => g k x) := by
-    simpa [g, reciprocalFourthSeries] using summable_reciprocalFourthTerm hx
+  have hs0 : Summable (fun k : ℕ => g k x) :=
+    summable_reciprocalFourthTerm hx
   have hderiv : ∀ k y, y ∈ t → HasDerivAt (g k) (g' k y) y := by
     intro k y hy
-    have hypos : 0 < y := by
-      dsimp [t] at hy
-      linarith
-    simpa [g, g'] using reciprocalFourthTerm_hasDerivAt hypos k
+    have hyhalf : x / 2 < y := hy
+    have hypos : 0 < y := by linarith
+    exact reciprocalFourthTerm_hasDerivAt hypos k
   have hbound : ∀ k y, y ∈ t → ‖g' k y‖ ≤ u k := by
     intro k y hy
-    have hyhalf : x / 2 < y := by
-      dsimp [t] at hy
-      exact hy
+    have hyhalf : x / 2 < y := hy
+    have hypos : 0 < y := by linarith
     have hterm : 0 ≤ reciprocalFifthTerm y k := by
       unfold reciprocalFifthTerm
       positivity
     have htermMono : reciprocalFifthTerm y k ≤ reciprocalFifthTerm (x / 2) k :=
       reciprocalFifthTerm_antitone hxhalf (le_of_lt hyhalf) k
     have hnorm : ‖g' k y‖ = 4 * reciprocalFifthTerm y k := by
-      dsimp [g']
-      rw [norm_mul]
-      simp [Real.norm_eq_abs, abs_of_nonneg hterm]
+      change ‖(-4 : ℝ) * reciprocalFifthTerm y k‖ = 4 * reciprocalFifthTerm y k
+      rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hterm]
+      norm_num
     calc
       ‖g' k y‖ = 4 * reciprocalFifthTerm y k := hnorm
       _ ≤ 4 * reciprocalFifthTerm (x / 2) k :=
@@ -388,7 +356,7 @@ theorem hasDerivAt_reciprocalFourthSeries
       _ = u k := rfl
   have hsum := hasDerivAt_tsum_of_isPreconnected
     (u := u) hu htOpen htPre hderiv hbound hxmem hs0 hxmem
-  simpa [g, reciprocalFourthSeries] using hsum
+  exact hsum
 
 /-- Pull a constant scalar through the convergent reciprocal-cube series. -/
 theorem tsum_neg_two_reciprocalCubeTerm
@@ -449,13 +417,16 @@ theorem hasDerivAt_reciprocalTrigammaSeries
   have hs := hasDerivAt_trigammaSeries_simple hx
   have hpos : trigammaSeries x ≠ 0 := ne_of_gt (trigammaSeries_pos hx)
   have hinv := hs.inv hpos
+  have hfun : (fun y : ℝ => reciprocalTrigammaSeries y) =
+      (fun y : ℝ => (trigammaSeries y)⁻¹) := by
+    funext y
+    simp [reciprocalTrigammaSeries, one_div]
   have hcoeff : -(-2 * reciprocalCubeSeries x) / (trigammaSeries x) ^ 2 =
       2 * reciprocalCubeSeries x / (trigammaSeries x) ^ 2 := by
     field_simp [hpos]
-    <;> ring
-  convert hinv using 1
-  · rfl
-  · exact hcoeff
+    ring
+  rw [hfun, ← hcoeff]
+  exact hinv
 
 /-- The reciprocal-series derivative is differentiable once `S₃` and `S₂` are. -/
 theorem hasDerivAt_derivativeSeries_formula
@@ -479,29 +450,27 @@ theorem hasDerivAt_derivativeSeries_formula
           ((trigammaSeries x) ^ 2) ^ 2 =
         4 * reciprocalCubeSeries x / (trigammaSeries x) ^ 3 := by
     field_simp [hSne]
-    <;> ring
+    ring
   have hInv : HasDerivAt (fun y : ℝ => ((trigammaSeries y) ^ 2)⁻¹)
       (4 * reciprocalCubeSeries x / (trigammaSeries x) ^ 3) x := by
-    convert hInvRaw using 1
-    · rfl
-    · exact hInvCoeff
+    rw [← hInvCoeff]
+    exact hInvRaw
   have hprod := hC.mul hInv
   have hconst := hprod.const_mul 2
   have hfun :
-      (fun y : ℝ => 2 * (reciprocalCubeSeries y * ((trigammaSeries y) ^ 2)⁻¹)) =
-      (fun y : ℝ => 2 * reciprocalCubeSeries y / (trigammaSeries y) ^ 2) := by
+      (fun y : ℝ => 2 * reciprocalCubeSeries y / (trigammaSeries y) ^ 2) =
+      (fun y : ℝ => 2 * (reciprocalCubeSeries y * ((trigammaSeries y) ^ 2)⁻¹)) := by
     funext y
-    simp [div_eq_mul_inv]
+    ring
   have hcoeff :
       2 * ((-3 * reciprocalFourthSeries x) * ((trigammaSeries x) ^ 2)⁻¹ +
         reciprocalCubeSeries x * (4 * reciprocalCubeSeries x / (trigammaSeries x) ^ 3)) =
         -(6 * reciprocalFourthSeries x) / (trigammaSeries x) ^ 2 +
           (8 * (reciprocalCubeSeries x) ^ 2) / (trigammaSeries x) ^ 3 := by
     field_simp [hSne]
-    <;> ring
-  convert hconst using 1
-  · exact hfun
-  · exact hcoeff
+    ring
+  rw [hfun, ← hcoeff]
+  exact hconst
 
 /--
 The derivative of the second-derivative expression for the reciprocal-square
@@ -537,12 +506,11 @@ theorem hasDerivAt_phiSecondDerivativeSeries_formula
           ((trigammaSeries x) ^ 2) ^ 2 =
         4 * reciprocalCubeSeries x / (trigammaSeries x) ^ 3 := by
     field_simp [hSne]
-    <;> ring
+    ring
   have hInv2 : HasDerivAt (fun y : ℝ => ((trigammaSeries y) ^ 2)⁻¹)
       (4 * reciprocalCubeSeries x / (trigammaSeries x) ^ 3) x := by
-    convert hInv2Raw using 1
-    · rfl
-    · exact hInv2Coeff
+    rw [← hInv2Coeff]
+    exact hInv2Raw
   have hS3 : HasDerivAt (fun y : ℝ => (trigammaSeries y) ^ 3)
       (3 * (trigammaSeries x) ^ 2 * (-2 * reciprocalCubeSeries x)) x := by
     simpa using hS.pow 3
@@ -552,61 +520,26 @@ theorem hasDerivAt_phiSecondDerivativeSeries_formula
           ((trigammaSeries x) ^ 3) ^ 2 =
         6 * reciprocalCubeSeries x / (trigammaSeries x) ^ 4 := by
     field_simp [hSne]
-    <;> ring
+    ring
   have hInv3 : HasDerivAt (fun y : ℝ => ((trigammaSeries y) ^ 3)⁻¹)
       (6 * reciprocalCubeSeries x / (trigammaSeries x) ^ 4) x := by
-    convert hInv3Raw using 1
-    · rfl
-    · exact hInv3Coeff
+    rw [← hInv3Coeff]
+    exact hInv3Raw
   have hS3sq : HasDerivAt (fun y : ℝ => (reciprocalCubeSeries y) ^ 2)
       (2 * reciprocalCubeSeries x * (-3 * reciprocalFourthSeries x)) x := by
     simpa using hC.pow 2
   have htermA := (hF.mul hInv2).const_mul (-6 : ℝ)
   have htermB := (hS3sq.mul hInv3).const_mul (8 : ℝ)
-  have hfunA :
-      (fun y : ℝ => (-6 : ℝ) *
-        (reciprocalFourthSeries y * ((trigammaSeries y) ^ 2)⁻¹)) =
-      (fun y : ℝ => -(6 * reciprocalFourthSeries y) / (trigammaSeries y) ^ 2) := by
-    funext y
-    simp [div_eq_mul_inv]
-    <;> ring
-  have hfunB :
-      (fun y : ℝ => (8 : ℝ) *
-        ((reciprocalCubeSeries y) ^ 2 * ((trigammaSeries y) ^ 3)⁻¹)) =
-      (fun y : ℝ => (8 * (reciprocalCubeSeries y) ^ 2) / (trigammaSeries y) ^ 3) := by
-    funext y
-    simp [div_eq_mul_inv]
-  have hcoeffA :
-      (-6 : ℝ) *
-        ((-4 * reciprocalFifthSeries x) * ((trigammaSeries x) ^ 2)⁻¹ +
-          reciprocalFourthSeries x * (4 * reciprocalCubeSeries x /
-            (trigammaSeries x) ^ 3)) =
-        24 * reciprocalFifthSeries x / (trigammaSeries x) ^ 2
-          - 24 * reciprocalCubeSeries x * reciprocalFourthSeries x /
-            (trigammaSeries x) ^ 3 := by
-    field_simp [hSne]
-    <;> ring
-  have hcoeffB :
-      (8 : ℝ) *
-        ((2 * reciprocalCubeSeries x * (-3 * reciprocalFourthSeries x)) *
-            ((trigammaSeries x) ^ 3)⁻¹ +
-          (reciprocalCubeSeries x) ^ 2 *
-            (6 * reciprocalCubeSeries x / (trigammaSeries x) ^ 4)) =
-        -48 * reciprocalCubeSeries x * reciprocalFourthSeries x /
-            (trigammaSeries x) ^ 3
-          + 48 * (reciprocalCubeSeries x) ^ 3 / (trigammaSeries x) ^ 4 := by
-    field_simp [hSne]
-    <;> ring
   have hsum := htermA.add htermB
   have hfun :
       (fun y : ℝ =>
-        (-6 : ℝ) * (reciprocalFourthSeries y * ((trigammaSeries y) ^ 2)⁻¹) +
-          8 * ((reciprocalCubeSeries y) ^ 2 * ((trigammaSeries y) ^ 3)⁻¹)) =
-      (fun y : ℝ =>
         -(6 * reciprocalFourthSeries y) / (trigammaSeries y) ^ 2 +
-          (8 * (reciprocalCubeSeries y) ^ 2) / (trigammaSeries y) ^ 3) := by
+          (8 * (reciprocalCubeSeries y) ^ 2) / (trigammaSeries y) ^ 3) =
+      (fun y : ℝ =>
+        (-6 : ℝ) * (reciprocalFourthSeries y * ((trigammaSeries y) ^ 2)⁻¹) +
+          8 * ((reciprocalCubeSeries y) ^ 2 * ((trigammaSeries y) ^ 3)⁻¹)) := by
     funext y
-    rw [hfunA, hfunB]
+    ring
   have hcoeff :
       (-6 : ℝ) *
           ((-4 * reciprocalFifthSeries x) * ((trigammaSeries x) ^ 2)⁻¹ +
@@ -620,10 +553,10 @@ theorem hasDerivAt_phiSecondDerivativeSeries_formula
           - 72 * reciprocalCubeSeries x * reciprocalFourthSeries x /
             (trigammaSeries x) ^ 3
           + 48 * (reciprocalCubeSeries x) ^ 3 / (trigammaSeries x) ^ 4 := by
-    rw [hcoeffA, hcoeffB]
+    field_simp [hSne]
     ring
-  convert hsum using 1
-  · exact hfun
-  · exact hcoeff
+  rw [hfun, ← hcoeff]
+  exact hsum
 
+end
 end BetaCurvature

@@ -73,7 +73,7 @@ theorem dirichlet_coordinate_frame_path_hasDerivAt
       dirichletLorentzianFirstVariationPath,
       dirichletLorentzianFirstVariation,
       dirichletLorentzianSecondVariation,
-      coordinateBasisVector, Finset.sum_ite_eq'] using h
+      coordinateBasisVector] using h
 
 /-- The second variation evaluated along a straight path. -/
 def dirichletLorentzianSecondVariationPath {ι : Type*} [Fintype ι]

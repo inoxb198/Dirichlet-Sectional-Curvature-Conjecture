@@ -21,6 +21,22 @@ postulate a second-frame decomposition.
 
 namespace CurvatureFormalization
 
+/-- Helper for projecting the spatial coordinate of a finite sum in `(ι → ℝ) × ℝ`. -/
+theorem prod_fst_sum_apply {ι : Type*} (s : Finset ι) (f : ι → (ι → ℝ) × ℝ) (l : ι) :
+    (∑ m ∈ s, f m).1 l = ∑ m ∈ s, (f m).1 l := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => rfl
+  | @insert a s ha ih => simp [Finset.sum_insert ha, ih]
+
+/-- Helper for projecting the time coordinate of a finite sum in `(ι → ℝ) × ℝ`. -/
+theorem prod_snd_sum {ι : Type*} (s : Finset ι) (f : ι → (ι → ℝ) × ℝ) :
+    (∑ m ∈ s, f m).2 = ∑ m ∈ s, (f m).2 := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => rfl
+  | @insert a s ha ih => simp [Finset.sum_insert ha, ih]
+
 /-- Differentiate a pathwise first-frame decomposition. The coefficient
 `gammaPath t j k m` is the tangent-frame coefficient of `firstPath t j k`, and
 `secondFormPath t j k` its timelike-normal coefficient. The derivatives in
@@ -74,35 +90,37 @@ theorem differentiate_first_frame_decomposition
         (gammaPath 0 j k m • firstPath 0 i m +
           gammaDerivative i j k m • framePath 0 m) 0 := by
     intro m
-    convert (hgammaDeriv m).smul (hframeDeriv m) using 1 <;> simp
+    exact (hgammaDeriv m).smul (hframeDeriv m)
   have hsum : HasDerivAt
       (fun t : ℝ => ∑ m, gammaPath t j k m • framePath t m)
-      (∑ m, gammaPath 0 j k m • firstPath 0 i m +
-        gammaDerivative i j k m • framePath 0 m) 0 := by
-    convert HasDerivAt.sum (u := Finset.univ)
-      (fun m hm => hterm m) using 1 <;> simp
+      (∑ m, (gammaPath 0 j k m • firstPath 0 i m +
+        gammaDerivative i j k m • framePath 0 m)) 0 := by
+    have hs := HasDerivAt.sum (u := Finset.univ) (fun m _ => hterm m)
+    have hfn : (fun x : ℝ => ∑ y ∈ Finset.univ, gammaPath x j k y • framePath x y) =
+        (fun t : ℝ => ∑ m, gammaPath t j k m • framePath t m) := rfl
+    exact hs
   have hnormal : HasDerivAt
       (fun t : ℝ => secondFormPath t j k • normalPath t)
       (secondFormPath 0 j k • normalDerivative i +
         secondFormDerivative i j k • normalPath 0) 0 := by
-    convert (hsecondFormDeriv).smul hnormalDeriv using 1 <;> simp
+    exact hsecondFormDeriv.smul hnormalDeriv
   have hrhs : HasDerivAt rhs
-      ((∑ m, gammaPath 0 j k m • firstPath 0 i m +
-        gammaDerivative i j k m • framePath 0 m) +
+      ((∑ m, (gammaPath 0 j k m • firstPath 0 i m +
+        gammaDerivative i j k m • framePath 0 m)) +
         (secondFormPath 0 j k • normalDerivative i +
           secondFormDerivative i j k • normalPath 0)) 0 := by
     dsimp [rhs]
     exact hsum.add hnormal
   have hderivEq : secondDerivative =
-      ((∑ m, gammaPath 0 j k m • firstPath 0 i m +
-        gammaDerivative i j k m • framePath 0 m) +
+      ((∑ m, (gammaPath 0 j k m • firstPath 0 i m +
+        gammaDerivative i j k m • framePath 0 m)) +
         (secondFormPath 0 j k • normalDerivative i +
           secondFormDerivative i j k • normalPath 0)) :=
     hfirstDeriv'.unique hrhs
   calc
     secondDerivative =
-      ((∑ m, gammaPath 0 j k m • firstPath 0 i m +
-        gammaDerivative i j k m • framePath 0 m) +
+      ((∑ m, (gammaPath 0 j k m • firstPath 0 i m +
+        gammaDerivative i j k m • framePath 0 m)) +
         (secondFormPath 0 j k • normalDerivative i +
           secondFormDerivative i j k • normalPath 0)) := hderivEq
     _ = (∑ m, gammaDerivative i j k m • framePath 0 m) +
@@ -110,10 +128,7 @@ theorem differentiate_first_frame_decomposition
         secondFormDerivative i j k • normalPath 0 +
         secondFormPath 0 j k • normalDerivative i := by
       rw [Finset.sum_add_distrib]
-      simp only [add_assoc, add_comm, add_left_comm]
-
-
-
+      abel
 
 @[simp] theorem lorentzianMinkowskiInner_comm
     {ι : Type*} [Fintype ι]
@@ -146,15 +161,15 @@ theorem lorentzianMinkowskiInner_path_hasDerivAt
         (uDerivative.1 i * (vPath 0).1 i +
           (uPath 0).1 i * vDerivative.1 i) 0 := by
     intro i
-    convert (huSpatial i).mul (hvSpatial i) using 1 <;> simp
+    exact (huSpatial i).mul (hvSpatial i)
   have hspace : HasDerivAt
       (fun t => ∑ i, (uPath t).1 i * (vPath t).1 i)
       (∑ i, (uDerivative.1 i * (vPath 0).1 i +
         (uPath 0).1 i * vDerivative.1 i)) 0 := by
-    convert HasDerivAt.sum (u := Finset.univ) (fun i hi => hterm i) using 1 <;> simp
+    exact HasDerivAt.sum (u := Finset.univ) (fun i _ => hterm i)
   have htime : HasDerivAt (fun t => (uPath t).2 * (vPath t).2)
       (uDerivative.2 * (vPath 0).2 + (uPath 0).2 * vDerivative.2) 0 := by
-    convert huTime.mul hvTime using 1 <;> simp
+    exact huTime.mul hvTime
   have hpair : HasDerivAt
       (fun t => (∑ i, (uPath t).1 i * (vPath t).1 i) -
         (uPath t).2 * (vPath t).2)
@@ -215,13 +230,8 @@ theorem normal_derivative_pairing_of_pathwise_orthogonality
 All pathwise data needed to construct the vector-level Gauss--Weingarten
 record.  Unlike `GaussWeingartenVectorData`, this structure does **not** assume
 its second-frame decomposition: the decomposition is derived from the
-first-frame equality on a neighbourhood and the derivative witnesses below.
-
-The paths are indexed by the coordinate direction of differentiation.  Thus
-`framePath i t j` is the `j`th frame vector along the `i`th coordinate path,
-`firstPath i t j k` is the `jk` first-frame derivative, and
-the derivative of `firstPath i t j k` at zero is the third variation `secondFrameDerivative i j k`.  Graph-specific existence and derivative lemmas are kept as
-fields so that no differentiability theorem is silently assumed.
+first-frame equality on a neighbourhood and the componentwise scalar derivative
+witnesses below.
 -/
 structure GaussWeingartenPathData (ι : Type*) [Fintype ι] where
   frame : ι → (ι → ℝ) × ℝ
@@ -256,23 +266,18 @@ structure GaussWeingartenPathData (ι : Type*) [Fintype ι] where
       (fun t : ℝ =>
         (∑ m, connectionPath i t j k m • framePath i t m) +
           secondFormPath i t j k • normalPath i t)
-  framePath_hasDerivAt : ∀ i j,
-    HasDerivAt (fun t : ℝ => framePath i t j)
-      (firstFrameDerivative i j) 0
-  normalPath_hasDerivAt : ∀ i,
-    HasDerivAt (normalPath i) (normalDerivative i) 0
   framePath_spatial_hasDerivAt : ∀ i j k,
     HasDerivAt (fun t : ℝ => (framePath i t j).1 k)
-      (firstFrameDerivative i j).1 k 0
+      ((firstFrameDerivative i j).1 k) 0
   framePath_time_hasDerivAt : ∀ i j,
     HasDerivAt (fun t : ℝ => (framePath i t j).2)
-      (firstFrameDerivative i j).2 0
+      ((firstFrameDerivative i j).2) 0
   normalPath_spatial_hasDerivAt : ∀ i k,
     HasDerivAt (fun t : ℝ => (normalPath i t).1 k)
-      (normalDerivative i).1 k 0
+      ((normalDerivative i).1 k) 0
   normalPath_time_hasDerivAt : ∀ i,
     HasDerivAt (fun t : ℝ => (normalPath i t).2)
-      (normalDerivative i).2 0
+      ((normalDerivative i).2) 0
   normal_path_orthogonal_eventually : ∀ i j,
     (fun t : ℝ => lorentzianMinkowskiInner (normalPath i t) (framePath i t j)) =ᶠ[
       nhds (0 : ℝ)] (fun _ => 0)
@@ -280,9 +285,12 @@ structure GaussWeingartenPathData (ι : Type*) [Fintype ι] where
     connectionPath i 0 j k m = connection j k m
   secondFormPath_at_zero : ∀ i j k,
     secondFormPath i 0 j k = secondForm j k
-  firstPath_hasDerivAt : ∀ i j k,
-    HasDerivAt (fun t : ℝ => firstPath i t j k)
-      (secondFrameDerivative i j k) 0
+  firstPath_spatial_hasDerivAt : ∀ i j k l,
+    HasDerivAt (fun t : ℝ => (firstPath i t j k).1 l)
+      ((secondFrameDerivative i j k).1 l) 0
+  firstPath_time_hasDerivAt : ∀ i j k,
+    HasDerivAt (fun t : ℝ => (firstPath i t j k).2)
+      ((secondFrameDerivative i j k).2) 0
   connectionPath_hasDerivAt : ∀ i j k m,
     HasDerivAt (fun t : ℝ => connectionPath i t j k m)
       (connectionDerivative i j k m) 0
@@ -294,8 +302,9 @@ structure GaussWeingartenPathData (ι : Type*) [Fintype ι] where
 
 /--
 Construct the vector-level Gauss--Weingarten datum from pathwise derivative
-certificates.  The `second_frame_decomposition` field is filled by the
-product-rule theorem above, not supplied as an assumption.
+certificates.  The `second_frame_decomposition` field is filled by applying
+`differentiate_first_frame_decomposition` componentwise to each spatial coordinate
+and to the time coordinate.
 -/
 def GaussWeingartenPathData.toVectorData
     {ι : Type*} [Fintype ι] (P : GaussWeingartenPathData ι) :
@@ -353,30 +362,81 @@ def GaussWeingartenPathData.toVectorData
               simp [lorentzianMinkowskiInner_sum_left,
                 lorentzianMinkowskiInner_smul_left]
         _ = -P.secondForm i j := by
-              simp [P.normal_tangent_orthogonal, lorentzianMinkowskiInner_comm,
-                P.normal_unit_timelike]
+              have hortho : ∀ m, lorentzianMinkowskiInner (P.frame m) P.normal = 0 := by
+                intro m
+                rw [lorentzianMinkowskiInner_comm]
+                exact P.normal_tangent_orthogonal m
+              simp [hortho, P.normal_unit_timelike]
     have h := hpair
     rw [hnormalPair] at h
     linarith
   · intro i j
     exact P.first_frame_decomposition_at_zero i j
   · intro i j k
-    have hformula := differentiate_first_frame_decomposition
-      (fun t m => P.framePath i t m)
-      (P.normalPath i)
-      (fun t j k => P.firstPath i t j k)
-      (P.secondFrameDerivative i j k)
-      (fun t j k m => P.connectionPath i t j k m)
-      (fun t j k => P.secondFormPath i t j k)
-      P.connectionDerivative P.secondFormDerivative P.normalDerivative
-      i j k (P.first_frame_decomposition_eventually i j k)
-      (P.firstPath_hasDerivAt i j k)
-      (fun m => (P.framePath_hasDerivAt i m).congr_deriv
-        (P.firstPath_at_zero i i m).symm) (P.normalPath_hasDerivAt i)
-      (P.connectionPath_hasDerivAt i) (P.secondFormPath_hasDerivAt i)
-    simpa [P.framePath_at_zero, P.normalPath_at_zero,
-      P.firstPath_at_zero, P.connectionPath_at_zero,
-      P.secondFormPath_at_zero] using hformula
+    apply Prod.ext
+    · funext l
+      have hfirst_l :
+          (fun t : ℝ => (P.firstPath i t j k).1 l) =ᶠ[nhds (0 : ℝ)]
+            (fun t : ℝ =>
+              (∑ m, P.connectionPath i t j k m • (P.framePath i t m).1 l) +
+                P.secondFormPath i t j k • (P.normalPath i t).1 l) := by
+        refine (P.first_frame_decomposition_eventually i j k).mono (fun t ht => ?_)
+        have hcongr := congrArg (fun z : (ι → ℝ) × ℝ => z.1 l) ht
+        dsimp only at hcongr
+        rw [hcongr, Prod.fst_add, Pi.add_apply, prod_fst_sum_apply]
+        rfl
+      have hformula_l := differentiate_first_frame_decomposition
+        (E := ℝ)
+        (fun t m => (P.framePath i t m).1 l)
+        (fun t => (P.normalPath i t).1 l)
+        (fun t j' k' => (P.firstPath i t j' k').1 l)
+        ((P.secondFrameDerivative i j k).1 l)
+        (fun t j' k' m => P.connectionPath i t j' k' m)
+        (fun t j' k' => P.secondFormPath i t j' k')
+        P.connectionDerivative P.secondFormDerivative
+        (fun i' => (P.normalDerivative i').1 l)
+        i j k hfirst_l
+        (P.firstPath_spatial_hasDerivAt i j k l)
+        (fun m => (P.framePath_spatial_hasDerivAt i m l).congr_deriv
+          (congrArg (fun z : (ι → ℝ) × ℝ => z.1 l) (P.firstPath_at_zero i i m).symm))
+        (P.normalPath_spatial_hasDerivAt i l)
+        (P.connectionPath_hasDerivAt i j k)
+        (P.secondFormPath_hasDerivAt i j k)
+      simp only [Prod.fst_add, Pi.add_apply, prod_fst_sum_apply]
+      simpa [P.framePath_at_zero, P.normalPath_at_zero,
+        P.firstPath_at_zero, P.connectionPath_at_zero,
+        P.secondFormPath_at_zero] using hformula_l
+    · have hfirst_2 :
+          (fun t : ℝ => (P.firstPath i t j k).2) =ᶠ[nhds (0 : ℝ)]
+            (fun t : ℝ =>
+              (∑ m, P.connectionPath i t j k m • (P.framePath i t m).2) +
+                P.secondFormPath i t j k • (P.normalPath i t).2) := by
+        refine (P.first_frame_decomposition_eventually i j k).mono (fun t ht => ?_)
+        have hcongr := congrArg Prod.snd ht
+        dsimp only at hcongr
+        rw [hcongr, Prod.snd_add, prod_snd_sum]
+        rfl
+      have hformula_2 := differentiate_first_frame_decomposition
+        (E := ℝ)
+        (fun t m => (P.framePath i t m).2)
+        (fun t => (P.normalPath i t).2)
+        (fun t j' k' => (P.firstPath i t j' k').2)
+        ((P.secondFrameDerivative i j k).2)
+        (fun t j' k' m => P.connectionPath i t j' k' m)
+        (fun t j' k' => P.secondFormPath i t j' k')
+        P.connectionDerivative P.secondFormDerivative
+        (fun i' => (P.normalDerivative i').2)
+        i j k hfirst_2
+        (P.firstPath_time_hasDerivAt i j k)
+        (fun m => (P.framePath_time_hasDerivAt i m).congr_deriv
+          (congrArg Prod.snd (P.firstPath_at_zero i i m).symm))
+        (P.normalPath_time_hasDerivAt i)
+        (P.connectionPath_hasDerivAt i j k)
+        (P.secondFormPath_hasDerivAt i j k)
+      simp only [Prod.snd_add, prod_snd_sum]
+      simpa [P.framePath_at_zero, P.normalPath_at_zero,
+        P.firstPath_at_zero, P.connectionPath_at_zero,
+        P.secondFormPath_at_zero] using hformula_2
 
 /-- End-to-end vector-level Gauss equation from neighbourhood identities and
 pathwise first derivatives: the second-frame decomposition and the normal

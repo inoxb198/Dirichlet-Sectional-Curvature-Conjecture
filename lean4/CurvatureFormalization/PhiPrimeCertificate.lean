@@ -1690,6 +1690,6 @@ theorem phiPrimeSeriesModel_pos_compact {x : ℝ}
     (hxlo : (1 / 20 : ℝ) ≤ x) (hxhi : x ≤ 2) :
     0 < phiPrimeSeriesModel x := by
   exact PhiPrimeMarginCover.positive phiPrimeCompactCover (by norm_num) (by norm_num)
-    x hxlo hxhi
+    x (by norm_num; linarith) (by norm_num; linarith)
 
 end CurvatureFormalization

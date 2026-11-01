@@ -28,7 +28,7 @@ namespace CurvatureFormalization
     lorentzianMinkowskiInner (u + v) w =
       lorentzianMinkowskiInner u w + lorentzianMinkowskiInner v w := by
   simp [lorentzianMinkowskiInner, Finset.sum_add_distrib, add_mul, sub_mul]
-  <;> ring
+  ring
 
 @[simp] theorem lorentzianMinkowskiInner_smul_left
     {ι : Type*} [Fintype ι]
@@ -37,16 +37,24 @@ namespace CurvatureFormalization
       c * lorentzianMinkowskiInner u v := by
   simp [lorentzianMinkowskiInner, Finset.mul_sum, Finset.sum_mul,
     mul_add, mul_sub, mul_assoc]
-  <;> ring
 
 @[simp] theorem lorentzianMinkowskiInner_sum_left
     {ι : Type*} [Fintype ι]
     (u : ι → (ι → ℝ) × ℝ) (v : (ι → ℝ) × ℝ) :
     lorentzianMinkowskiInner (∑ i, u i) v =
       ∑ i, lorentzianMinkowskiInner (u i) v := by
-  simp [lorentzianMinkowskiInner, Finset.sum_mul, Finset.mul_sum,
-    Finset.sum_comm, mul_add, mul_sub, sub_mul, mul_assoc]
-  <;> ring
+  classical
+  have h1 : ∀ s : Finset ι,
+      (∑ j, (∑ i ∈ s, u i).1 j * v.1 j) - (∑ i ∈ s, u i).2 * v.2 =
+        ∑ i ∈ s, ((∑ j, (u i).1 j * v.1 j) - (u i).2 * v.2) := by
+    intro s
+    induction s using Finset.induction_on with
+    | empty => simp
+    | @insert a s ha ih =>
+        simp only [Finset.sum_insert ha, Prod.fst_add, Pi.add_apply,
+          Prod.snd_add, add_mul, Finset.sum_add_distrib]
+        linarith [ih]
+  exact h1 Finset.univ
 
 /-- A vector-level coordinate Gauss--Weingarten datum in flat Lorentzian space. -/
 structure GaussWeingartenVectorData (ι : Type*) [Fintype ι] where
@@ -89,8 +97,9 @@ theorem GaussWeingartenVectorData.first_derivative_pairing
     lorentzianMinkowskiInner (D.firstFrameDerivative i r) (D.frame l) =
       ∑ m, D.connection i r m * D.metric m l := by
   rw [D.first_frame_decomposition i r]
-  simp [D.metric_pairing, D.normal_tangent_orthogonal,
-    Finset.sum_mul, Finset.mul_sum, mul_assoc]
+  have hortho : lorentzianMinkowskiInner D.normal (D.frame l) = 0 :=
+    D.normal_tangent_orthogonal l
+  simp [D.metric_pairing, hortho]
 
 /-- The pairing of an actual second frame derivative is the scalar expression
 used in the coordinate curvature formula.  This is derived from the vector
@@ -108,12 +117,25 @@ theorem GaussWeingartenVectorData.second_derivative_pairing
         ∑ m, D.connection i r m * D.metric m l := by
     intro r
     exact D.first_derivative_pairing i r l
-  simp [ambientSecondDerivativePairing, hfirst,
-    D.metric_pairing, D.normal_tangent_orthogonal,
-    D.normal_derivative_pairing, Finset.sum_mul, Finset.mul_sum,
-    Finset.sum_comm, mul_add, add_mul, sub_mul, mul_sub,
-    mul_assoc, mul_left_comm, mul_comm]
-  <;> ring
+  have hortho : lorentzianMinkowskiInner D.normal (D.frame l) = 0 :=
+    D.normal_tangent_orthogonal l
+  simp only [lorentzianMinkowskiInner_add_left, lorentzianMinkowskiInner_sum_left,
+    lorentzianMinkowskiInner_smul_left, hfirst, D.metric_pairing, hortho,
+    D.normal_derivative_pairing, mul_zero, add_zero]
+  unfold ambientSecondDerivativePairing
+  have hcomm :
+      (∑ x, D.connection j k x * ∑ m, D.connection i x m * D.metric m l) =
+        ∑ m, (∑ r, D.connection j k r * D.connection i r m) * D.metric m l := by
+    simp_rw [Finset.mul_sum, Finset.sum_mul, mul_assoc]
+    exact Finset.sum_comm
+  rw [hcomm, ← Finset.sum_add_distrib]
+  have hcombine :
+      (∑ m, (D.connectionDerivative i j k m * D.metric m l +
+        (∑ r, D.connection j k r * D.connection i r m) * D.metric m l)) =
+      ∑ m, (D.connectionDerivative i j k m +
+        ∑ r, D.connection j k r * D.connection i r m) * D.metric m l := by
+    refine Finset.sum_congr rfl (fun m _ => by ring)
+  rw [hcombine]
 
 /-- The actual vector-level mixed-partial equation induces the four-index
 scalar commutation hypothesis. -/

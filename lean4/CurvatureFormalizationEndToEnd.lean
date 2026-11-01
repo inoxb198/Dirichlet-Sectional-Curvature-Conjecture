@@ -57,8 +57,8 @@ theorem end_to_end_dirichlet_graph_coordinate_gauss
     (hfSum : 0 < f (∑ j, alpha j))
     (halpha : ∀ j, 0 < alpha j)
     (halphaSum : 0 < ∑ j, alpha j)
-    (hf : ∀ x, 0 < f x → HasDerivAt f (phi x) x)
-    (hchiDD : ∀ x, HasDerivAt chiDD (chiDDD x) x)
+    (hf : ∀ x : ℝ, 0 < x → HasDerivAt f (phi x) x)
+    (hchiDD : ∀ x : ℝ, 0 < x → HasDerivAt chiDD (chiDDD x) x)
     (hchiDD_eq : ∀ x, chiDD x = -phi x / (2 * (Real.sqrt (f x)) ^ 3)) :
     let P := dirichletGraphGaussWeingartenPathData f phi chiDD chiDDD alpha A
       hA hAdef hfCoord hfSum halpha halphaSum hf hchiDD hchiDD_eq

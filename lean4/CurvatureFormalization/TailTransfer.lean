@@ -17,7 +17,7 @@ theorem transfer_loss_le_E
     (hA : 0 < A)
     (hE : 0 ≤ E)
     (hY : 0 ≤ Y)
-    (hT0 : 0 ≤ T0)
+    (_hT0 : 0 ≤ T0)
     (hT0A : T0 ≤ A)
     (hAY : A * Y ≤ E ^ 2)
     (hT : T0 * A / (A + E + Y) ≤ T) :
@@ -38,7 +38,7 @@ theorem transfer_loss_le_E
       _ = T0 * (E + Y) / (A + E + Y) := by
         have hne : A + E + Y ≠ 0 := ne_of_gt hden
         field_simp [hne]
-        <;> ring
+        ring
   exact le_trans halgebra (le_trans hratio hratio2)
 
 /--
@@ -115,10 +115,9 @@ theorem simplify_schur_tail_term
     {A D N C U : ℝ}
     (hD : D ≠ 0)
     (hden : A * D + N ≠ 0)
-    (hden' : A + N / D ≠ 0) :
+    (_hden' : A + N / D ≠ 0) :
     C * U * D / (A * D + N) = C * U / (A + N / D) := by
-  field_simp [hD, hden, hden']
-  <;> ring
+  field_simp [hD, hden]
 
 /--
 The monotone-numerator part of the boundary-to-tail estimate. Once both terms

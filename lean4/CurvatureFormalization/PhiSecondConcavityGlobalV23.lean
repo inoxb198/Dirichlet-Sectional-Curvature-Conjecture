@@ -25,6 +25,8 @@ namespace CurvatureFormalization
 
 open BetaCurvature
 
+noncomputable section
+
 /-- Degree-16 polynomial bounding `-1058400 * x^24 * W_upper(x)` from below for `x ≥ 10`. -/
 def phiSecondLargePolynomial (x : ℝ) : ℝ :=
   22050 * x ^ 16 + 88200 * x ^ 15 + 132300 * x ^ 14 - 711340 * x ^ 12 -
@@ -32,26 +34,24 @@ def phiSecondLargePolynomial (x : ℝ) : ℝ :=
     69930 * x ^ 7 - 16222 * x ^ 6 - 34950 * x ^ 5 - 20228 * x ^ 4 +
     4690 * x ^ 2 - 1525
 
-/-- For `x ≥ 10`, expanding `phiSecondLargePolynomial x` in `y = x - 10 ≥ 0` yields
+/-- For `x ≥ 10`, expanding `phiSecondLargePolynomial x` in `x - 10 ≥ 0` yields
 strictly positive coefficients, proving strict positivity. -/
 theorem phiSecondLargePolynomial_pos {x : ℝ} (hx : 10 ≤ x) :
     0 < phiSecondLargePolynomial x := by
-  let y : ℝ := x - 10
-  have hy : 0 ≤ y := by dsimp [y]; linarith
-  have hxrep : x = y + 10 := by dsimp [y]; ring
+  have hy : 0 ≤ x - 10 := by linarith
   have hexpand :
-      phiSecondLargePolynomial (y + 10) =
-        22050 * y ^ 16 + 3616200 * y ^ 15 + 277962300 * y ^ 14 +
-          13292622000 * y ^ 13 + 442644218660 * y ^ 12 +
-          10883441010960 * y ^ 11 + 204382396454516 * y ^ 10 +
-          2990286350138752 * y ^ 9 + 34447656408608660 * y ^ 8 +
-          313490092435175530 * y ^ 7 + 2246237878041590878 * y ^ 6 +
-          12538918853367444730 * y ^ 5 + 53456550608982649272 * y ^ 4 +
-          168255825844771300880 * y ^ 3 + 368731502044218067890 * y ^ 2 +
-          502671129113148481800 * y + 321129657289381187475 := by
+      phiSecondLargePolynomial x =
+        22050 * (x - 10) ^ 16 + 3616200 * (x - 10) ^ 15 + 277962300 * (x - 10) ^ 14 +
+          13292622000 * (x - 10) ^ 13 + 442644218660 * (x - 10) ^ 12 +
+          10883441010960 * (x - 10) ^ 11 + 204382396454516 * (x - 10) ^ 10 +
+          2990286350138752 * (x - 10) ^ 9 + 34447656408608660 * (x - 10) ^ 8 +
+          313490092435175530 * (x - 10) ^ 7 + 2246237878041590878 * (x - 10) ^ 6 +
+          12538918853367444730 * (x - 10) ^ 5 + 53456550608982649272 * (x - 10) ^ 4 +
+          168255825844771300880 * (x - 10) ^ 3 + 368731502044218067890 * (x - 10) ^ 2 +
+          502671129113148481800 * (x - 10) + 321129657289381187475 := by
     unfold phiSecondLargePolynomial
     ring
-  rw [hxrep, hexpand]
+  rw [hexpand]
   positivity
 
 /-- Asymptotic P=2 Euler--Maclaurin upper bound for `phiSecondNumerator x`. -/
@@ -66,7 +66,7 @@ theorem phiSecondAsymptoticUpper_eq_neg_polynomial {x : ℝ} (hx : 0 < x) :
     squareEMMain squareEMBound cubeEMMain cubeEMBound
     fourthEMMain fifthEMMain fifthEMBound
   field_simp [ne_of_gt hx]
-  <;> ring
+  ring
 
 /-- For `x ≥ 10`, the P=2 Euler--Maclaurin enclosures prove `phiSecondSeriesModel x < 0`. -/
 theorem phiSecondSeriesModel_neg_large {x : ℝ} (hx : 10 ≤ x) :
@@ -83,16 +83,16 @@ theorem phiSecondSeriesModel_neg_large {x : ℝ} (hx : 10 ≤ x) :
     unfold reciprocalFourthSeries
     have hterm : 0 < reciprocalFourthTerm x 0 := by unfold reciprocalFourthTerm; positivity
     have hle := (summable_reciprocalFourthTerm hxpos).sum_le_tsum
-      ({0} : Finset ℕ) (by intro k hk; unfold reciprocalFourthTerm; positivity)
+      ({0} : Finset ℕ) (by intro k _hk; unfold reciprocalFourthTerm; positivity)
     exact lt_of_lt_of_le hterm (by simpa [reciprocalFourthSeries] using hle)
-  have hS₅pos : 0 < reciprocalFifthSeries x := by
+  have _hS₅pos : 0 < reciprocalFifthSeries x := by
     unfold reciprocalFifthSeries
     have hterm : 0 < reciprocalFifthTerm x 0 := by unfold reciprocalFifthTerm; positivity
     have hle := (summable_reciprocalFifthTerm hxpos).sum_le_tsum
-      ({0} : Finset ℕ) (by intro k hk; unfold reciprocalFifthTerm; positivity)
+      ({0} : Finset ℕ) (by intro k _hk; unfold reciprocalFifthTerm; positivity)
     exact lt_of_lt_of_le hterm (by simpa [reciprocalFifthSeries] using hle)
   have hS₂loPos : 0 < squareEMMain x := squareEMMain_pos hx1
-  have hS₃loPos : 0 < cubeEMMain x := cubeEMMain_pos hx1
+  have _hS₃loPos : 0 < cubeEMMain x := cubeEMMain_pos hx1
   have hS₄loPos : 0 < fourthEMMain x := fourthEMMain_pos hx1
   have hS₅upPos : 0 < fifthEMMain x + fifthEMBound x := by
     have hm := fifthEMMain_pos hx1
@@ -219,13 +219,13 @@ theorem phiSecondSeriesModel_neg_small {x : ℝ} (hx : 0 < x) (hsmall : x ≤ (1
     dsimp [T₄, reciprocalFourthSeries]
     have hterm : 0 < reciprocalFourthTerm (x + 1) 0 := by unfold reciprocalFourthTerm; positivity
     have hle := (summable_reciprocalFourthTerm hx1pos).sum_le_tsum
-      ({0} : Finset ℕ) (by intro k hk; unfold reciprocalFourthTerm; positivity)
+      ({0} : Finset ℕ) (by intro k _hk; unfold reciprocalFourthTerm; positivity)
     exact lt_of_lt_of_le hterm (by simpa [reciprocalFourthSeries] using hle)
   have hT₅pos : 0 < T₅ := by
     dsimp [T₅, reciprocalFifthSeries]
     have hterm : 0 < reciprocalFifthTerm (x + 1) 0 := by unfold reciprocalFifthTerm; positivity
     have hle := (summable_reciprocalFifthTerm hx1pos).sum_le_tsum
-      ({0} : Finset ℕ) (by intro k hk; unfold reciprocalFifthTerm; positivity)
+      ({0} : Finset ℕ) (by intro k _hk; unfold reciprocalFifthTerm; positivity)
     exact lt_of_lt_of_le hterm (by simpa [reciprocalFifthSeries] using hle)
   have hT₂lo : (400 : ℝ) / 441 ≤ T₂ := by
     have hge := trigammaSeries_ge_inv_sq hx1pos
@@ -261,24 +261,40 @@ theorem phiSecondSeriesModel_neg_small {x : ℝ} (hx : 0 < x) (hsmall : x ≤ (1
       reciprocalFifthSeries_eq_inv_fifth_add_shift hx]
     dsimp [T₂, T₃, T₄, T₅]
     field_simp [ne_of_gt hx]
-    <;> ring
+    ring
   have hneg_part : 0 ≤ x ^ 2 * (3 * T₄ + 3 * T₂ * T₃ * x + 3 * T₂ * T₄ * x ^ 2 +
-      3 * T₃ * T₄ * x ^ 3 + 3 * T₂ * T₃ * T₄ * x ^ 5) := by positivity
+      3 * T₃ * T₄ * x ^ 3 + 3 * T₂ * T₃ * T₄ * x ^ 5) := by
+    have hpos_inner : 0 ≤ 3 * T₄ + 3 * T₂ * T₃ * x + 3 * T₂ * T₄ * x ^ 2 +
+        3 * T₃ * T₄ * x ^ 3 + 3 * T₂ * T₃ * T₄ * x ^ 5 := by
+      have ht1 : 0 ≤ 3 * T₄ := by linarith
+      have ht2 : 0 ≤ 3 * T₂ * T₃ * x := mul_nonneg (mul_nonneg (by linarith) (le_of_lt hT₃pos)) (le_of_lt hx)
+      have ht3 : 0 ≤ 3 * T₂ * T₄ * x ^ 2 := mul_nonneg (mul_nonneg (by linarith) (le_of_lt hT₄pos)) (sq_nonneg x)
+      have ht4 : 0 ≤ 3 * T₃ * T₄ * x ^ 3 := mul_nonneg (mul_nonneg (by linarith) (le_of_lt hT₄pos)) (pow_nonneg (le_of_lt hx) 3)
+      have ht5 : 0 ≤ 3 * T₂ * T₃ * T₄ * x ^ 5 := mul_nonneg (mul_nonneg (mul_nonneg (by linarith) (le_of_lt hT₃pos)) (le_of_lt hT₄pos)) (pow_nonneg (le_of_lt hx) 5)
+      linarith
+    exact mul_nonneg (sq_nonneg x) hpos_inner
   have hT₂sq : T₂ ^ 2 ≤ 4 := by nlinarith [hT₂hi, hT₂pos]
   have hT₃sq : T₃ ^ 2 ≤ 4 := by nlinarith [hT₃hi, hT₃pos]
   have hT₃cube : T₃ ^ 3 ≤ 8 := by nlinarith [hT₃sq, hT₃hi, hT₃pos]
   have hT₂T₅ : T₂ * T₅ ≤ 4 := by nlinarith [hT₂hi, hT₅hi, hT₂pos, hT₅pos]
   have hT₂sqT₅ : T₂ ^ 2 * T₅ ≤ 8 := by nlinarith [hT₂sq, hT₅hi, hT₅pos]
-  have hx2 : x ^ 2 ≤ (1 / 20 : ℝ) ^ 2 := by nlinarith
-  have hx3 : x ^ 3 ≤ (1 / 20 : ℝ) ^ 3 := by nlinarith [hx2]
-  have hx4 : x ^ 4 ≤ (1 / 20 : ℝ) ^ 4 := by nlinarith [hx2, hx3]
-  have hx5 : x ^ 5 ≤ (1 / 20 : ℝ) ^ 5 := by nlinarith [hx4]
-  have hx7 : x ^ 7 ≤ (1 / 20 : ℝ) ^ 7 := by nlinarith [hx5, hx2]
+  have hx2 : x ^ 2 ≤ (1 / 20 : ℝ) ^ 2 := pow_le_pow_left₀ (le_of_lt hx) hsmall 2
+  have hx3 : x ^ 3 ≤ (1 / 20 : ℝ) ^ 3 := pow_le_pow_left₀ (le_of_lt hx) hsmall 3
+  have hx4 : x ^ 4 ≤ (1 / 20 : ℝ) ^ 4 := pow_le_pow_left₀ (le_of_lt hx) hsmall 4
+  have hx5 : x ^ 5 ≤ (1 / 20 : ℝ) ^ 5 := pow_le_pow_left₀ (le_of_lt hx) hsmall 5
+  have hx7 : x ^ 7 ≤ (1 / 20 : ℝ) ^ 7 := pow_le_pow_left₀ (le_of_lt hx) hsmall 7
+  norm_num at hx2 hx3 hx4 hx5 hx7
   have hmain_neg :
       -T₂ + 3 * T₃ * x + T₂ ^ 2 * x ^ 2 + T₅ * x ^ 3 + 6 * T₃ ^ 2 * x ^ 4 +
         2 * T₂ * T₅ * x ^ 5 + (T₂ ^ 2 * T₅ + 2 * T₃ ^ 3) * x ^ 7 < 0 := by
-    nlinarith [hT₂lo, hT₃hi, hT₅hi, hT₂sq, hT₃sq, hT₃cube, hT₂T₅, hT₂sqT₅,
-      hsmall, hx2, hx3, hx4, hx5, hx7]
+    have h1 : 3 * T₃ * x ≤ 3 * 2 * (1 / 20) := by nlinarith [hT₃hi, hT₃pos, hsmall, hx]
+    have h2 : T₂ ^ 2 * x ^ 2 ≤ 4 * (1 / 400) := by nlinarith [hT₂sq, sq_nonneg x, hx2]
+    have h3 : T₅ * x ^ 3 ≤ 2 * (1 / 8000) := by nlinarith [hT₅hi, hT₅pos, pow_nonneg (le_of_lt hx) 3, hx3]
+    have h4 : 6 * T₃ ^ 2 * x ^ 4 ≤ 6 * 4 * (1 / 160000) := by nlinarith [hT₃sq, pow_nonneg (le_of_lt hx) 4, hx4]
+    have h5 : 2 * T₂ * T₅ * x ^ 5 ≤ 2 * 4 * (1 / 3200000) := by nlinarith [hT₂T₅, pow_nonneg (le_of_lt hx) 5, hx5]
+    have h7 : (T₂ ^ 2 * T₅ + 2 * T₃ ^ 3) * x ^ 7 ≤ (8 + 2 * 8) * (1 / 1280000000) := by
+      nlinarith [hT₂sqT₅, hT₃cube, pow_nonneg (le_of_lt hx) 7, hx7]
+    linarith [hT₂lo, h1, h2, h3, h4, h5, h7]
   have hx7W : x ^ 7 * phiSecondNumerator x < 0 := by
     rw [hW_id]
     linarith
@@ -357,16 +373,8 @@ theorem phiSeriesModel_le_two_mul {x : ℝ} (hx : 0 < x) :
     have := (div_le_iff₀ (sq_pos_of_pos hx)).1 hS₂ge
     linarith
   have h3 : (2 / x) * trigammaSeries x ≤ 2 * x * (trigammaSeries x) ^ 2 := by
-    apply (div_le_iff₀ hx).1
-    have : 2 * trigammaSeries x ≤ 2 * x ^ 2 * (trigammaSeries x) ^ 2 := by
-      nlinarith [h2, hS₂pos]
-    calc
-      (2 / x) * trigammaSeries x / x * x = (2 / x) * trigammaSeries x := by
-        field_simp [ne_of_gt hx]
-      _ ≤ 2 * x * (trigammaSeries x) ^ 2 := by
-        apply (div_le_iff₀ hx).2
-        ring_nf
-        nlinarith [h2, hS₂pos]
+    rw [div_mul_eq_mul_div, div_le_iff₀ hx]
+    nlinarith [h2, hS₂pos]
   exact le_trans h1 h3
 
 /-- Two-sided Mean Value Theorem secant bounds for the concave function `φ`. -/
@@ -537,8 +545,11 @@ theorem fSeriesModel_taylor_lower_bound {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
       simpa using (hasDerivAt_id t).mul_const (phiSeriesModel b)
     have h3 : HasDerivAt (fun w => w ^ 2 / 2 * phiPrimeSeriesModel (a + b))
         (t * phiPrimeSeriesModel (a + b)) t := by
-      convert (((hasDerivAt_id t).pow 2).div_const 2).mul_const (phiPrimeSeriesModel (a + b)) using 1
-      ring
+      have hpow := (((hasDerivAt_id t).pow 2).div_const 2).mul_const (phiPrimeSeriesModel (a + b))
+      have hderiv_eq : ((2 : ℝ) * t ^ (2 - 1) * 1) / 2 * phiPrimeSeriesModel (a + b) =
+          t * phiPrimeSeriesModel (a + b) := by ring
+      rw [← hderiv_eq]
+      exact hpow
     exact (h1.sub h2).sub h3
   obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope g₀ g₁ ha hcont₀ hdiff₀
   have hg₁c : 0 ≤ g₁ c := hg₁_nonneg c hc
@@ -560,5 +571,7 @@ theorem additiveIncrement_div_a_lower_bound {a b : ℝ} (ha : 0 < a) (hb : 0 < b
     unfold additiveIncrement
     nlinarith [htaylor, hfa]
   exact (le_div_iff₀ ha).2 (by linarith)
+
+end
 
 end CurvatureFormalization

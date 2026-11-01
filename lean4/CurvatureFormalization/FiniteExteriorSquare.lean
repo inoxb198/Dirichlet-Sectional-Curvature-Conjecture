@@ -1,4 +1,5 @@
 import CurvatureFormalization.RankOneGeometry
+import CurvatureFormalization.ExteriorSquareSchur
 
 /-!
 # Full finite-index contraction of the exterior-square gap
@@ -14,6 +15,8 @@ proof below performs the finite sums and retains every cross term.
 -/
 
 namespace CurvatureFormalization
+
+noncomputable section
 
 /-- Antisymmetric coordinates obtained from an arbitrary array. -/
 def skewExteriorCoordinate {ι : Type*} (x : ι → ι → ℝ) (i j : ι) : ℝ :=
@@ -61,17 +64,11 @@ theorem exterior_gap_full_contraction_identity
     exteriorGapFullContraction A d p x =
       2 * exteriorGapFullDiagonalMass A d x +
         (4 / A) * exteriorGapFullRowSquareMass d p x := by
-  classical
-  unfold exteriorGapFullContraction exteriorGapFullDiagonalMass
-    exteriorGapFullRowSquareMass
-  simp_rw [exterior_gap_entry_identity hA]
-  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib]
-  simp [skewExteriorCoordinate, kroneckerDelta,
-    Finset.sum_mul, Finset.mul_sum, Finset.sum_div,
-    mul_add, add_mul, mul_sub, sub_mul,
-    mul_assoc, mul_left_comm, mul_comm]
-  <;> field_simp [hA]
-  <;> ring
+  simpa [exteriorGapFullContraction, exteriorGapFullDiagonalMass,
+    exteriorGapFullRowSquareMass, exteriorGapQuadraticForm,
+    exteriorGapDiagonalSum, exteriorGapRankOneRowSum] using
+    exterior_gap_quadratic_form_identity hA d p
+      (skewExteriorCoordinate x) (skewExteriorCoordinate_swap x)
 
 /-- The full contraction is nonnegative when the diagonal coefficients and
 rank-one weights have the natural signs.  This is the direct positivity
@@ -87,14 +84,14 @@ theorem exterior_gap_full_contraction_nonneg
   have hmass : 0 ≤ exteriorGapFullDiagonalMass A d x := by
     unfold exteriorGapFullDiagonalMass
     apply Finset.sum_nonneg
-    intro i hi
+    intro i _
     apply Finset.sum_nonneg
-    intro j hj
+    intro j _
     exact mul_nonneg (hdiag i j) (sq_nonneg _)
   have hrow : 0 ≤ exteriorGapFullRowSquareMass d p x := by
     unfold exteriorGapFullRowSquareMass
     apply Finset.sum_nonneg
-    intro i hi
+    intro i _
     exact mul_nonneg (hd i) (sq_nonneg _)
   have hscale : 0 ≤ (4 : ℝ) / A := by positivity
   exact add_nonneg (mul_nonneg (by norm_num) hmass) (mul_nonneg hscale hrow)
@@ -124,16 +121,16 @@ theorem exterior_gap_full_contraction_pos_of_positive_skew_pair
   have hinnerNonneg : ∀ i, 0 ≤ ∑ j, term i j := by
     intro i
     apply Finset.sum_nonneg
-    intro j hj
+    intro j _
     exact htermNonneg i j
   have hinnerLe : term i₀ j₀ ≤ ∑ j, term i₀ j := by
     simpa using (Finset.single_le_sum (s := Finset.univ)
-      (f := fun j => term i₀ j) (fun j hj => htermNonneg i₀ j)
+      (f := fun j => term i₀ j) (fun j _ => htermNonneg i₀ j)
       (Finset.mem_univ j₀))
   have hinnerPos : 0 < ∑ j, term i₀ j := lt_of_lt_of_le htermPos hinnerLe
   have hmassLe : (∑ j, term i₀ j) ≤ ∑ i, ∑ j, term i j := by
     simpa using (Finset.single_le_sum (s := Finset.univ)
-      (f := fun i => ∑ j, term i j) (fun i hi => hinnerNonneg i)
+      (f := fun i => ∑ j, term i j) (fun i _ => hinnerNonneg i)
       (Finset.mem_univ i₀))
   have hmassPos : 0 < ∑ i, ∑ j, term i j := lt_of_lt_of_le hinnerPos hmassLe
   have hmass : 0 < exteriorGapFullDiagonalMass A d x := by
@@ -142,7 +139,7 @@ theorem exterior_gap_full_contraction_pos_of_positive_skew_pair
   have hrow : 0 ≤ exteriorGapFullRowSquareMass d p x := by
     unfold exteriorGapFullRowSquareMass
     apply Finset.sum_nonneg
-    intro i hi
+    intro i _
     exact mul_nonneg (hd i) (sq_nonneg _)
   have hscale : 0 < (4 : ℝ) / A := by positivity
   have hdiagPos : 0 < 2 * exteriorGapFullDiagonalMass A d x := by positivity
@@ -167,12 +164,67 @@ theorem exterior_gap_full_rank_one_contraction_identity
         skewExteriorCoordinate x k l) =
       (4 / A) * exteriorGapFullRowSquareMass d p x := by
   classical
-  unfold exteriorGapFullRowSquareMass
-  simp [skewExteriorCoordinate, kroneckerDelta,
-    Finset.sum_mul, Finset.mul_sum, Finset.sum_div,
-    mul_add, add_mul, mul_sub, sub_mul,
-    mul_assoc, mul_left_comm, mul_comm]
-  <;> field_simp [hA]
-  <;> ring
+  let y := skewExteriorCoordinate x
+  have hskew : ∀ i j, y j i = -y i j := skewExteriorCoordinate_swap x
+  change (∑ i, ∑ j, ∑ k, ∑ l,
+      y i j *
+        ((d i * kroneckerDelta i k * p j * p l
+            + p i * p k * d j * kroneckerDelta j l
+            - d i * kroneckerDelta i l * p j * p k
+            - p i * p l * d j * kroneckerDelta j k) / A) *
+        y k l) =
+      (4 / A) * exteriorGapFullRowSquareMass d p x
+  have hsplit : ∀ i j k l,
+      y i j *
+        ((d i * kroneckerDelta i k * p j * p l
+            + p i * p k * d j * kroneckerDelta j l
+            - d i * kroneckerDelta i l * p j * p k
+            - p i * p l * d j * kroneckerDelta j k) / A) *
+        y k l =
+      (kroneckerDelta i k * (y i j * d i * p j * p l * y k l)) / A +
+      (kroneckerDelta j l * (y i j * p i * p k * d j * y k l)) / A -
+      (kroneckerDelta i l * (y i j * d i * p j * p k * y k l)) / A -
+      (kroneckerDelta j k * (y i j * p i * p l * d j * y k l)) / A := by
+    intro i j k l
+    ring
+  simp_rw [hsplit, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.sum_div]
+  rw [sum_four_kronecker_ik, sum_four_kronecker_jl, sum_four_kronecker_il, sum_four_kronecker_jk]
+  have hR : exteriorGapFullRowSquareMass d p x = ∑ i, ∑ j, ∑ l, d i * p j * p l * y i j * y i l := by
+    unfold exteriorGapFullRowSquareMass
+    refine Finset.sum_congr rfl (fun i _ => ?_)
+    rw [sq, Finset.sum_mul]
+    simp_rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl (fun j _ => Finset.sum_congr rfl (fun l _ => ?_))
+    dsimp [y]; ring
+  have h1 : (∑ i, ∑ j, ∑ l, y i j * d i * p j * p l * y i l) = exteriorGapFullRowSquareMass d p x := by
+    rw [hR]
+    refine Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun j _ => Finset.sum_congr rfl (fun l _ => by ring)))
+  have h2 : (∑ i, ∑ j, ∑ k, y i j * p i * p k * d j * y k j) = exteriorGapFullRowSquareMass d p x := by
+    rw [hR, Finset.sum_comm]
+    refine Finset.sum_congr rfl (fun j _ => ?_)
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun k _ => ?_))
+    rw [hskew i j, hskew k j]; ring
+  have h3 : (∑ i, ∑ j, ∑ k, y i j * d i * p j * p k * y k i) = -exteriorGapFullRowSquareMass d p x := by
+    rw [hR, ← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl (fun i _ => ?_)
+    rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl (fun j _ => ?_)
+    rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl (fun k _ => ?_)
+    rw [hskew k i]; ring
+  have h4 : (∑ i, ∑ j, ∑ l, y i j * p i * p l * d j * y j l) = -exteriorGapFullRowSquareMass d p x := by
+    rw [hR, Finset.sum_comm, ← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl (fun j _ => ?_)
+    rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl (fun i _ => ?_)
+    rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl (fun l _ => ?_)
+    rw [hskew i j]; ring
+  rw [h1, h2, h3, h4]
+  field_simp [hA]
+  ring
+
+end
 
 end CurvatureFormalization

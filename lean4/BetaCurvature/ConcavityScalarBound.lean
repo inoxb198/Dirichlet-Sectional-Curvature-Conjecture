@@ -11,6 +11,8 @@ numerator margin; the analytic endpoint-to-series inequalities are proved here.
 
 namespace BetaCurvature
 
+noncomputable section
+
 /-- Finite head of the reciprocal-fifth-power series. -/
 def fifthSeriesPartial (x : ℝ) (N : ℕ) : ℝ :=
   ∑ k ∈ Finset.range N, reciprocalFifthTerm x k
@@ -59,7 +61,7 @@ theorem reciprocalFifthSeries_EM_enclosure_on_interval
       (∑ k ∈ Finset.range N, reciprocalFifthTerm x k) ≤
         ∑ k ∈ Finset.range N, reciprocalFifthTerm x₀ k := by
     apply Finset.sum_le_sum
-    intro k hk
+    intro k _hk
     exact reciprocalFifthTerm_antitone hx₀ hx₀x k
   have htailMono : reciprocalFifthSeries (x + (N : ℝ)) ≤
       reciprocalFifthSeries (x₀ + (N : ℝ)) := by
@@ -74,7 +76,8 @@ theorem reciprocalFifthSeries_EM_enclosure_on_interval
   constructor
   · dsimp [fifthSeriesEMLowerAt, fifthSeriesPartial] at hlowerPoint ⊢
     exact le_trans hlowerPoint.1 hmonoLower
-  · calc
+  · dsimp [fifthSeriesEMUpperAt, fifthSeriesPartial]
+    calc
       reciprocalFifthSeries x =
           (∑ k ∈ Finset.range N, reciprocalFifthTerm x k) +
             reciprocalFifthSeries (x + (N : ℝ)) := hsplit.symm
@@ -95,7 +98,7 @@ theorem fifthSeriesEMLowerAt_pos {x : ℝ} (hx : 0 < x) (N : ℕ) (hN : 0 < N) :
   have hmain := fifthEMMain_pos htail
   have hsum : 0 ≤ ∑ k ∈ Finset.range N, reciprocalFifthTerm x k := by
     apply Finset.sum_nonneg
-    intro k hk
+    intro k _hk
     unfold reciprocalFifthTerm
     positivity
   linarith
@@ -106,6 +109,7 @@ theorem fifthSeriesEMUpperAt_pos {x : ℝ} (hx : 0 < x) (N : ℕ) (hN : 0 < N) :
   unfold fifthSeriesEMUpperAt
   have hlo := fifthSeriesEMLowerAt_pos hx N hN
   have hbound : 0 ≤ fifthEMBound (x + (N : ℝ)) := by positivity
+  unfold fifthSeriesEMLowerAt at hlo
   linarith
 
 /-- The numerator whose sign determines `φ''` in the reciprocal-power model. -/
@@ -126,7 +130,7 @@ theorem phiSecondNumerator_le_EMUpper
     {x₀ x x₁ : ℝ} (hx₀ : 0 < x₀) (hx₀x : x₀ ≤ x) (hxx₁ : x ≤ x₁)
     (N₂ N₃ N₄ N₅ : ℕ)
     (hN₂ : 0 < N₂) (hN₃ : 0 < N₃) (hN₄ : 0 < N₄) (hN₅ : 0 < N₅) :
-    phiSecondNumeratorEMUpper x₀ x₁ N₂ N₃ N₄ N₅ ≤ phiSecondNumerator x := by
+    phiSecondNumerator x ≤ phiSecondNumeratorEMUpper x₀ x₁ N₂ N₃ N₄ N₅ := by
   have h₂ := trigammaSeries_EM_enclosure_on_interval hx₀ hx₀x hxx₁ N₂ hN₂
   have h₃ := reciprocalCubeSeries_EM_enclosure_on_interval hx₀ hx₀x hxx₁ N₃ hN₃
   have h₄ := reciprocalFourthSeries_EM_enclosure_on_interval hx₀ hx₀x hxx₁ N₄ hN₄
@@ -137,21 +141,21 @@ theorem phiSecondNumerator_le_EMUpper
     unfold reciprocalFourthSeries
     have hterm : 0 < reciprocalFourthTerm x 0 := by unfold reciprocalFourthTerm; positivity
     have hle := (summable_reciprocalFourthTerm (lt_of_lt_of_le hx₀ hx₀x)).sum_le_tsum
-      ({0} : Finset ℕ) (by intro k hk; unfold reciprocalFourthTerm; positivity)
+      ({0} : Finset ℕ) (by intro k _hk; unfold reciprocalFourthTerm; positivity)
     exact lt_of_lt_of_le hterm (by simpa [reciprocalFourthSeries] using hle)
-  have hS₅pos : 0 < reciprocalFifthSeries x := by
+  have _hS₅pos : 0 < reciprocalFifthSeries x := by
     unfold reciprocalFifthSeries
     have hterm : 0 < reciprocalFifthTerm x 0 := by unfold reciprocalFifthTerm; positivity
     have hle := (summable_reciprocalFifthTerm (lt_of_lt_of_le hx₀ hx₀x)).sum_le_tsum
-      ({0} : Finset ℕ) (by intro k hk; unfold reciprocalFifthTerm; positivity)
-    exact lt_of_lt_of_le hterm (by simpa using hle)
+      ({0} : Finset ℕ) (by intro k _hk; unfold reciprocalFifthTerm; positivity)
+    exact lt_of_lt_of_le hterm (by simpa [reciprocalFifthSeries] using hle)
   have hS₂loPos : 0 < squareSeriesEMLowerAt x₁ N₂ :=
     squareSeriesEMLowerAt_pos (lt_of_lt_of_le hx₀ (le_trans hx₀x hxx₁)) N₂ hN₂
-  have hS₂upPos : 0 < squareSeriesEMUpperAt x₀ N₂ :=
+  have _hS₂upPos : 0 < squareSeriesEMUpperAt x₀ N₂ :=
     squareSeriesEMUpperAt_pos hx₀ N₂ hN₂
-  have hS₃loPos : 0 < cubeSeriesEMLowerAt x₁ N₃ :=
+  have _hS₃loPos : 0 < cubeSeriesEMLowerAt x₁ N₃ :=
     cubeSeriesEMLowerAt_pos (lt_of_lt_of_le hx₀ (le_trans hx₀x hxx₁)) N₃ hN₃
-  have hS₃upPos : 0 < cubeSeriesEMUpperAt x₀ N₃ :=
+  have _hS₃upPos : 0 < cubeSeriesEMUpperAt x₀ N₃ :=
     cubeSeriesEMUpperAt_pos hx₀ N₃ hN₃
   have hS₄loPos : 0 < fourthSeriesEMLowerAt x₁ N₄ :=
     fourthSeriesEMLowerAt_pos (lt_of_lt_of_le hx₀ (le_trans hx₀x hxx₁)) N₄ hN₄
@@ -159,7 +163,7 @@ theorem phiSecondNumerator_le_EMUpper
   have hS₂sq : (trigammaSeries x) ^ 2 ≤ (squareSeriesEMUpperAt x₀ N₂) ^ 2 := by
     have hgap : 0 ≤ (squareSeriesEMUpperAt x₀ N₂ - trigammaSeries x) *
         (squareSeriesEMUpperAt x₀ N₂ + trigammaSeries x) :=
-      mul_nonneg (sub_nonneg.mpr h₂.2) (add_nonneg (le_of_lt hS₂pos) (le_of_lt hS₂pos))
+      mul_nonneg (sub_nonneg.mpr h₂.2) (add_nonneg (by positivity) (le_of_lt hS₂pos))
     nlinarith
   have hfirst : reciprocalFifthSeries x * (trigammaSeries x)^2 ≤
       fifthSeriesEMUpperAt x₀ N₅ * (squareSeriesEMUpperAt x₀ N₂)^2 := by
@@ -192,7 +196,7 @@ theorem phiSecondNumerator_le_EMUpper
   have hS₃sq : (reciprocalCubeSeries x)^2 ≤ (cubeSeriesEMUpperAt x₀ N₃)^2 := by
     have hgap : 0 ≤ (cubeSeriesEMUpperAt x₀ N₃ - reciprocalCubeSeries x) *
         (cubeSeriesEMUpperAt x₀ N₃ + reciprocalCubeSeries x) :=
-      mul_nonneg (sub_nonneg.mpr h₃.2) (add_nonneg (le_of_lt hS₃pos) (le_of_lt hS₃pos))
+      mul_nonneg (sub_nonneg.mpr h₃.2) (add_nonneg (by positivity) (le_of_lt hS₃pos))
     nlinarith
   have hS₃cube : (reciprocalCubeSeries x)^3 ≤ (cubeSeriesEMUpperAt x₀ N₃)^3 := by
     calc
@@ -213,7 +217,7 @@ theorem phiSecondSeriesModel_eq_numerator
   have hS₂ : 0 < trigammaSeries x := trigammaSeries_pos hx
   unfold phiSecondSeriesModel phiSecondNumerator
   field_simp [ne_of_gt hS₂]
-  <;> ring
+  ring
 
 /-- Strict concavity follows on any interval with a strictly negative exact EM margin. -/
 theorem phiSecondSeriesModel_neg_of_EM_margin
@@ -228,5 +232,7 @@ theorem phiSecondSeriesModel_neg_of_EM_margin
   apply div_neg_of_neg_of_pos
   · exact mul_neg_of_pos_of_neg (by norm_num) hW
   · exact pow_pos (trigammaSeries_pos (lt_of_lt_of_le hx₀ hx₀x)) 4
+
+end
 
 end BetaCurvature

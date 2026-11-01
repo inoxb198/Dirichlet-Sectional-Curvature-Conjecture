@@ -14,7 +14,7 @@ namespace CurvatureFormalization
 /-- The product of two positive numbers below one is below one. -/
 theorem product_lt_one_of_pos_lt_one
     {d₁ d₂ : ℝ}
-    (hd₁pos : 0 < d₁) (hd₁lt : d₁ < 1)
+    (_hd₁pos : 0 < d₁) (hd₁lt : d₁ < 1)
     (hd₂pos : 0 < d₂) (hd₂lt : d₂ < 1) :
     d₁ * d₂ < 1 := by
   calc

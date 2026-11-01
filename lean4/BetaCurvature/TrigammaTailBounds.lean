@@ -29,7 +29,7 @@ theorem inv_sq_le_telescope {z : ℝ} (hz : 1 < z) :
   have hzm1 : 0 < z - 1 := sub_pos.mpr hz
   have hdiff : 1 / (z - 1) - 1 / z = 1 / (z * (z - 1)) := by
     field_simp [ne_of_gt hz0, ne_of_gt hzm1]
-    <;> ring
+    ring
   rw [hdiff]
   apply (div_le_div_iff₀ (sq_pos_of_pos hz0) (mul_pos hz0 hzm1)).2
   nlinarith [hz]
@@ -42,7 +42,7 @@ theorem inv_cube_le_telescope {z : ℝ} (hz : 1 < z) :
   have hdiff : 1 / (z - 1) ^ 2 - 1 / z ^ 2 =
       (2 * z - 1) / (z ^ 2 * (z - 1) ^ 2) := by
     field_simp [ne_of_gt hz0, ne_of_gt hzm1]
-    <;> ring
+    ring
   rw [hdiff]
   apply (div_le_div_iff₀ (by positivity : 0 < z ^ 3)
     (mul_pos (sq_pos_of_pos hz0) (sq_pos_of_pos hzm1))).2

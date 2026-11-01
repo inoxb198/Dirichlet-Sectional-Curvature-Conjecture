@@ -49,7 +49,7 @@ theorem beta_determinant_eq_r_ratio
   unfold betaDeterminant
   rw [hδ]
   field_simp [hδexpr, hda, hdb, hdu]
-  <;> ring
+  ring
 
 /-- The determinant form and the expanded boundary form are exactly related. -/
 theorem beta_boundary_scalar_eq_two_delta_sub_det
@@ -58,7 +58,7 @@ theorem beta_boundary_scalar_eq_two_delta_sub_det
       2 * δ - betaDeterminant δ da db fa fb du := by
   unfold boundaryScalar boundaryT₁ boundaryT₂ betaDeterminant
   field_simp [hδne]
-  <;> ring
+  ring
 
 /-- The boundary scalar is exactly the reduced Beta gap divided by `Δ`. -/
 theorem beta_boundary_scalar_eq_gap_div
@@ -76,7 +76,7 @@ theorem beta_boundary_scalar_eq_gap_div
       unfold betaGapNumerator
       rw [hdet]
       field_simp [hδne, hda, hdb, hdu]
-      <;> ring
+      ring
 
 /--
 The reduced Beta gap numerator is `Δ` times the boundary scalar. This is the
@@ -98,7 +98,6 @@ theorem beta_curvature_gap_matches_boundary
     _ = δ * boundaryScalar δ da db fa fb du := by
       rw [h]
       field_simp [hδne]
-      <;> ring
 
 /--
 Under `Δ > 0`, the reduced Beta curvature bound is equivalent to positivity

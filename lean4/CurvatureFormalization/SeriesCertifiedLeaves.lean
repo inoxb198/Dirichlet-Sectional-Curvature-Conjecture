@@ -20,6 +20,8 @@ replay, but the rational and real endpoint formulas are deliberately aligned.
 
 namespace CurvatureFormalization
 
+noncomputable section
+
 open BetaCurvature
 
 /-- Lower Euler--Maclaurin endpoint enclosure for `f=1/S₂`. -/
@@ -136,8 +138,6 @@ theorem SeriesScalarPositivityLeaf.positive
   have hy₀ : 0 < (box.yLo : ℝ) := by exact_mod_cast cert.y_lo_pos
   have hxord : (box.xLo : ℝ) ≤ (box.xHi : ℝ) := by exact_mod_cast cert.x_order
   have hyord : (box.yLo : ℝ) ≤ (box.yHi : ℝ) := by exact_mod_cast cert.y_order
-  have habLo : (box.xLo : ℝ) + (box.yLo : ℝ) ≤ a + b := add_le_add haLo hbLo
-  have habHi : a + b ≤ (box.xHi : ℝ) + (box.yHi : ℝ) := add_le_add haHi hbHi
   have hsumLo : 0 < (box.xLo : ℝ) + (box.yLo : ℝ) := add_pos hx₀ hy₀
   have hfb := fSeriesModel_interval_bounds hy₀ hbLo hbHi cert.N₂ cert.N₃
     cert.N₂_pos cert.N₃_pos
@@ -217,10 +217,8 @@ theorem SeriesScalarPositivityLeaf.positive
       linarith [hdeltaPos, hDpos]
     have hmul := mul_nonneg hdiff hsum
     nlinarith [hmul]
-  have hphiNonneg : 0 ≤ phiSeriesModel a := le_of_lt (phiSeriesModel_pos (lt_of_lt_of_le hx₀ haLo))
   have hfNonneg : 0 ≤ fSeriesModel b := le_of_lt (fSeriesModel_pos (lt_of_lt_of_le hy₀ hbLo))
   have hPnonneg : 0 ≤ (cert.phiUpper : ℝ) := by exact_mod_cast cert.phiUpper_nonneg
-  have hFnonneg : 0 ≤ (cert.fUpper : ℝ) := by exact_mod_cast cert.fUpper_nonneg
   have hPF : phiSeriesModel a * fSeriesModel b ≤
       (cert.phiUpper : ℝ) * (cert.fUpper : ℝ) := by
     calc
@@ -271,5 +269,7 @@ theorem series_model_positive_on_series_cover
       exact cert.positive
     · exact hcert
   exact positive_on_split_cover tree auxiliaryIOnSeriesModel hconverted
+
+end
 
 end CurvatureFormalization

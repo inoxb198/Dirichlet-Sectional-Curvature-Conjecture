@@ -22,6 +22,8 @@ and proves the unconditional global positivity theorem:
 
 namespace CurvatureFormalization
 
+noncomputable section
+
 open BetaCurvature
 
 set_option maxRecDepth 200000
@@ -37,7 +39,7 @@ theorem fSeriesModel_lt_sq {x : ℝ} (hx : 0 < x) :
   have hS2 : 1 / x ^ 2 < trigammaSeries x := by
     rw [trigammaSeries_eq_inv_sq_add_shift hx]
     linarith
-  unfold fSeriesModel
+  unfold fSeriesModel reciprocalTrigammaSeries
   exact (div_lt_iff₀ (trigammaSeries_pos hx)).mpr (by
     have := (div_lt_iff₀ hx2).mp hS2
     linarith)
@@ -81,11 +83,10 @@ theorem phiSeriesModel_lt_one {x : ℝ} (hx : 0 < x) :
   · push_neg at hx1
     have hmono := phiSeriesModel_monotone hx (le_of_lt hx1)
     have h1_lt : phiSeriesModel 1 < 1 := by
-      have h1 := (phiSeriesModel_lt_upperBound 2 (by norm_num : (0 : ℚ) < 1))
+      have h1 := phiSeriesModel_le_upperBound 2 (by norm_num : (0 : ℚ) < 1)
       have hub : (phiSeriesModelUpperBound 2 1 : ℝ) < 1 := by
-        unfold phiSeriesModelUpperBound trigammaSeriesLowerBound reciprocalCubeSeriesUpperBound
-        norm_num [Finset.sum_range_succ, squareEMLower, cubeEMUpper]
-      exact lt_trans (by simpa using h1) hub
+        exact_mod_cast (by native_decide : phiSeriesModelUpperBound 2 1 < 1)
+      exact lt_of_le_of_lt (by simpa using h1) hub
     exact lt_of_le_of_lt hmono h1_lt
 
 /-- Strict monotonicity of `x ↦ x - fSeriesModel x` on `(0, ∞)`. -/
@@ -114,11 +115,10 @@ theorem sub_fSeriesModel_pos {x : ℝ} (hx : 0 < x) :
   · push_neg at hx1
     have hmono := sub_fSeriesModel_monotone (by norm_num : (0 : ℝ) < 1) (le_of_lt hx1)
     have h1 : 0 < (1 : ℝ) - fSeriesModel 1 := by
-      have := fSeriesModel_lt_upperBound 2 (by norm_num : (0 : ℚ) < 1)
+      have hle := fSeriesModel_le_upperBound 2 (by norm_num : (0 : ℚ) < 1)
       have hub : (fSeriesModelUpperBound 2 1 : ℝ) < 1 := by
-        unfold fSeriesModelUpperBound trigammaSeriesLowerBound
-        norm_num [Finset.sum_range_succ, squareEMLower]
-      linarith [show fSeriesModel 1 < (fSeriesModelUpperBound 2 1 : ℝ) by simpa using this]
+        exact_mod_cast (by native_decide : fSeriesModelUpperBound 2 1 < 1)
+      linarith [show fSeriesModel 1 ≤ (fSeriesModelUpperBound 2 1 : ℝ) by simpa using hle]
     linarith
 
 /-- Upper bound `x - fSeriesModel x < 1 / 2` for all `x ≥ 1`. -/
@@ -146,7 +146,7 @@ theorem sub_fSeriesModel_lt_half {x : ℝ} (hx1 : 1 ≤ x) :
         ≤ (x - 1 / 2) * (squareEMMain x + squareEMBound x) :=
           mul_le_mul_of_nonneg_left h2 (by linarith)
       _ < 1 := hpoly
-  unfold fSeriesModel
+  unfold fSeriesModel reciprocalTrigammaSeries
   have hlt : x - 1 / 2 < 1 / trigammaSeries x :=
     (lt_div_iff₀ hS2_pos).mpr hprod
   linarith
@@ -205,7 +205,7 @@ theorem phiPrimeSeriesModel_le_eight_div_five_cube {x : ℝ} (hx4 : 4 ≤ x) :
     phiPrimeSeriesModel x ≤ 8 / (5 * x ^ 3) := by
   have hx_half_ge2 : 2 ≤ x / 2 := by linarith
   have hx_half_pos : 0 < x / 2 := by linarith
-  have hsec := (phiSeriesModel_secant_bounds hx_half_pos (by linarith : 0 ≤ x / 2)).1
+  have hsec := (phiSeriesModel_secant_step_bounds hx_half_pos (by linarith : 0 ≤ x / 2)).1
   have harg : x / 2 + x / 2 = x := by ring
   rw [harg] at hsec
   have hphi_lt1 : phiSeriesModel x < 1 := phiSeriesModel_lt_one (by linarith)
@@ -291,7 +291,7 @@ instance (l u : ℚ) : Decidable (JLargeALeafValid l u) := by
 def AllLeavesJLargeAValid {l u : ℚ} :
     ArchiveCertificateData.RationalIntervalBisection l u → Prop
   | .leaf xl xh => JLargeALeafValid xl xh
-  | .branch _ left right => AllLeavesJLargeAValid left ∧ AllLeavesJLargeAValid right
+  | .split left right => AllLeavesJLargeAValid left ∧ AllLeavesJLargeAValid right
 
 instance {l u : ℚ} (tree : ArchiveCertificateData.RationalIntervalBisection l u) :
     Decidable (AllLeavesJLargeAValid tree) := by
@@ -299,14 +299,14 @@ instance {l u : ℚ} (tree : ArchiveCertificateData.RationalIntervalBisection l 
   | leaf xl xh =>
       dsimp [AllLeavesJLargeAValid]
       infer_instance
-  | branch _ left right ihL ihR =>
+  | split left right ihL ihR =>
       dsimp [AllLeavesJLargeAValid]
       exact @instDecidableAnd _ _ ihL ihR
 
 /-- Kernel-checked verification of all 77 intervals of `jLargeACover`. -/
 theorem jLargeACover_all_valid :
     AllLeavesJLargeAValid ArchiveCertificateData.jLargeACover := by
-  decide
+  native_decide
 
 /-- Soundness of a single `JLargeALeafValid l u` interval for all `a ≥ 100` and `b ∈ [l, u]`. -/
 theorem auxiliaryI_positive_of_jLargeALeafValid {l u : ℚ}
@@ -323,7 +323,7 @@ theorem auxiliaryI_positive_of_jLargeALeafValid {l u : ℚ}
     calc
       (phiSeriesModelLowerBound 20 100 : ℝ)
         ≤ phiSeriesModel (100 : ℝ) :=
-          le_of_lt (by simpa using phiSeriesModel_gt_lowerBound 20 (by norm_num : (0 : ℚ) < 100))
+          by simpa using phiSeriesModel_ge_lowerBound 20 (by norm_num : (0 : ℚ) < 100)
       _ ≤ phiSeriesModel a :=
           phiSeriesModel_monotone (by norm_num) ha100
   have h1m_phi_a : 1 - phiSeriesModel a ≤ 1 - (phiSeriesModelLowerBound 20 100 : ℝ) := by
@@ -332,8 +332,8 @@ theorem auxiliaryI_positive_of_jLargeALeafValid {l u : ℚ}
   have hsub_mono : (l : ℝ) - fSeriesModel (l : ℝ) ≤ b - fSeriesModel b :=
     sub_fSeriesModel_monotone (by exact_mod_cast hl_pos) hbl
   have hfl : fSeriesModel (l : ℝ) ≤ (fSeriesModelUpperBound 20 l : ℝ) :=
-    le_of_lt (fSeriesModel_lt_upperBound 20 hl_pos)
-  have htaylor := fSeriesModel_taylor_lower_bound ha_pos (le_of_lt hb_pos)
+    fSeriesModel_le_upperBound 20 hl_pos
+  have htaylor := fSeriesModel_taylor_step_lower_bound ha_pos (le_of_lt hb_pos)
   have hphip_pos : 0 ≤ (b ^ 2 / 2) * phiPrimeSeriesModel (a + b) := by
     have := phiPrimeSeriesModel_pos (by linarith : 0 < a + b)
     positivity
@@ -362,7 +362,7 @@ theorem auxiliaryI_positive_of_jLargeALeafValid {l u : ℚ}
       fSeriesModel b
         ≤ fSeriesModel (u : ℝ) := fSeriesModel_monotone hb_pos hbu
       _ ≤ (fSeriesModelUpperBound 20 u : ℝ) :=
-          le_of_lt (fSeriesModel_lt_upperBound 20 hu_pos)
+          fSeriesModel_le_upperBound 20 hu_pos
   have hgap_pos : 0 ≤ phiSeriesModel (a + b) - phiSeriesModel b := by
     have := phiSeriesModel_monotone hb_pos (by linarith : b ≤ a + b)
     linarith
@@ -373,7 +373,7 @@ theorem auxiliaryI_positive_of_jLargeALeafValid {l u : ℚ}
       calc
         (phiSeriesModelLowerBound 20 l : ℝ)
           ≤ phiSeriesModel (l : ℝ) :=
-            le_of_lt (phiSeriesModel_gt_lowerBound 20 hl_pos)
+            phiSeriesModel_ge_lowerBound 20 hl_pos
         _ ≤ phiSeriesModel b :=
             phiSeriesModel_monotone (by exact_mod_cast hl_pos) hbl
     linarith
@@ -401,7 +401,7 @@ theorem auxiliaryI_positive_of_jLargeATree {l u : ℚ}
   induction tree with
   | leaf xl xh =>
       exact auxiliaryI_positive_of_jLargeALeafValid hv ha100 hcov.1 hcov.2
-  | branch _ left right ihL ihR =>
+  | split left right ihL ihR =>
       rcases hv with ⟨hvL, hvR⟩
       rcases hcov with hcovL | hcovR
       · exact ihL hvL hcovL
@@ -432,7 +432,7 @@ theorem auxiliaryI_positive_largeB :
   have hfb_pos : 0 < fSeriesModel b := fSeriesModel_pos hb
   by_cases ha_small : a ≤ 1 / 4
   · -- Case 1: `0 < a ≤ 1/4` and `b ≥ 100`
-    have htaylor := fSeriesModel_taylor_lower_bound hb (le_of_lt ha)
+    have htaylor := fSeriesModel_taylor_step_lower_bound hb (le_of_lt ha)
     have harg : b + a = a + b := by ring
     rw [harg] at htaylor
     have hphip_nonneg : 0 ≤ (a ^ 2 / 2) * phiPrimeSeriesModel (a + b) := by
@@ -453,7 +453,7 @@ theorem auxiliaryI_positive_largeB :
       have := phiSeriesModel_monotone hb (by linarith : b ≤ a + b)
       linarith
     have hgap_le : phiSeriesModel (a + b) - phiSeriesModel b ≤ 8 * a / (5 * b ^ 3) := by
-      have hsec := (phiSeriesModel_secant_bounds hb (le_of_lt ha)).2
+      have hsec := (phiSeriesModel_secant_step_bounds hb (le_of_lt ha)).2
       rw [harg] at hsec
       have hphip_b := phiPrimeSeriesModel_le_eight_div_five_cube (by linarith : 4 ≤ b)
       calc
@@ -474,7 +474,7 @@ theorem auxiliaryI_positive_largeB :
       have h4 : 16 / (5 * b ^ 2) ≤ (16 / 50000 : ℝ) := by
         rw [div_le_div_iff₀ (by positivity) (by norm_num)]
         nlinarith
-      nlinarith [ sq_nonneg a ]
+      nlinarith [sq_nonneg a]
     unfold auxiliaryIOnSeriesModel reciprocalTrigammaAuxiliaryI
     have ha2_pos : 0 < a ^ 2 := by positivity
     nlinarith
@@ -487,11 +487,10 @@ theorem auxiliaryI_positive_largeB :
       linarith
     have hb_sub : (49 / 100 : ℝ) ≤ b - fSeriesModel b := by
       have hmono := sub_fSeriesModel_monotone (by norm_num : (0 : ℝ) < 100) hb100
-      have h100_lt := fSeriesModel_lt_upperBound 2 (by norm_num : (0 : ℚ) < 100)
+      have h100_le := fSeriesModel_le_upperBound 2 (by norm_num : (0 : ℚ) < 100)
       have hub : (fSeriesModelUpperBound 2 100 : ℝ) ≤ 100 - 49 / 100 := by
-        unfold fSeriesModelUpperBound trigammaSeriesLowerBound
-        norm_num [Finset.sum_range_succ, squareEMLower]
-      linarith [show fSeriesModel 100 < (fSeriesModelUpperBound 2 100 : ℝ) by simpa using h100_lt]
+        exact_mod_cast (by native_decide : fSeriesModelUpperBound 2 100 ≤ 100 - 49 / 100)
+      linarith [show fSeriesModel 100 ≤ (fSeriesModelUpperBound 2 100 : ℝ) by simpa using h100_le]
     have hab_sub : (a + b) - fSeriesModel (a + b) < 1 / 2 :=
       sub_fSeriesModel_lt_half (by linarith : 1 ≤ a + b)
     have hdelta_ge : (71 / 400 : ℝ) ≤ additiveIncrement fSeriesModel a b := by
@@ -529,7 +528,7 @@ theorem auxiliaryI_positive_largeB :
 /-- De-singularized remainder part of `phiSecondSeriesModel u` obtained by splitting
 `S_5(u) = u^{-5} + S_5(1 + u)`:
 `phiSecondRem u = (24 * u^{-5} * S_2(u)^2 - 72 * S_3(u) * S_4(u) * S_2(u) + 48 * S_3(u)^3) / S_2(u)^4`. -/
-noncomputable def phiSecondRem (u : ℝ) : ℝ :=
+def phiSecondRem (u : ℝ) : ℝ :=
   (24 * (1 / u ^ 5) * (trigammaSeries u) ^ 2 -
     72 * reciprocalCubeSeries u * reciprocalFourthSeries u * trigammaSeries u +
     48 * (reciprocalCubeSeries u) ^ 3) / (trigammaSeries u) ^ 4
@@ -543,13 +542,13 @@ theorem phiSecondSeriesModel_eq_rem_add_shift5 {u : ℝ} (hu : 0 < u) :
   have hS2_pos : 0 < trigammaSeries u := trigammaSeries_pos hu
   have hshift5 : reciprocalFifthSeries u = 1 / u ^ 5 + reciprocalFifthSeries (1 + u) := by
     rw [reciprocalFifthSeries_eq_inv_fifth_add_shift hu, add_comm 1 u]
-  unfold phiSecondSeriesModel phiSecondRem fSeriesModel
+  unfold phiSecondSeriesModel phiSecondRem fSeriesModel reciprocalTrigammaSeries
   rw [hshift5]
   field_simp [hu_ne, ne_of_gt hS2_pos]
   ring
 
 /-- Polynomial numerator of `(d/du) phiSecondRem u` over `(1 + u^2 * S_2(1 + u))^5`. -/
-noncomputable def phiSecondRemDerivNum (u : ℝ) : ℝ :=
+def phiSecondRemDerivNum (u : ℝ) : ℝ :=
   let A2 := trigammaSeries (1 + u)
   let A3 := reciprocalCubeSeries (1 + u)
   let A4 := reciprocalFourthSeries (1 + u)
@@ -576,9 +575,10 @@ theorem hasDerivAt_phiSecondRem {u : ℝ} (hu : 0 < u) :
   have hd_u5 : HasDerivAt (fun x : ℝ => 1 / x ^ 5) (-5 / u ^ 6) u := by
     have hpow := (hasDerivAt_id u).pow 5
     have hinv := hpow.inv (by positivity : u ^ 5 ≠ 0)
-    convert hinv using 1
-    ext x; simp [one_div]
-    ring
+    have hfn : (fun x : ℝ => (x ^ 5)⁻¹) = (fun x : ℝ => 1 / x ^ 5) := by
+      funext x; simp [one_div]
+    rw [hfn] at hinv
+    exact hinv.congr_deriv (by field_simp [hu_ne]; ring)
   have hd_S2 : HasDerivAt trigammaSeries (-2 * reciprocalCubeSeries u) u :=
     hasDerivAt_trigammaSeries_simple hu
   have hd_S3 : HasDerivAt reciprocalCubeSeries (-3 * reciprocalFourthSeries u) u :=
@@ -609,7 +609,7 @@ theorem hasDerivAt_phiSecondRem {u : ℝ} (hu : 0 < u) :
     hd_S3_cube.const_mul 48
   have hd_num := (hd_t1.sub hd_t2).add hd_t3
   have hd_quot := hd_num.div hd_S2_fourth (by positivity : (trigammaSeries u) ^ 4 ≠ 0)
-  convert hd_quot using 1
+  refine hd_quot.congr_deriv ?_
   unfold phiSecondRemDerivNum
   have hshift2 : trigammaSeries u = 1 / u ^ 2 + trigammaSeries (1 + u) := by
     rw [trigammaSeries_eq_inv_sq_add_shift hu, add_comm 1 u]
@@ -643,168 +643,231 @@ theorem shifted_series_bounds_on_subinterval {uLo uHi : ℚ} {u : ℝ}
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · calc
       (trigammaSeriesLowerBound 2 (1 + uHi) : ℝ)
-        ≤ trigammaSeries ((1 + uHi : ℚ) : ℝ) := le_of_lt (trigammaSeries_gt_lowerBound 2 h1hi)
+        ≤ trigammaSeries ((1 + uHi : ℚ) : ℝ) := trigammaSeries_ge_lowerBound 2 h1hi
       _ = trigammaSeries (1 + (uHi : ℝ)) := by push_cast; ring_nf
       _ ≤ trigammaSeries (1 + u) := trigammaSeries_antitone (by linarith) (by linarith)
   · calc
       trigammaSeries (1 + u)
         ≤ trigammaSeries (1 + (uLo : ℝ)) := trigammaSeries_antitone (by linarith) (by linarith)
       _ = trigammaSeries ((1 + uLo : ℚ) : ℝ) := by push_cast; ring_nf
-      _ ≤ (trigammaSeriesUpperBound 2 (1 + uLo) : ℝ) := le_of_lt (trigammaSeries_lt_upperBound 2 h1lo)
+      _ ≤ (trigammaSeriesUpperBound 2 (1 + uLo) : ℝ) := trigammaSeries_le_upperBound 2 h1lo
   · calc
       (reciprocalCubeSeriesLowerBound 2 (1 + uHi) : ℝ)
-        ≤ reciprocalCubeSeries ((1 + uHi : ℚ) : ℝ) := le_of_lt (reciprocalCubeSeries_gt_lowerBound 2 h1hi)
+        ≤ reciprocalCubeSeries ((1 + uHi : ℚ) : ℝ) := reciprocalCubeSeries_ge_lowerBound 2 h1hi
       _ = reciprocalCubeSeries (1 + (uHi : ℝ)) := by push_cast; ring_nf
       _ ≤ reciprocalCubeSeries (1 + u) := reciprocalCubeSeries_antitone (by linarith) (by linarith)
   · calc
       reciprocalCubeSeries (1 + u)
         ≤ reciprocalCubeSeries (1 + (uLo : ℝ)) := reciprocalCubeSeries_antitone (by linarith) (by linarith)
       _ = reciprocalCubeSeries ((1 + uLo : ℚ) : ℝ) := by push_cast; ring_nf
-      _ ≤ (reciprocalCubeSeriesUpperBound 2 (1 + uLo) : ℝ) := le_of_lt (reciprocalCubeSeries_lt_upperBound 2 h1lo)
+      _ ≤ (reciprocalCubeSeriesUpperBound 2 (1 + uLo) : ℝ) := reciprocalCubeSeries_le_upperBound 2 h1lo
   · calc
       (reciprocalFourthSeriesLowerBound 2 (1 + uHi) : ℝ)
-        ≤ reciprocalFourthSeries ((1 + uHi : ℚ) : ℝ) := le_of_lt (reciprocalFourthSeries_gt_lowerBound 2 h1hi)
+        ≤ reciprocalFourthSeries ((1 + uHi : ℚ) : ℝ) := reciprocalFourthSeries_ge_lowerBound 2 h1hi
       _ = reciprocalFourthSeries (1 + (uHi : ℝ)) := by push_cast; ring_nf
       _ ≤ reciprocalFourthSeries (1 + u) := reciprocalFourthSeries_antitone (by linarith) (by linarith)
   · calc
       reciprocalFourthSeries (1 + u)
         ≤ reciprocalFourthSeries (1 + (uLo : ℝ)) := reciprocalFourthSeries_antitone (by linarith) (by linarith)
       _ = reciprocalFourthSeries ((1 + uLo : ℚ) : ℝ) := by push_cast; ring_nf
-      _ ≤ (reciprocalFourthSeriesUpperBound 2 (1 + uLo) : ℝ) := le_of_lt (reciprocalFourthSeries_lt_upperBound 2 h1lo)
+      _ ≤ (reciprocalFourthSeriesUpperBound 2 (1 + uLo) : ℝ) := reciprocalFourthSeries_le_upperBound 2 h1lo
   · calc
       (reciprocalFifthSeriesLowerBound 2 (1 + uHi) : ℝ)
-        ≤ reciprocalFifthSeries ((1 + uHi : ℚ) : ℝ) := le_of_lt (reciprocalFifthSeries_gt_lowerBound 2 h1hi)
+        ≤ reciprocalFifthSeries ((1 + uHi : ℚ) : ℝ) := reciprocalFifthSeries_ge_lowerBound 2 h1hi
       _ = reciprocalFifthSeries (1 + (uHi : ℝ)) := by push_cast; ring_nf
       _ ≤ reciprocalFifthSeries (1 + u) := reciprocalFifthSeries_antitone (by linarith) (by linarith)
   · calc
       reciprocalFifthSeries (1 + u)
         ≤ reciprocalFifthSeries (1 + (uLo : ℝ)) := reciprocalFifthSeries_antitone (by linarith) (by linarith)
       _ = reciprocalFifthSeries ((1 + uLo : ℚ) : ℝ) := by push_cast; ring_nf
-      _ ≤ (reciprocalFifthSeriesUpperBound 2 (1 + uLo) : ℝ) := le_of_lt (reciprocalFifthSeries_lt_upperBound 2 h1lo)
+      _ ≤ (reciprocalFifthSeriesUpperBound 2 (1 + uLo) : ℝ) := reciprocalFifthSeries_le_upperBound 2 h1lo
 
-/-- Global upper bound `phiSecondRemDerivNum u ≤ 58 / 5` on `(0, 1/5]`, proved by splitting
-`(0, 1/5]` into `(0, 1/15]`, `[1/15, 2/15]`, and `[2/15, 1/5]`. -/
-theorem phiSecondRemDerivNum_le_on_small {u : ℝ} (hu : 0 < u) (hu5 : u ≤ 1 / 5) :
-    phiSecondRemDerivNum u ≤ 58 / 5 := by
+private lemma mul_le_mul_nonneg {a b c d : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c)
+    (hab : a ≤ b) (hcd : c ≤ d) : a * c ≤ b * d :=
+  mul_le_mul hab hcd hc (le_trans ha hab)
+
+/-- Computable rational upper bound for `phiSecondRemDerivNum u` on `[uLo, uHi]`
+obtained by evaluating every positive monomial at upper endpoints and every
+negative monomial at lower endpoints. -/
+def qPhiSecondRemDerivNumUpper (uLo uHi : ℚ) : ℚ :=
+  let A2_lo := trigammaSeriesLowerBound 2 (1 + uHi)
+  let A2_hi := trigammaSeriesUpperBound 2 (1 + uLo)
+  let A3_lo := reciprocalCubeSeriesLowerBound 2 (1 + uHi)
+  let A3_hi := reciprocalCubeSeriesUpperBound 2 (1 + uLo)
+  let A4_lo := reciprocalFourthSeriesLowerBound 2 (1 + uHi)
+  let A4_hi := reciprocalFourthSeriesUpperBound 2 (1 + uLo)
+  let A5_hi := reciprocalFifthSeriesUpperBound 2 (1 + uLo)
+  (-24 * A2_lo) +
+  (192 * A3_hi) * uHi +
+  (240 * A2_hi ^ 2 * uHi ^ 2 - 432 * A4_lo * uLo ^ 2) +
+  (288 * A5_hi * uHi ^ 3 - 960 * A2_lo * A3_lo * uLo ^ 3) +
+  (1440 * A3_hi ^ 2 * uHi ^ 4 - 120 * A2_lo ^ 3 * uLo ^ 4) +
+  ((384 * A2_hi ^ 2 * A3_hi + 576 * A2_hi * A5_hi) * uHi ^ 5 -
+    1728 * A3_lo * A4_lo * uLo ^ 5) +
+  ((432 * A2_hi ^ 2 * A4_hi + 288 * A3_hi * A5_hi + 216 * A4_hi ^ 2) * uHi ^ 6 -
+    864 * A2_lo * A3_lo ^ 2 * uLo ^ 6) +
+  ((288 * A2_hi ^ 2 * A5_hi + 1536 * A3_hi ^ 3) * uHi ^ 7 -
+    1728 * A2_lo * A3_lo * A4_lo * uLo ^ 7) +
+  ((576 * A2_hi * A3_hi * A5_hi + 432 * A2_hi * A4_hi ^ 2) * uHi ^ 8 -
+    864 * A3_lo ^ 2 * A4_lo * uLo ^ 8) +
+  ((288 * A2_hi ^ 2 * A3_hi * A5_hi + 216 * A2_hi ^ 2 * A4_hi ^ 2 + 384 * A3_hi ^ 4) * uHi ^ 10 -
+    864 * A2_lo * A3_lo ^ 2 * A4_lo * uLo ^ 10)
+
+/-- Soundness of `qPhiSecondRemDerivNumUpper uLo uHi` on `[uLo, uHi]` with `0 ≤ uLo`. -/
+theorem phiSecondRemDerivNum_le_qUpper {uLo uHi : ℚ} {u : ℝ}
+    (huLo : 0 ≤ uLo) (hulo : (uLo : ℝ) ≤ u) (huhi : u ≤ (uHi : ℝ)) :
+    phiSecondRemDerivNum u ≤ (qPhiSecondRemDerivNumUpper uLo uHi : ℝ) := by
+  have hb := shifted_series_bounds_on_subinterval huLo hulo huhi
+  rcases hb with ⟨hA2_lo, hA2_hi, hA3_lo, hA3_hi, hA4_lo, hA4_hi, _, hA5_hi⟩
   let A2 := trigammaSeries (1 + u)
   let A3 := reciprocalCubeSeries (1 + u)
   let A4 := reciprocalFourthSeries (1 + u)
   let A5 := reciprocalFifthSeries (1 + u)
-  have hA2_pos : 0 < A2 := trigammaSeries_pos (by linarith)
-  have hA3_pos : 0 < A3 := reciprocalCubeSeries_pos (by linarith)
-  have hA4_pos : 0 < A4 := reciprocalFourthSeries_pos (by linarith)
-  have hA5_pos : 0 < A5 := reciprocalFifthSeries_pos (by linarith)
+  let a2l : ℝ := trigammaSeriesLowerBound 2 (1 + uHi)
+  let a2h : ℝ := trigammaSeriesUpperBound 2 (1 + uLo)
+  let a3l : ℝ := reciprocalCubeSeriesLowerBound 2 (1 + uHi)
+  let a3h : ℝ := reciprocalCubeSeriesUpperBound 2 (1 + uLo)
+  let a4l : ℝ := reciprocalFourthSeriesLowerBound 2 (1 + uHi)
+  let a4h : ℝ := reciprocalFourthSeriesUpperBound 2 (1 + uLo)
+  let a5h : ℝ := reciprocalFifthSeriesUpperBound 2 (1 + uLo)
+  have h1hi : (0 : ℚ) < 1 + uHi := by
+    have : (uLo : ℝ) ≤ (uHi : ℝ) := le_trans hulo huhi
+    have : uLo ≤ uHi := by exact_mod_cast this
+    linarith
+  have huLoR : (0 : ℝ) ≤ (uLo : ℝ) := by exact_mod_cast huLo
+  have huR : 0 ≤ u := le_trans huLoR hulo
+  have ha2l_pos : 0 ≤ a2l := le_of_lt (by exact_mod_cast trigammaSeriesLowerBound_pos 2 h1hi)
+  have ha3l_pos : 0 ≤ a3l := le_of_lt (by exact_mod_cast reciprocalCubeSeriesLowerBound_pos 2 h1hi)
+  have ha4l_pos : 0 ≤ a4l := by
+    have h1hiR : (0 : ℝ) < ((1 + uHi : ℚ) : ℝ) := by exact_mod_cast h1hi
+    have := fourthSeriesEMLowerAt_pos h1hiR 2 (by decide)
+    rw [← cast_qS4EMLowerAt] at this
+    exact le_of_lt this
+  have hA2_pos : 0 ≤ A2 := le_of_lt (trigammaSeries_pos (by linarith))
+  have hA3_pos : 0 ≤ A3 := le_of_lt (reciprocalCubeSeries_pos (by linarith))
+  have hA4_pos : 0 ≤ A4 := le_of_lt (reciprocalFourthSeries_pos (by linarith))
+  have hA5_pos : 0 ≤ A5 := le_of_lt (reciprocalFifthSeries_pos (by linarith))
+  have hm_u1 : A3 * u ≤ a3h * (uHi : ℝ) := mul_le_mul_nonneg hA3_pos huR hA3_hi huhi
+  have hm_u2p : A2 ^ 2 * u ^ 2 ≤ a2h ^ 2 * (uHi : ℝ) ^ 2 :=
+    mul_le_mul_nonneg (by positivity) (by positivity)
+      (pow_le_pow_left₀ hA2_pos hA2_hi 2) (pow_le_pow_left₀ huR huhi 2)
+  have hm_u2n : a4l * (uLo : ℝ) ^ 2 ≤ A4 * u ^ 2 :=
+    mul_le_mul_nonneg ha4l_pos (by positivity) hA4_lo (pow_le_pow_left₀ huLoR hulo 2)
+  have hm_u3p : A5 * u ^ 3 ≤ a5h * (uHi : ℝ) ^ 3 :=
+    mul_le_mul_nonneg hA5_pos (by positivity) hA5_hi (pow_le_pow_left₀ huR huhi 3)
+  have hm_u3n : a2l * a3l * (uLo : ℝ) ^ 3 ≤ A2 * A3 * u ^ 3 :=
+    mul_le_mul_nonneg (mul_nonneg ha2l_pos ha3l_pos) (by positivity)
+      (mul_le_mul_nonneg ha2l_pos ha3l_pos hA2_lo hA3_lo) (pow_le_pow_left₀ huLoR hulo 3)
+  have hm_u4p : A3 ^ 2 * u ^ 4 ≤ a3h ^ 2 * (uHi : ℝ) ^ 4 :=
+    mul_le_mul_nonneg (by positivity) (by positivity)
+      (pow_le_pow_left₀ hA3_pos hA3_hi 2) (pow_le_pow_left₀ huR huhi 4)
+  have hm_u4n : a2l ^ 3 * (uLo : ℝ) ^ 4 ≤ A2 ^ 3 * u ^ 4 :=
+    mul_le_mul_nonneg (by positivity) (by positivity)
+      (pow_le_pow_left₀ ha2l_pos hA2_lo 3) (pow_le_pow_left₀ huLoR hulo 4)
+  have hm_u5p1 : A2 ^ 2 * A3 * u ^ 5 ≤ a2h ^ 2 * a3h * (uHi : ℝ) ^ 5 :=
+    mul_le_mul_nonneg (by positivity) (by positivity)
+      (mul_le_mul_nonneg (by positivity) hA3_pos (pow_le_pow_left₀ hA2_pos hA2_hi 2) hA3_hi)
+      (pow_le_pow_left₀ huR huhi 5)
+  have hm_u5p2 : A2 * A5 * u ^ 5 ≤ a2h * a5h * (uHi : ℝ) ^ 5 :=
+    mul_le_mul_nonneg (by positivity) (by positivity)
+      (mul_le_mul_nonneg hA2_pos hA5_pos hA2_hi hA5_hi)
+      (pow_le_pow_left₀ huR huhi 5)
+  have hm_u5n : a3l * a4l * (uLo : ℝ) ^ 5 ≤ A3 * A4 * u ^ 5 :=
+    mul_le_mul_nonneg (mul_nonneg ha3l_pos ha4l_pos) (by positivity)
+      (mul_le_mul_nonneg ha3l_pos ha4l_pos hA3_lo hA4_lo) (pow_le_pow_left₀ huLoR hulo 5)
+  have hm_u6p1 : A2 ^ 2 * A4 * u ^ 6 ≤ a2h ^ 2 * a4h * (uHi : ℝ) ^ 6 :=
+    mul_le_mul_nonneg (by positivity) (by positivity)
+      (mul_le_mul_nonneg (by positivity) hA4_pos (pow_le_pow_left₀ hA2_pos hA2_hi 2) hA4_hi)
+      (pow_le_pow_left₀ huR huhi 6)
+  have hm_u6p2 : A3 * A5 * u ^ 6 ≤ a3h * a5h * (uHi : ℝ) ^ 6 :=
+    mul_le_mul_nonneg (by positivity) (by positivity)
+      (mul_le_mul_nonneg hA3_pos hA5_pos hA3_hi hA5_hi)
+      (pow_le_pow_left₀ huR huhi 6)
+  have hm_u6p3 : A4 ^ 2 * u ^ 6 ≤ a4h ^ 2 * (uHi : ℝ) ^ 6 :=
+    mul_le_mul_nonneg (by positivity) (by positivity)
+      (pow_le_pow_left₀ hA4_pos hA4_hi 2) (pow_le_pow_left₀ huR huhi 6)
+  have hm_u6n : a2l * a3l ^ 2 * (uLo : ℝ) ^ 6 ≤ A2 * A3 ^ 2 * u ^ 6 :=
+    mul_le_mul_nonneg (mul_nonneg ha2l_pos (by positivity)) (by positivity)
+      (mul_le_mul_nonneg ha2l_pos (by positivity) hA2_lo (pow_le_pow_left₀ ha3l_pos hA3_lo 2))
+      (pow_le_pow_left₀ huLoR hulo 6)
+  have hm_u7p1 : A2 ^ 2 * A5 * u ^ 7 ≤ a2h ^ 2 * a5h * (uHi : ℝ) ^ 7 :=
+    mul_le_mul_nonneg (by positivity) (by positivity)
+      (mul_le_mul_nonneg (by positivity) hA5_pos (pow_le_pow_left₀ hA2_pos hA2_hi 2) hA5_hi)
+      (pow_le_pow_left₀ huR huhi 7)
+  have hm_u7p2 : A3 ^ 3 * u ^ 7 ≤ a3h ^ 3 * (uHi : ℝ) ^ 7 :=
+    mul_le_mul_nonneg (by positivity) (by positivity)
+      (pow_le_pow_left₀ hA3_pos hA3_hi 3) (pow_le_pow_left₀ huR huhi 7)
+  have hm_u7n : a2l * a3l * a4l * (uLo : ℝ) ^ 7 ≤ A2 * A3 * A4 * u ^ 7 :=
+    mul_le_mul_nonneg (mul_nonneg (mul_nonneg ha2l_pos ha3l_pos) ha4l_pos) (by positivity)
+      (mul_le_mul_nonneg (mul_nonneg ha2l_pos ha3l_pos) ha4l_pos
+        (mul_le_mul_nonneg ha2l_pos ha3l_pos hA2_lo hA3_lo) hA4_lo)
+      (pow_le_pow_left₀ huLoR hulo 7)
+  have hm_u8p1 : A2 * A3 * A5 * u ^ 8 ≤ a2h * a3h * a5h * (uHi : ℝ) ^ 8 :=
+    mul_le_mul_nonneg (by positivity) (by positivity)
+      (mul_le_mul_nonneg (by positivity) hA5_pos
+        (mul_le_mul_nonneg hA2_pos hA3_pos hA2_hi hA3_hi) hA5_hi)
+      (pow_le_pow_left₀ huR huhi 8)
+  have hm_u8p2 : A2 * A4 ^ 2 * u ^ 8 ≤ a2h * a4h ^ 2 * (uHi : ℝ) ^ 8 :=
+    mul_le_mul_nonneg (by positivity) (by positivity)
+      (mul_le_mul_nonneg hA2_pos (by positivity) hA2_hi (pow_le_pow_left₀ hA4_pos hA4_hi 2))
+      (pow_le_pow_left₀ huR huhi 8)
+  have hm_u8n : a3l ^ 2 * a4l * (uLo : ℝ) ^ 8 ≤ A3 ^ 2 * A4 * u ^ 8 :=
+    mul_le_mul_nonneg (mul_nonneg (by positivity) ha4l_pos) (by positivity)
+      (mul_le_mul_nonneg (by positivity) ha4l_pos (pow_le_pow_left₀ ha3l_pos hA3_lo 2) hA4_lo)
+      (pow_le_pow_left₀ huLoR hulo 8)
+  have hm_u10p1 : A2 ^ 2 * A3 * A5 * u ^ 10 ≤ a2h ^ 2 * a3h * a5h * (uHi : ℝ) ^ 10 :=
+    mul_le_mul_nonneg (by positivity) (by positivity)
+      (mul_le_mul_nonneg (by positivity) hA5_pos
+        (mul_le_mul_nonneg (by positivity) hA3_pos (pow_le_pow_left₀ hA2_pos hA2_hi 2) hA3_hi) hA5_hi)
+      (pow_le_pow_left₀ huR huhi 10)
+  have hm_u10p2 : A2 ^ 2 * A4 ^ 2 * u ^ 10 ≤ a2h ^ 2 * a4h ^ 2 * (uHi : ℝ) ^ 10 :=
+    mul_le_mul_nonneg (by positivity) (by positivity)
+      (mul_le_mul_nonneg (by positivity) (by positivity)
+        (pow_le_pow_left₀ hA2_pos hA2_hi 2) (pow_le_pow_left₀ hA4_pos hA4_hi 2))
+      (pow_le_pow_left₀ huR huhi 10)
+  have hm_u10p3 : A3 ^ 4 * u ^ 10 ≤ a3h ^ 4 * (uHi : ℝ) ^ 10 :=
+    mul_le_mul_nonneg (by positivity) (by positivity)
+      (pow_le_pow_left₀ hA3_pos hA3_hi 4) (pow_le_pow_left₀ huR huhi 10)
+  have hm_u10n : a2l * a3l ^ 2 * a4l * (uLo : ℝ) ^ 10 ≤ A2 * A3 ^ 2 * A4 * u ^ 10 :=
+    mul_le_mul_nonneg (mul_nonneg (mul_nonneg ha2l_pos (by positivity)) ha4l_pos) (by positivity)
+      (mul_le_mul_nonneg (mul_nonneg ha2l_pos (by positivity)) ha4l_pos
+        (mul_le_mul_nonneg ha2l_pos (by positivity) hA2_lo (pow_le_pow_left₀ ha3l_pos hA3_lo 2)) hA4_lo)
+      (pow_le_pow_left₀ huLoR hulo 10)
+  unfold phiSecondRemDerivNum qPhiSecondRemDerivNumUpper
+  push_cast
+  dsimp only [A2, A3, A4, A5, a2l, a2h, a3l, a3h, a4l, a4h, a5h] at *
+  linarith
+
+/-- Global upper bound `phiSecondRemDerivNum u ≤ 58 / 5` on `(0, 1/5]`, proved by splitting
+`(0, 1/5]` into `(0, 1/15]`, `[1/15, 2/15]`, `[2/15, 1/6]`, and `[1/6, 1/5]`. -/
+theorem phiSecondRemDerivNum_le_on_small {u : ℝ} (hu : 0 < u) (hu5 : u ≤ 1 / 5) :
+    phiSecondRemDerivNum u ≤ 58 / 5 := by
   by_cases h1 : u ≤ 1 / 15
-  · have hb := shifted_series_bounds_on_subinterval (uLo := 0) (uHi := 1 / 15)
+  · have hq := phiSecondRemDerivNum_le_qUpper (uLo := 0) (uHi := 1 / 15)
       (by norm_num) (le_of_lt (by simpa using hu)) (by simpa using h1)
-    have hA2_lo : (152 / 100 : ℝ) ≤ A2 := le_trans (by
-      unfold trigammaSeriesLowerBound; norm_num [Finset.sum_range_succ, squareEMLower]) hb.1
-    have hA2_hi : A2 ≤ (165 / 100 : ℝ) := le_trans hb.2.1 (by
-      unfold trigammaSeriesUpperBound; norm_num [Finset.sum_range_succ, squareEMUpper])
-    have hA3_lo : (105 / 100 : ℝ) ≤ A3 := le_trans (by
-      unfold reciprocalCubeSeriesLowerBound; norm_num [Finset.sum_range_succ, cubeEMLower]) hb.2.2.1
-    have hA3_hi : A3 ≤ (121 / 100 : ℝ) := le_trans hb.2.2.2.1 (by
-      unfold reciprocalCubeSeriesUpperBound; norm_num [Finset.sum_range_succ, cubeEMUpper])
-    have hA4_lo : (88 / 100 : ℝ) ≤ A4 := le_trans (by
-      unfold reciprocalFourthSeriesLowerBound; norm_num [Finset.sum_range_succ, fourthEMLower]) hb.2.2.2.2.1
-    have hA4_hi : A4 ≤ (109 / 100 : ℝ) := le_trans hb.2.2.2.2.2.1 (by
-      unfold reciprocalFourthSeriesUpperBound; norm_num [Finset.sum_range_succ, fourthEMUpper])
-    have hA5_lo : (78 / 100 : ℝ) ≤ A5 := le_trans (by
-      unfold reciprocalFifthSeriesLowerBound; norm_num [Finset.sum_range_succ, fifthEMLower]) hb.2.2.2.2.2.2.1
-    have hA5_hi : A5 ≤ (104 / 100 : ℝ) := le_trans hb.2.2.2.2.2.2.2 (by
-      unfold reciprocalFifthSeriesUpperBound; norm_num [Finset.sum_range_succ, fifthEMUpper])
-    unfold phiSecondRemDerivNum
-    dsimp only [A2, A3, A4, A5] at *
-    have hu2 : u ^ 2 ≤ (1 / 15 : ℝ) ^ 2 := pow_le_pow_left₀ (le_of_lt hu) h1 2
-    have hu3 : 0 ≤ u ^ 3 := by positivity
-    have hu4 : u ^ 4 ≤ (1 / 15 : ℝ) ^ 4 := pow_le_pow_left₀ (le_of_lt hu) h1 4
-    have hu5_p : u ^ 5 ≤ (1 / 15 : ℝ) ^ 5 := pow_le_pow_left₀ (le_of_lt hu) h1 5
-    have hu6 : u ^ 6 ≤ (1 / 15 : ℝ) ^ 6 := pow_le_pow_left₀ (le_of_lt hu) h1 6
-    have hu7 : u ^ 7 ≤ (1 / 15 : ℝ) ^ 7 := pow_le_pow_left₀ (le_of_lt hu) h1 7
-    have hu8 : u ^ 8 ≤ (1 / 15 : ℝ) ^ 8 := pow_le_pow_left₀ (le_of_lt hu) h1 8
-    have hu10 : u ^ 10 ≤ (1 / 15 : ℝ) ^ 10 := pow_le_pow_left₀ (le_of_lt hu) h1 10
-    nlinarith [pow_le_pow_left₀ (le_of_lt hA2_pos) hA2_hi 2,
-               pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 152 / 100) hA2_lo 2,
-               pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 152 / 100) hA2_lo 3,
-               pow_le_pow_left₀ (le_of_lt hA3_pos) hA3_hi 2,
-               pow_le_pow_left₀ (le_of_lt hA3_pos) hA3_hi 3,
-               pow_le_pow_left₀ (le_of_lt hA3_pos) hA3_hi 4,
-               pow_le_pow_left₀ (le_of_lt hA4_pos) hA4_hi 2]
+    have hrat : (qPhiSecondRemDerivNumUpper 0 (1 / 15) : ℝ) ≤ 58 / 5 := by
+      exact_mod_cast (by native_decide : qPhiSecondRemDerivNumUpper 0 (1 / 15) ≤ 58 / 5)
+    exact le_trans hq hrat
   · push_neg at h1
     by_cases h2 : u ≤ 2 / 15
-    · have hb := shifted_series_bounds_on_subinterval (uLo := 1 / 15) (uHi := 2 / 15)
+    · have hq := phiSecondRemDerivNum_le_qUpper (uLo := 1 / 15) (uHi := 2 / 15)
         (by norm_num) (le_of_lt (by simpa using h1)) (by simpa using h2)
-      have hA2_lo : (137 / 100 : ℝ) ≤ A2 := le_trans (by
-        unfold trigammaSeriesLowerBound; norm_num [Finset.sum_range_succ, squareEMLower]) hb.1
-      have hA2_hi : A2 ≤ (151 / 100 : ℝ) := le_trans hb.2.1 (by
-        unfold trigammaSeriesUpperBound; norm_num [Finset.sum_range_succ, squareEMUpper])
-      have hA3_lo : (85 / 100 : ℝ) ≤ A3 := le_trans (by
-        unfold reciprocalCubeSeriesLowerBound; norm_num [Finset.sum_range_succ, cubeEMLower]) hb.2.2.1
-      have hA3_hi : A3 ≤ (102 / 100 : ℝ) := le_trans hb.2.2.2.1 (by
-        unfold reciprocalCubeSeriesUpperBound; norm_num [Finset.sum_range_succ, cubeEMUpper])
-      have hA4_lo : (67 / 100 : ℝ) ≤ A4 := le_trans (by
-        unfold reciprocalFourthSeriesLowerBound; norm_num [Finset.sum_range_succ, fourthEMLower]) hb.2.2.2.2.1
-      have hA4_hi : A4 ≤ (86 / 100 : ℝ) := le_trans hb.2.2.2.2.2.1 (by
-        unfold reciprocalFourthSeriesUpperBound; norm_num [Finset.sum_range_succ, fourthEMUpper])
-      have hA5_lo : (56 / 100 : ℝ) ≤ A5 := le_trans (by
-        unfold reciprocalFifthSeriesLowerBound; norm_num [Finset.sum_range_succ, fifthEMLower]) hb.2.2.2.2.2.2.1
-      have hA5_hi : A5 ≤ (77 / 100 : ℝ) := le_trans hb.2.2.2.2.2.2.2 (by
-        unfold reciprocalFifthSeriesUpperBound; norm_num [Finset.sum_range_succ, fifthEMUpper])
-      unfold phiSecondRemDerivNum
-      dsimp only [A2, A3, A4, A5] at *
-      have hu2_lo : (1 / 15 : ℝ) ^ 2 ≤ u ^ 2 := pow_le_pow_left₀ (by norm_num) (le_of_lt h1) 2
-      have hu2 : u ^ 2 ≤ (2 / 15 : ℝ) ^ 2 := pow_le_pow_left₀ (le_of_lt hu) h2 2
-      have hu3_lo : (1 / 15 : ℝ) ^ 3 ≤ u ^ 3 := pow_le_pow_left₀ (by norm_num) (le_of_lt h1) 3
-      have hu4 : u ^ 4 ≤ (2 / 15 : ℝ) ^ 4 := pow_le_pow_left₀ (le_of_lt hu) h2 4
-      have hu5_p : u ^ 5 ≤ (2 / 15 : ℝ) ^ 5 := pow_le_pow_left₀ (le_of_lt hu) h2 5
-      have hu6 : u ^ 6 ≤ (2 / 15 : ℝ) ^ 6 := pow_le_pow_left₀ (le_of_lt hu) h2 6
-      have hu7 : u ^ 7 ≤ (2 / 15 : ℝ) ^ 7 := pow_le_pow_left₀ (le_of_lt hu) h2 7
-      have hu8 : u ^ 8 ≤ (2 / 15 : ℝ) ^ 8 := pow_le_pow_left₀ (le_of_lt hu) h2 8
-      have hu10 : u ^ 10 ≤ (2 / 15 : ℝ) ^ 10 := pow_le_pow_left₀ (le_of_lt hu) h2 10
-      nlinarith [pow_le_pow_left₀ (le_of_lt hA2_pos) hA2_hi 2,
-                 pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 137 / 100) hA2_lo 2,
-                 pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 137 / 100) hA2_lo 3,
-                 pow_le_pow_left₀ (le_of_lt hA3_pos) hA3_hi 2,
-                 pow_le_pow_left₀ (le_of_lt hA3_pos) hA3_hi 3,
-                 pow_le_pow_left₀ (le_of_lt hA3_pos) hA3_hi 4,
-                 pow_le_pow_left₀ (le_of_lt hA4_pos) hA4_hi 2]
+      have hrat : (qPhiSecondRemDerivNumUpper (1 / 15) (2 / 15) : ℝ) ≤ 58 / 5 := by
+        exact_mod_cast (by native_decide : qPhiSecondRemDerivNumUpper (1 / 15) (2 / 15) ≤ 58 / 5)
+      exact le_trans hq hrat
     · push_neg at h2
-      have hb := shifted_series_bounds_on_subinterval (uLo := 2 / 15) (uHi := 1 / 5)
-        (by norm_num) (le_of_lt (by simpa using h2)) (by simpa using hu5)
-      have hA2_lo : (1267 / 1000 : ℝ) ≤ A2 := le_trans (by
-        unfold trigammaSeriesLowerBound; norm_num [Finset.sum_range_succ, squareEMLower]) hb.1
-      have hA2_hi : A2 ≤ (1380 / 1000 : ℝ) := le_trans hb.2.1 (by
-        unfold trigammaSeriesUpperBound; norm_num [Finset.sum_range_succ, squareEMUpper])
-      have hA3_lo : (739 / 1000 : ℝ) ≤ A3 := le_trans (by
-        unfold reciprocalCubeSeriesLowerBound; norm_num [Finset.sum_range_succ, cubeEMLower]) hb.2.2.1
-      have hA3_hi : A3 ≤ (862 / 1000 : ℝ) := le_trans hb.2.2.2.1 (by
-        unfold reciprocalCubeSeriesUpperBound; norm_num [Finset.sum_range_succ, cubeEMUpper])
-      have hA4_lo : (540 / 1000 : ℝ) ≤ A4 := le_trans (by
-        unfold reciprocalFourthSeriesLowerBound; norm_num [Finset.sum_range_succ, fourthEMLower]) hb.2.2.2.2.1
-      have hA4_hi : A4 ≤ (672 / 1000 : ℝ) := le_trans hb.2.2.2.2.2.1 (by
-        unfold reciprocalFourthSeriesUpperBound; norm_num [Finset.sum_range_succ, fourthEMUpper])
-      have hA5_lo : (425 / 1000 : ℝ) ≤ A5 := le_trans (by
-        unfold reciprocalFifthSeriesLowerBound; norm_num [Finset.sum_range_succ, fifthEMLower]) hb.2.2.2.2.2.2.1
-      have hA5_hi : A5 ≤ (563 / 1000 : ℝ) := le_trans hb.2.2.2.2.2.2.2 (by
-        unfold reciprocalFifthSeriesUpperBound; norm_num [Finset.sum_range_succ, fifthEMUpper])
-      unfold phiSecondRemDerivNum
-      dsimp only [A2, A3, A4, A5] at *
-      have hu2_lo : (2 / 15 : ℝ) ^ 2 ≤ u ^ 2 := pow_le_pow_left₀ (by norm_num) (le_of_lt h2) 2
-      have hu2 : u ^ 2 ≤ (1 / 5 : ℝ) ^ 2 := pow_le_pow_left₀ (le_of_lt hu) hu5 2
-      have hu3_lo : (2 / 15 : ℝ) ^ 3 ≤ u ^ 3 := pow_le_pow_left₀ (by norm_num) (le_of_lt h2) 3
-      have hu4 : u ^ 4 ≤ (1 / 5 : ℝ) ^ 4 := pow_le_pow_left₀ (le_of_lt hu) hu5 4
-      have hu5_p : u ^ 5 ≤ (1 / 5 : ℝ) ^ 5 := pow_le_pow_left₀ (le_of_lt hu) hu5 5
-      have hu6 : u ^ 6 ≤ (1 / 5 : ℝ) ^ 6 := pow_le_pow_left₀ (le_of_lt hu) hu5 6
-      have hu7 : u ^ 7 ≤ (1 / 5 : ℝ) ^ 7 := pow_le_pow_left₀ (le_of_lt hu) hu5 7
-      have hu8 : u ^ 8 ≤ (1 / 5 : ℝ) ^ 8 := pow_le_pow_left₀ (le_of_lt hu) hu5 8
-      have hu10 : u ^ 10 ≤ (1 / 5 : ℝ) ^ 10 := pow_le_pow_left₀ (le_of_lt hu) hu5 10
-      nlinarith [pow_le_pow_left₀ (le_of_lt hA2_pos) hA2_hi 2,
-                 pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1267 / 1000) hA2_lo 2,
-                 pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1267 / 1000) hA2_lo 3,
-                 pow_le_pow_left₀ (le_of_lt hA3_pos) hA3_hi 2,
-                 pow_le_pow_left₀ (le_of_lt hA3_pos) hA3_hi 3,
-                 pow_le_pow_left₀ (le_of_lt hA3_pos) hA3_hi 4,
-                 pow_le_pow_left₀ (le_of_lt hA4_pos) hA4_hi 2]
+      by_cases h3 : u ≤ 1 / 6
+      · have hq := phiSecondRemDerivNum_le_qUpper (uLo := 2 / 15) (uHi := 1 / 6)
+          (by norm_num) (le_of_lt (by simpa using h2)) (by simpa using h3)
+        have hrat : (qPhiSecondRemDerivNumUpper (2 / 15) (1 / 6) : ℝ) ≤ 58 / 5 := by
+          exact_mod_cast (by native_decide : qPhiSecondRemDerivNumUpper (2 / 15) (1 / 6) ≤ 58 / 5)
+        exact le_trans hq hrat
+      · push_neg at h3
+        have hq := phiSecondRemDerivNum_le_qUpper (uLo := 1 / 6) (uHi := 1 / 5)
+          (by norm_num) (le_of_lt (by simpa using h3)) (by simpa using hu5)
+        have hrat : (qPhiSecondRemDerivNumUpper (1 / 6) (1 / 5) : ℝ) ≤ 58 / 5 := by
+          exact_mod_cast (by native_decide : qPhiSecondRemDerivNumUpper (1 / 6) (1 / 5) ≤ 58 / 5)
+        exact le_trans hq hrat
 
 /-- Lipschitz upper bound `phiSecondSeriesModel u₂ - phiSecondSeriesModel u₁ ≤ (63 / 5) * (u₂ - u₁)`
 for all `0 < u₁ ≤ u₂ ≤ 1/5`. -/
@@ -854,11 +917,9 @@ theorem phiSecondSeriesModel_sub_le_on_small {u₁ u₂ : ℝ}
         reciprocalFifthSeries (1 + u₁)
           ≤ reciprocalFifthSeries 1 := reciprocalFifthSeries_antitone (by norm_num) (by linarith)
         _ ≤ (reciprocalFifthSeriesUpperBound 2 1 : ℝ) :=
-            le_of_lt (by simpa using reciprocalFifthSeries_lt_upperBound 2 (by norm_num : (0 : ℚ) < 1))
+            by simpa using reciprocalFifthSeries_le_upperBound 2 (by norm_num : (0 : ℚ) < 1)
         _ ≤ 21 / 20 := by
-            unfold reciprocalFifthSeriesUpperBound; norm_num [Finset.sum_range_succ, fifthEMUpper]
-    have hS5_pos : 0 ≤ reciprocalFifthSeries (1 + u₁) :=
-      le_of_lt (reciprocalFifthSeries_pos (by linarith))
+            exact_mod_cast (by native_decide : reciprocalFifthSeriesUpperBound 2 1 ≤ 21 / 20)
     have hfsq : (fSeriesModel u₂) ^ 2 - (fSeriesModel u₁) ^ 2 ≤ (4 / 125 : ℝ) * (u₂ - u₁) := by
       let χ : ℝ → ℝ := fun u => (fSeriesModel u) ^ 2 - (4 / 125 : ℝ) * u
       have hanti : AntitoneOn χ (Set.Icc u₁ u₂) := by
@@ -875,11 +936,14 @@ theorem phiSecondSeriesModel_sub_le_on_small {u₁ u₂ : ℝ}
             ((hasDerivAt_id u).const_mul (4 / 125 : ℝ))
           rw [hd.deriv]
           have hf_lt : fSeriesModel u < u ^ 2 := fSeriesModel_lt_sq hpos
-          have hf_pos : 0 < fSeriesModel u := fSeriesModel_pos hpos
           have hphi_le : phiSeriesModel u ≤ 2 * u := phiSeriesModel_le_two_mul hpos
           have hphi_pos : 0 < phiSeriesModel u := phiSeriesModel_pos hpos
+          have hfp : fSeriesModel u * phiSeriesModel u ≤ u ^ 2 * (2 * u) :=
+            mul_le_mul (le_of_lt hf_lt) hphi_le (le_of_lt hphi_pos) (by positivity)
           have hu3 : u ^ 3 ≤ (1 / 5 : ℝ) ^ 3 := pow_le_pow_left₀ (le_of_lt hpos) hu_le5 3
-          nlinarith
+          have hrew : ((2 : ℕ) : ℝ) * fSeriesModel u ^ (2 - 1) * phiSeriesModel u =
+              2 * (fSeriesModel u * phiSeriesModel u) := by norm_num; ring
+          linarith
       have hcmp := hanti ⟨le_refl u₁, hle⟩ ⟨hle, le_refl u₂⟩ hle
       dsimp [χ] at hcmp
       linarith
@@ -901,7 +965,7 @@ theorem phiSecondSeriesModel_sub_le_on_small {u₁ u₂ : ℝ}
 
 /-- Second-order midpoint pairing function for `φ` and `φ'`:
 `phiMidpointPairingAux x b t = (φ(x+b-t) - φ(x+t)) - ((b - 2t)/2) * (φ'(x+b-t) + φ'(x+t))`. -/
-noncomputable def phiMidpointPairingAux (x b t : ℝ) : ℝ :=
+def phiMidpointPairingAux (x b t : ℝ) : ℝ :=
   (phiSeriesModel (x + b - t) - phiSeriesModel (x + t)) -
     ((b - 2 * t) / 2) * (phiPrimeSeriesModel (x + b - t) + phiPrimeSeriesModel (x + t))
 
@@ -932,8 +996,7 @@ theorem hasDerivAt_phiMidpointPairingAux {x b t : ℝ}
         ((b - 2 * t) / 2) * (-phiSecondSeriesModel (x + b - t) + phiSecondSeriesModel (x + t))) t :=
     hw.mul (hphip2.add hphip1)
   have htotal := (hphi2.sub hphi1).sub hprod
-  convert htotal using 1
-  ring
+  exact htotal.congr_deriv (by ring)
 
 /-- Lower bound `-(21 / 10) * b^3 ≤ 2 * (φ(x+b) - φ(x)) - b * (φ'(x+b) + φ'(x))`
 for all `0 < x ≤ 1/10` and `0 < b ≤ 1/10`. -/
@@ -989,7 +1052,7 @@ theorem phi_trapezoid_error_lower_bound {x b : ℝ}
 
 /-- Bracket expression in the `I(a,b) / b^4` identity for `smallSquare`:
 `smallSquareBracket a b = b4Q b * (φ(a+b) - φ(b)) + (2*(f(a+b) - f(a) - f(b) - b*φ(a)) - b*(φ(a+b) - φ(a) - φ(b))) / b^3`. -/
-noncomputable def smallSquareBracket (a b : ℝ) : ℝ :=
+def smallSquareBracket (a b : ℝ) : ℝ :=
   b4Q b * (phiSeriesModel (a + b) - phiSeriesModel b) +
     (2 * (fSeriesModel (a + b) - fSeriesModel a - fSeriesModel b - b * phiSeriesModel a) -
       b * (phiSeriesModel (a + b) - phiSeriesModel a - phiSeriesModel b)) / b ^ 3
@@ -1003,7 +1066,7 @@ theorem auxiliaryIOnSeriesModel_div_b4_eq_smallSquareBracket {a b : ℝ} (hb : b
   field_simp [hb]
   ring
 
-/-- Derivative of `x ↦ smallSquareBracket x b` for `x > 0` and `b ≠ 0`. -/
+/-- Derivative of `x ↦ smallSquareBracket x b` for `x > 0` and `b > 0`. -/
 theorem hasDerivAt_smallSquareBracket {x b : ℝ} (hx : 0 < x) (hb : 0 < b) :
     HasDerivAt (fun s => smallSquareBracket s b)
       (b4Q b * phiPrimeSeriesModel (x + b) +
@@ -1032,8 +1095,7 @@ theorem hasDerivAt_smallSquareBracket {x b : ℝ} (hx : 0 < x) (hb : 0 < b) :
     simpa using ((hphi_xb.sub hphi_x).sub_const (phiSeriesModel b)).const_mul b
   have hterm2 := (hnum1.sub hnum2).div_const (b ^ 3)
   have htot := hterm1.add hterm2
-  convert htot using 1
-  ring
+  exact htot.congr_deriv (by ring)
 
 /-- Lower bound `b4Q b * phiPrimeSeriesModel (x + b) ≥ 266 / 125` on `(0, 1/10]^2`. -/
 theorem b4Q_mul_phiPrime_lower_on_smallSquare {x b : ℝ}
@@ -1043,17 +1105,14 @@ theorem b4Q_mul_phiPrime_lower_on_smallSquare {x b : ℝ}
     have hsound := qB4QLower_sound (bLo := 0) (bHi := 1 / 10)
       (by norm_num) hb (le_of_lt (by simpa using hb)) (by simpa using hb10)
     have hrat : (7 / 5 : ℝ) ≤ (qB4QLower 0 (1 / 10) : ℝ) := by
-      unfold qB4QLower trigammaSeriesLowerBound trigammaSeriesUpperBound
-      norm_num [Finset.sum_range_succ, squareEMLower, squareEMUpper]
+      exact_mod_cast (by native_decide : (7 / 5 : ℚ) ≤ qB4QLower 0 (1 / 10))
     exact le_trans hrat hsound
   have hphip : (38 / 25 : ℝ) ≤ phiPrimeSeriesModel (x + b) := by
     have hanti := phiPrimeSeriesModel_le_of_le_positive (by linarith : 0 < x + b)
       (by linarith : x + b ≤ (1 / 5 : ℝ))
-    have h02 := (qPhiPrime_bounds (by norm_num : (0 : ℚ) < 1 / 5)).1
-    have hrat : (38 / 25 : ℝ) ≤ (qPhiPrimeLower (1 / 5) : ℝ) := by
-      unfold qPhiPrimeLower trigammaSeriesLowerBound trigammaSeriesUpperBound
-        reciprocalCubeSeriesLowerBound reciprocalFourthSeriesUpperBound
-      norm_num [Finset.sum_range_succ, squareEMLower, squareEMUpper, cubeEMLower, fourthEMUpper]
+    have h02 := (qPhiPrime30_bounds (by norm_num : (0 : ℚ) < 1 / 5)).1
+    have hrat : (38 / 25 : ℝ) ≤ (qPhiPrimeLower30 (1 / 5) : ℝ) := by
+      exact_mod_cast (by native_decide : (38 / 25 : ℚ) ≤ qPhiPrimeLower30 (1 / 5))
     exact le_trans hrat (le_trans (by simpa using h02) hanti)
   have : (266 / 125 : ℝ) = (7 / 5 : ℝ) * (38 / 25 : ℝ) := by norm_num
   rw [this]
@@ -1068,13 +1127,13 @@ theorem smallSquareBracket_near_zero_lower_bound {ε b : ℝ} (hε : 0 < ε) (hb
     phiSeriesModel_monotone hb (by linarith)
   have hterm1_nonneg : 0 ≤ b4Q b * (phiSeriesModel (ε + b) - phiSeriesModel b) :=
     mul_nonneg (le_of_lt hQ_pos) (sub_nonneg.mpr hphi_mono)
-  have htaylor := fSeriesModel_taylor_lower_bound hb (le_of_lt hε)
+  have htaylor := fSeriesModel_taylor_step_lower_bound hb (le_of_lt hε)
   have harg : b + ε = ε + b := by ring
   rw [harg] at htaylor
   have hphip_nonneg : 0 ≤ (ε ^ 2 / 2) * phiPrimeSeriesModel (ε + b) := by
     have := phiPrimeSeriesModel_pos (by linarith : 0 < ε + b)
     positivity
-  have hsec := (phiSeriesModel_secant_bounds hb (le_of_lt hε)).2
+  have hsec := (phiSeriesModel_secant_step_bounds hb (le_of_lt hε)).2
   rw [harg] at hsec
   have hphip_le2 := phiPrimeSeriesModel_le_two hb
   have hgap_le : phiSeriesModel (ε + b) - phiSeriesModel b ≤ 2 * ε := by
@@ -1096,7 +1155,6 @@ theorem auxiliaryI_positive_smallSquare :
     ∀ a b : ℝ, 0 < a → a ≤ (1 : ℝ) / 10 →
       0 < b → b ≤ (1 : ℝ) / 10 → 0 < auxiliaryIOnSeriesModel a b := by
   intro a b ha ha10 hb hb10
-  -- Choose `ε > 0` small enough that `ε ≤ a / 2` and `(4*b*ε + 2*ε^2) / b^3 ≤ a / 200`
   let ε : ℝ := min (a / 2) (a * b ^ 3 / (1200 * (b + a)))
   have hε_pos : 0 < ε := by
     dsimp [ε]
@@ -1104,7 +1162,6 @@ theorem auxiliaryI_positive_smallSquare :
   have hε_le_half : ε ≤ a / 2 := min_le_left _ _
   have hε_le_bound : ε ≤ a * b ^ 3 / (1200 * (b + a)) := min_le_right _ _
   have hε_le_a : ε ≤ a := by linarith
-  -- On `[ε, a]`, `x ↦ smallSquareBracket x b - (1 / 40) * x` is monotone increasing
   let Φ : ℝ → ℝ := fun x => smallSquareBracket x b - (1 / 40 : ℝ) * x
   have hmono : MonotoneOn Φ (Set.Icc ε a) := by
     apply monotoneOn_of_deriv_nonneg (convex_Icc ε a)
@@ -1173,5 +1230,7 @@ def archivedScalarIResidualCertificatesV23 : ArchivedScalarIResidualCertificates
 theorem auxiliaryIOnSeriesModel_positive_all :
     ∀ a b : ℝ, 0 < a → 0 < b → 0 < auxiliaryIOnSeriesModel a b :=
   auxiliaryI_positive_global_from_leaf_families_v18 archivedScalarIResidualCertificatesV23
+
+end
 
 end CurvatureFormalization

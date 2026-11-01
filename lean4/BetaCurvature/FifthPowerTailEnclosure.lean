@@ -13,6 +13,8 @@ open Filter Finset Topology
 
 namespace BetaCurvature
 
+noncomputable section
+
 /-- The Bernoulli main expression for `Σ (x+k)⁻⁵`, retaining the B₂ and B₄ terms. -/
 def fifthEMMain (x : ℝ) : ℝ :=
   1 / (4 * x ^ 4) + 1 / (2 * x ^ 5) + 5 / (12 * x ^ 6) - 7 / (24 * x ^ 8)
@@ -33,7 +35,7 @@ theorem fifthEMRemainder_formula {x : ℝ} (hx : 0 < x) :
   unfold fifthEMRemainder fifthEMMain
   have hx1 : x + 1 ≠ 0 := ne_of_gt (by linarith)
   field_simp [ne_of_gt hx, hx1]
-  <;> ring
+  ring
 
 /-- The B₆ majorant gap dominates the exact fifth-power residual. -/
 theorem fifthEMBound_gap_sub_remainder_formula {x : ℝ} (hx : 0 < x) :
@@ -45,7 +47,7 @@ theorem fifthEMBound_gap_sub_remainder_formula {x : ℝ} (hx : 0 < x) :
   unfold fifthEMBound fifthEMRemainder fifthEMMain
   have hx1 : x + 1 ≠ 0 := ne_of_gt (by linarith)
   field_simp [ne_of_gt hx, hx1]
-  <;> ring
+  ring
 
 /-- The fifth-power residual is strictly positive. -/
 theorem fifthEMRemainder_pos {x : ℝ} (hx : 0 < x) :
@@ -78,7 +80,7 @@ theorem fifthEMMain_pos {x : ℝ} (hx : 1 ≤ x) : 0 < fifthEMMain x := by
       (6 * x ^ 4 + 12 * x ^ 3 + 10 * x ^ 2 - 7) / (24 * x ^ 8) := by
     unfold fifthEMMain
     field_simp [ne_of_gt hxpos]
-    <;> ring
+    ring
   rw [hform]
   positivity
 
@@ -94,7 +96,7 @@ theorem fifthEM_finite_tail_identity (x : ℝ) (M : ℕ) :
               fifthEMMain (x + (k : ℝ) + 1)) +
             fifthEMRemainder (x + (k : ℝ))) := by
           apply Finset.sum_congr rfl
-          intro k hk
+          intro k _hk
           unfold reciprocalFifthTerm fifthEMRemainder
           ring
     _ = (∑ k ∈ Finset.range M,
@@ -112,7 +114,7 @@ theorem fifthEM_finite_tail_identity (x : ℝ) (M : ℕ) :
 theorem fifthEM_remainder_sum_nonneg {x : ℝ} (hx : 0 < x) (M : ℕ) :
     0 ≤ ∑ k ∈ Finset.range M, fifthEMRemainder (x + (k : ℝ)) := by
   apply Finset.sum_nonneg
-  intro k hk
+  intro k _hk
   exact le_of_lt (fifthEMRemainder_pos (by positivity : 0 < x + (k : ℝ)))
 
 /-- The residual sum is bounded by the telescoping B₆ remainder gap. -/
@@ -124,14 +126,14 @@ theorem fifthEM_remainder_sum_le {x : ℝ} (hx : 0 < x) (M : ℕ) :
         ∑ k ∈ Finset.range M,
           (fifthEMBound (x + (k : ℝ)) - fifthEMBound (x + (k : ℝ) + 1)) := by
           apply Finset.sum_le_sum
-          intro k hk
+          intro k _hk
           exact fifthEMRemainder_le_bound_gap (by positivity : 0 < x + (k : ℝ))
     _ = fifthEMBound x - fifthEMBound (x + (M : ℝ)) := by
           have htel := sum_range_sub_shift
             (fun k : ℕ => fifthEMBound (x + (k : ℝ))) M
           simpa [Nat.cast_succ, add_assoc] using htel
 
-private theorem tendsto_fifthEMMain_atTop {x : ℝ} (hx : 0 < x) :
+private theorem tendsto_fifthEMMain_atTop {x : ℝ} (_hx : 0 < x) :
     Tendsto (fun n : ℕ => fifthEMMain (x + (n : ℝ))) atTop (𝓝 0) := by
   have hbase : Tendsto (fun n : ℕ => x + (n : ℝ)) atTop atTop :=
     tendsto_natCast_atTop_atTop.const_add x
@@ -153,8 +155,16 @@ private theorem tendsto_fifthEMMain_atTop {x : ℝ} (hx : 0 < x) :
     simpa using tendsto_const_nhds.mul h6
   have ht8 : Tendsto (fun n : ℕ => (7 / 24 : ℝ) * (x + (n : ℝ))⁻¹ ^ 8) atTop (𝓝 0) := by
     simpa using tendsto_const_nhds.mul h8
-  have hsum := ((ht4.add ht5).add ht6).sub ht8
-  convert hsum using 1 <;> simp [fifthEMMain, one_div, inv_pow]
+  have hsum : Tendsto
+      (fun n : ℕ => (1 / 4 : ℝ) * (x + (n : ℝ))⁻¹ ^ 4 +
+        (1 / 2 : ℝ) * (x + (n : ℝ))⁻¹ ^ 5 +
+        (5 / 12 : ℝ) * (x + (n : ℝ))⁻¹ ^ 6 -
+        (7 / 24 : ℝ) * (x + (n : ℝ))⁻¹ ^ 8)
+      atTop (𝓝 0) := by
+    simpa using ((ht4.add ht5).add ht6).sub ht8
+  refine hsum.congr (fun n => ?_)
+  simp only [fifthEMMain, one_div, mul_inv_rev, inv_pow]
+  ring
 
 /-- The fifth-power series is the sum of a finite head and its shifted tail. -/
 theorem reciprocalFifthSeries_eq_partial_add_tail
@@ -170,7 +180,7 @@ theorem reciprocalFifth_partial_le_series
     (∑ k ∈ Finset.range N, reciprocalFifthTerm x k) ≤ reciprocalFifthSeries x := by
   have hs := summable_reciprocalFifthTerm hx
   have hnonneg : ∀ k : ℕ, k ∉ Finset.range N → 0 ≤ reciprocalFifthTerm x k := by
-    intro k hk
+    intro k _hk
     unfold reciprocalFifthTerm
     positivity
   have hle := hs.sum_le_tsum (Finset.range N) hnonneg
@@ -181,7 +191,6 @@ theorem reciprocalFifthSeries_EM_enclosure {x : ℝ} (hx : 1 ≤ x) :
     fifthEMMain x ≤ reciprocalFifthSeries x ∧
       reciprocalFifthSeries x ≤ fifthEMMain x + fifthEMBound x := by
   have hxpos : 0 < x := lt_of_lt_of_le zero_lt_one hx
-  have hsum : Summable (reciprocalFifthTerm x) := summable_reciprocalFifthTerm hxpos
   have hpartialLower : ∀ M : ℕ,
       fifthEMMain x - fifthEMMain (x + (M : ℝ)) ≤
         (∑ k ∈ Finset.range M, reciprocalFifthTerm x k) := by
@@ -244,5 +253,7 @@ theorem reciprocalFifthSeries_partial_EM_enclosure
   constructor
   · exact add_le_add_left htail.1 _
   · exact add_le_add_left htail.2 _
+
+end
 
 end BetaCurvature

@@ -54,7 +54,7 @@ def AllLeavesSatisfy : {b : RationalBox} → SplitCover b →
 /-- A point of a parent box lies in at least one child after an `x` split. -/
 theorem inBox_left_or_right_of_splitX
     {b : RationalBox} {m : ℚ}
-    (hlo : b.xLo ≤ m) (hhi : m ≤ b.xHi)
+    (hlo : b.xLo ≤ m) (_hhi : m ≤ b.xHi)
     {x y : ℝ} (hxy : InRationalBox b x y) :
     InRationalBox { b with xHi := m } x y ∨
       InRationalBox { b with xLo := m } x y := by
@@ -68,7 +68,7 @@ theorem inBox_left_or_right_of_splitX
 /-- A point of a parent box lies in at least one child after a `y` split. -/
 theorem inBox_lower_or_upper_of_splitY
     {b : RationalBox} {m : ℚ}
-    (hlo : b.yLo ≤ m) (hhi : m ≤ b.yHi)
+    (hlo : b.yLo ≤ m) (_hhi : m ≤ b.yHi)
     {x y : ℝ} (hxy : InRationalBox b x y) :
     InRationalBox { b with yHi := m } x y ∨
       InRationalBox { b with yLo := m } x y := by

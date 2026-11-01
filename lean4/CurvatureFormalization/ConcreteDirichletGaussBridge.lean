@@ -18,7 +18,7 @@ to derive Christoffel symbols or the decomposition from a manifold API.
 namespace CurvatureFormalization
 
 /-- The actual graph second-form matrix, in coordinates of the Dirichlet model. -/
-def dirichletGraphSecondForm {ι : Type*} [DecidableEq ι]
+noncomputable def dirichletGraphSecondForm {ι : Type*} [DecidableEq ι]
     (f phi : ℝ → ℝ) (alpha : ι → ℝ) (A : ℝ) : ι → ι → ℝ :=
   dirichletLorentzianSecondFormEntry f phi alpha A
 

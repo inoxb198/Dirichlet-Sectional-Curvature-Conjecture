@@ -13,14 +13,13 @@ Unlike a pointwise numerical estimate, the interval theorem below applies to
 all real x in [x₀,x₁].  The proof only uses the already-proved monotonicity of
 individual reciprocal-power series and the signed tail enclosures.  It does
 not assume φ'' ≤ 0.
-
-This is a source-level addition; the current runtime has no Lean/Lake binary,
-so the file still needs elaboration under the pinned v4.19.0 + Mathlib toolchain.
 -/
 
 namespace CurvatureFormalization
 
 open BetaCurvature
+
+noncomputable section
 
 /-- Lower interval enclosure for φ′ from the lower S₃ endpoint and upper S₂,S₄
 endpoints. -/
@@ -67,7 +66,7 @@ theorem phiPrimeSeriesModel_interval_bounds
       unfold reciprocalFourthTerm
       positivity
     have hsum := (summable_reciprocalFourthTerm hx).sum_le_tsum
-      ({0} : Finset ℕ) (by intro k hk; unfold reciprocalFourthTerm; positivity)
+      ({0} : Finset ℕ) (by intro k _hk; unfold reciprocalFourthTerm; positivity)
     have hfirst : reciprocalFourthTerm x 0 ≤ reciprocalFourthSeries x := by
       simpa [reciprocalFourthSeries] using hsum
     exact lt_of_lt_of_le hterm hfirst
@@ -95,33 +94,19 @@ theorem phiPrimeSeriesModel_interval_bounds
   have hS₃U₃ : S₃ ≤ U₃ := by dsimp [S₃, U₃]; exact h₃.2
   have hL₄S₄ : L₄ ≤ S₄ := by dsimp [L₄, S₄]; exact h₄.1
   have hS₄U₄ : S₄ ≤ U₄ := by dsimp [S₄, U₄]; exact h₄.2
-  have hL₂sq : L₂ ^ 2 ≤ S₂ ^ 2 := by
-    have hprod := mul_nonneg (sub_nonneg.mpr hL₂S₂) (by positivity : 0 ≤ S₂ + L₂)
-    nlinarith [hprod]
-  have hS₂Usq : S₂ ^ 2 ≤ U₂ ^ 2 := by
-    have hprod := mul_nonneg (sub_nonneg.mpr hS₂U₂) (by positivity : 0 ≤ U₂ + S₂)
-    nlinarith [hprod]
-  have hL₃sq : L₃ ^ 2 ≤ S₃ ^ 2 := by
-    have hprod := mul_nonneg (sub_nonneg.mpr hL₃S₃) (by positivity : 0 ≤ S₃ + L₃)
-    nlinarith [hprod]
-  have hS₃Usq : S₃ ^ 2 ≤ U₃ ^ 2 := by
-    have hprod := mul_nonneg (sub_nonneg.mpr hS₃U₃) (by positivity : 0 ≤ U₃ + S₃)
-    nlinarith [hprod]
-  have hS₂Ucube : S₂ ^ 3 ≤ U₂ ^ 3 := by
-    have hprod := mul_nonneg (sub_nonneg.mpr hS₂U₂)
-      (by positivity : 0 ≤ U₂ ^ 2 + U₂ * S₂ + S₂ ^ 2)
-    nlinarith [hprod]
-  have hL₂Scube : L₂ ^ 3 ≤ S₂ ^ 3 := by
-    have hprod := mul_nonneg (sub_nonneg.mpr hL₂S₂)
-      (by positivity : 0 ≤ S₂ ^ 2 + S₂ * L₂ + L₂ ^ 2)
-    nlinarith [hprod]
+  have hL₂sq : L₂ ^ 2 ≤ S₂ ^ 2 := pow_le_pow_left₀ (le_of_lt hL₂pos) hL₂S₂ 2
+  have hS₂Usq : S₂ ^ 2 ≤ U₂ ^ 2 := pow_le_pow_left₀ (le_of_lt hS₂pos) hS₂U₂ 2
+  have hL₃sq : L₃ ^ 2 ≤ S₃ ^ 2 := pow_le_pow_left₀ (le_of_lt hL₃pos) hL₃S₃ 2
+  have hS₃Usq : S₃ ^ 2 ≤ U₃ ^ 2 := pow_le_pow_left₀ (le_of_lt hS₃pos) hS₃U₃ 2
+  have hS₂Ucube : S₂ ^ 3 ≤ U₂ ^ 3 := pow_le_pow_left₀ (le_of_lt hS₂pos) hS₂U₂ 3
+  have hL₂Scube : L₂ ^ 3 ≤ S₂ ^ 3 := pow_le_pow_left₀ (le_of_lt hL₂pos) hL₂S₂ 3
   have hterm1Lower :
       8 * L₃ ^ 2 / U₂ ^ 3 ≤ 8 * S₃ ^ 2 / S₂ ^ 3 := by
     apply (div_le_div_iff₀ (pow_pos hU₂pos 3) (pow_pos hS₂pos 3)).2
     have hprod₁ : L₃ ^ 2 * S₂ ^ 3 ≤ S₃ ^ 2 * S₂ ^ 3 :=
-      mul_le_mul_of_nonneg_right hL₃sq (by positivity)
+      mul_le_mul_of_nonneg_right hL₃sq (pow_nonneg (le_of_lt hS₂pos) 3)
     have hprod₂ : S₃ ^ 2 * S₂ ^ 3 ≤ S₃ ^ 2 * U₂ ^ 3 :=
-      mul_le_mul_of_nonneg_left hS₂Ucube (by positivity)
+      mul_le_mul_of_nonneg_left hS₂Ucube (sq_nonneg S₃)
     nlinarith [le_trans hprod₁ hprod₂]
   have hterm2Lower : S₄ / S₂ ^ 2 ≤ U₄ / L₂ ^ 2 := by
     apply (div_le_div_iff₀ (sq_pos_of_pos hS₂pos) (sq_pos_of_pos hL₂pos)).2
@@ -134,9 +119,9 @@ theorem phiPrimeSeriesModel_interval_bounds
       8 * S₃ ^ 2 / S₂ ^ 3 ≤ 8 * U₃ ^ 2 / L₂ ^ 3 := by
     apply (div_le_div_iff₀ (pow_pos hS₂pos 3) (pow_pos hL₂pos 3)).2
     have hprod₁ : S₃ ^ 2 * L₂ ^ 3 ≤ U₃ ^ 2 * L₂ ^ 3 :=
-      mul_le_mul_of_nonneg_right hS₃Usq (by positivity)
+      mul_le_mul_of_nonneg_right hS₃Usq (pow_nonneg (le_of_lt hL₂pos) 3)
     have hprod₂ : U₃ ^ 2 * L₂ ^ 3 ≤ U₃ ^ 2 * S₂ ^ 3 :=
-      mul_le_mul_of_nonneg_left hL₂Scube (by positivity)
+      mul_le_mul_of_nonneg_left hL₂Scube (sq_nonneg U₃)
     nlinarith [le_trans hprod₁ hprod₂]
   have hterm2Upper : L₄ / U₂ ^ 2 ≤ S₄ / S₂ ^ 2 := by
     apply (div_le_div_iff₀ (sq_pos_of_pos hU₂pos) (sq_pos_of_pos hS₂pos)).2
@@ -150,7 +135,7 @@ theorem phiPrimeSeriesModel_interval_bounds
     dsimp [S₂, S₃, S₄]
     unfold phiPrimeSeriesModel
     field_simp [ne_of_gt (trigammaSeries_pos hx)]
-    <;> ring
+    ring
   rw [hformula]
   constructor
   · have hneg :=
@@ -208,7 +193,7 @@ theorem phiSeriesModel_gap_ratio_le_interval_upper
   calc
     (phiSeriesModel (a + b) - phiSeriesModel b) / a =
         (phiSeriesModel (a + b) - phiSeriesModel b) / ((a + b) - b) := by
-          congr 1 <;> linarith [hden]
+          rw [hden]
     _ ≤ U := by simpa [U] using hslope
 
 /-- A strictly positive exact interval lower margin immediately yields
@@ -223,5 +208,7 @@ theorem phiPrimeSeriesModel_pos_of_interval_margin
   exact lt_of_lt_of_le hmargin
     (phiPrimeSeriesModel_interval_bounds hx₀ hx₀x hxx₁
       N₂ N₃ N₄ hN₂ hN₃ hN₄).1
+
+end
 
 end CurvatureFormalization

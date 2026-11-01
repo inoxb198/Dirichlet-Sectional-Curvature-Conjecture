@@ -53,12 +53,12 @@ def smallB4HighRecords : List SmallB4Record := [
 theorem smallB4LowRecords_boxes_eq :
     smallB4LowRecords.map SmallB4Record.box =
       cutCoverLeafBoxes ArchiveCertificateData.auxiliaryIB4CorrectedCover := by
-  decide
+  native_decide
 
 /-- Rational validity of all 11 records in `smallB4LowRecords`. -/
 theorem smallB4LowRecords_all_valid :
     ∀ r ∈ smallB4LowRecords, SmallB4Record.Valid r := by
-  decide
+  native_decide
 
 /-- Every leaf of `auxiliaryIB4CorrectedCover` (`[1/10, 100] × (0, 1/20]`) carries a
 sound `SmallB4ScalarLeaf` certificate. -/
@@ -75,12 +75,12 @@ theorem smallB4Low_all_leaves_certified :
 theorem smallB4HighRecords_boxes_eq :
     smallB4HighRecords.map SmallB4Record.box =
       cutCoverLeafBoxes ArchiveCertificateData.auxiliaryIB4PairingCover := by
-  decide
+  native_decide
 
 /-- Rational validity of all 18 records in `smallB4HighRecords`. -/
 theorem smallB4HighRecords_all_valid :
     ∀ r ∈ smallB4HighRecords, SmallB4Record.Valid r := by
-  decide
+  native_decide
 
 /-- Every leaf of `auxiliaryIB4PairingCover` (`[1/10, 100] × [1/20, 1/10]`) carries a
 sound `SmallB4ScalarLeaf` certificate. -/

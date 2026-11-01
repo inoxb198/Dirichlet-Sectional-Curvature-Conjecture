@@ -35,7 +35,17 @@ noncomputable def dirichletGraphTangentCoefficient {ι : Type*} [Fintype ι]
     {ι : Type*} [Fintype ι] [DecidableEq ι] (i : ι) :
     (∑ j, coordinateBasisVector i j) = 1 := by
   classical
-  simp [coordinateBasisVector, eq_comm]
+  have hcongr :
+      (∑ j, coordinateBasisVector i j) =
+      ∑ j, if j = i then (1 : ℝ) else 0 := by
+    apply Finset.sum_congr rfl
+    intro j _
+    by_cases hji : j = i
+    · subst hji; simp [coordinateBasisVector]
+    · have hij : i ≠ j := Ne.symm hji
+      simp [coordinateBasisVector, hji, hij]
+  rw [hcongr]
+  simp
 
 /-- Expanded formula for the normal coefficient. -/
 theorem dirichletGraphNormalCoefficient_formula
@@ -54,16 +64,15 @@ theorem dirichletGraphNormalCoefficient_formula
       (∑ i, W.1 i * (Real.sqrt (f (alpha i)) / Real.sqrt A)) =
           ∑ i, (W.1 i * Real.sqrt (f (alpha i))) / Real.sqrt A := by
         apply Finset.sum_congr rfl
-        intro i hi
+        intro i _
         field_simp [hrootA]
-        <;> ring
       _ = (∑ i, W.1 i * Real.sqrt (f (alpha i))) / Real.sqrt A := by
         rw [Finset.sum_div]
   unfold dirichletGraphNormalCoefficient lorentzianMinkowskiInner
     dirichletLorentzianNormal
   rw [hspace]
   field_simp [hrootA]
-  <;> ring
+  ring
 
 /-- Any ambient vector splits uniquely into the coordinate tangent frame and
 its timelike graph normal.  This proves the existence of the pointwise
@@ -121,7 +130,6 @@ theorem dirichlet_graph_vector_frame_normal_decomposition
         W.2 - (∑ i, W.1 i * Real.sqrt (f (alpha i))) / Real.sqrt F := by
     rw [hbeta]
     field_simp [hrootA, hrootF]
-    <;> ring
   have htimeRegroup :
       (∑ i, dirichletGraphTangentCoefficient f alpha A W i) / Real.sqrt F +
           beta * Real.sqrt F / Real.sqrt A =
@@ -130,7 +138,7 @@ theorem dirichlet_graph_vector_frame_normal_decomposition
     rw [hgammaSum]
     field_simp [hrootA, hrootF]
     rw [hsqA, hsqF, hAdef]
-    <;> ring
+    ring
   apply Prod.ext
   · funext i
     have hrootI : Real.sqrt (f (alpha i)) ≠ 0 :=
@@ -142,7 +150,19 @@ theorem dirichlet_graph_vector_frame_normal_decomposition
           (coordinateBasisVector k i / Real.sqrt (f (alpha i)))) =
             dirichletGraphTangentCoefficient f alpha A W i /
               Real.sqrt (f (alpha i)) := by
-      simp [coordinateBasisVector, eq_comm]
+      have hcongr :
+          (∑ k, dirichletGraphTangentCoefficient f alpha A W k *
+            (coordinateBasisVector k i / Real.sqrt (f (alpha i)))) =
+          ∑ k, if k = i then dirichletGraphTangentCoefficient f alpha A W i /
+            Real.sqrt (f (alpha i)) else 0 := by
+        apply Finset.sum_congr rfl
+        intro k _
+        by_cases hki : k = i
+        · subst hki; simp [coordinateBasisVector]
+        · have hik : i ≠ k := Ne.symm hki
+          simp [coordinateBasisVector, hki, hik]
+      rw [hcongr]
+      simp
     change W.1 i =
       (∑ k, dirichletGraphTangentCoefficient f alpha A W k *
         (coordinateBasisVector k i / Real.sqrt (f (alpha i)))) +
@@ -152,7 +172,7 @@ theorem dirichlet_graph_vector_frame_normal_decomposition
     dsimp [beta]
     field_simp [hrootI, hrootA]
     rw [hsqI]
-    <;> ring
+    ring
   · change W.2 =
       (∑ k, dirichletGraphTangentCoefficient f alpha A W k *
         ((∑ j, coordinateBasisVector k j) / Real.sqrt F)) +
@@ -167,7 +187,7 @@ theorem dirichlet_graph_vector_frame_normal_decomposition
             (1 / Real.sqrt F)) =
             ∑ k, dirichletGraphTangentCoefficient f alpha A W k / Real.sqrt F := by
               apply Finset.sum_congr rfl
-              intro k hk
+              intro k _
               simp [div_eq_mul_inv]
         _ = _ := by rw [Finset.sum_div]
     rw [htimeSum, htimeRegroup, hbetaTime]
@@ -216,6 +236,43 @@ theorem dirichlet_graph_second_variation_weingarten_decomposition
       (coordinateBasisVector i) (coordinateBasisVector j))
     hA hfCoord hfSum hAdef
 
+/-- Contracting a matrix against two coordinate basis vectors extracts the `(i, j)` entry. -/
+theorem sum_double_coordinateBasisVector
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (M : ι → ι → ℝ) (i j : ι) :
+    (∑ r, ∑ s, M r s * coordinateBasisVector i r * coordinateBasisVector j s) = M i j := by
+  classical
+  have hinner : ∀ r,
+      (∑ s, M r s * coordinateBasisVector i r * coordinateBasisVector j s) =
+      M r j * coordinateBasisVector i r := by
+    intro r
+    have hcongr :
+        (∑ s, M r s * coordinateBasisVector i r * coordinateBasisVector j s) =
+        ∑ s, if s = j then M r j * coordinateBasisVector i r else 0 := by
+      apply Finset.sum_congr rfl
+      intro s _
+      by_cases hsj : s = j
+      · subst hsj; simp [coordinateBasisVector]
+      · have hjs : j ≠ s := Ne.symm hsj
+        simp [coordinateBasisVector, hsj, hjs]
+    rw [hcongr]
+    simp
+  have houter :
+      (∑ r, M r j * coordinateBasisVector i r) = M i j := by
+    have hcongr :
+        (∑ r, M r j * coordinateBasisVector i r) =
+        ∑ r, if r = i then M i j else 0 := by
+      apply Finset.sum_congr rfl
+      intro r _
+      by_cases hri : r = i
+      · subst hri; simp [coordinateBasisVector]
+      · have hir : i ≠ r := Ne.symm hri
+        simp [coordinateBasisVector, hri, hir]
+    rw [hcongr]
+    simp
+  simp_rw [hinner]
+  exact houter
+
 /-- Under the derivative identity `chi''=-φ/(2 f^(3/2))`, the normal
 coefficient produced by the decomposition agrees with minus the explicit
 Dirichlet second-form entry.  The minus sign is forced by the timelike normal's
@@ -234,13 +291,15 @@ theorem dirichletGraphWeingartenSecondFormCoefficient_eq_neg_entry
   have hpair := dirichletLorentzianSecondFormEntry_is_normal_pairing
     f phi chiDD alpha (coordinateBasisVector i) (coordinateBasisVector j) A
     hA hfCoord hfSum hchiDD
+  have hsum := sum_double_coordinateBasisVector
+    (dirichletLorentzianSecondFormEntry f phi alpha A) i j
   have hpair' :
       dirichletLorentzianSecondFormEntry f phi alpha A i j =
         lorentzianMinkowskiInner
           (dirichletLorentzianSecondVariation chiDD alpha
             (coordinateBasisVector i) (coordinateBasisVector j))
           (dirichletLorentzianNormal f alpha A) := by
-    simpa [coordinateBasisVector, eq_comm] using hpair
+    rw [← hsum, hpair]
   unfold dirichletGraphWeingartenSecondFormCoefficient dirichletGraphNormalCoefficient
   rw [← hpair']
 

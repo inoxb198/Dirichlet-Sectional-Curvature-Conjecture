@@ -18,6 +18,8 @@ open Filter Finset Topology
 
 namespace BetaCurvature
 
+noncomputable section
+
 /-- Two-term Bernoulli tail polynomial for the reciprocal-square series. -/
 def squareEMMain (x : ℝ) : ℝ :=
   1 / x + 1 / (2 * x ^ 2) + 1 / (6 * x ^ 3) - 1 / (30 * x ^ 5)
@@ -47,7 +49,7 @@ theorem squareEMRemainder_formula {x : ℝ} (hx : 0 < x) :
   unfold squareEMRemainder squareEMMain
   have hx1 : x + 1 ≠ 0 := ne_of_gt (by linarith)
   field_simp [ne_of_gt hx, hx1]
-  <;> ring
+  ring
 
 /-- Closed rational expression for the square majorant gap minus its residual. -/
 theorem squareEMBound_gap_sub_remainder_formula {x : ℝ} (hx : 0 < x) :
@@ -57,7 +59,7 @@ theorem squareEMBound_gap_sub_remainder_formula {x : ℝ} (hx : 0 < x) :
   unfold squareEMBound squareEMRemainder squareEMMain
   have hx1 : x + 1 ≠ 0 := ne_of_gt (by linarith)
   field_simp [ne_of_gt hx, hx1]
-  <;> ring
+  ring
 
 /-- The square residual is strictly positive for every positive argument. -/
 theorem squareEMRemainder_pos {x : ℝ} (hx : 0 < x) :
@@ -83,7 +85,7 @@ theorem cubeEMRemainder_formula {x : ℝ} (hx : 0 < x) :
   unfold cubeEMRemainder cubeEMMain
   have hx1 : x + 1 ≠ 0 := ne_of_gt (by linarith)
   field_simp [ne_of_gt hx, hx1]
-  <;> ring
+  ring
 
 /-- Closed rational expression for the cube majorant gap minus its residual. -/
 theorem cubeEMBound_gap_sub_remainder_formula {x : ℝ} (hx : 0 < x) :
@@ -93,7 +95,7 @@ theorem cubeEMBound_gap_sub_remainder_formula {x : ℝ} (hx : 0 < x) :
   unfold cubeEMBound cubeEMRemainder cubeEMMain
   have hx1 : x + 1 ≠ 0 := ne_of_gt (by linarith)
   field_simp [ne_of_gt hx, hx1]
-  <;> ring
+  ring
 
 /-- The cube residual is strictly positive for every positive argument. -/
 theorem cubeEMRemainder_pos {x : ℝ} (hx : 0 < x) :
@@ -128,7 +130,7 @@ theorem reciprocalFourth_partial_le_series
     (∑ k ∈ Finset.range N, reciprocalFourthTerm x k) ≤ reciprocalFourthSeries x := by
   have hs := summable_reciprocalFourthTerm hx
   have hnonneg : ∀ k : ℕ, k ∉ Finset.range N → 0 ≤ reciprocalFourthTerm x k := by
-    intro k hk
+    intro k _hk
     unfold reciprocalFourthTerm
     positivity
   have hle := hs.sum_le_tsum (Finset.range N) hnonneg
@@ -153,7 +155,7 @@ theorem fourthEMRemainder_formula {x : ℝ} (hx : 0 < x) :
   unfold fourthEMRemainder fourthEMMain
   have hx1 : x + 1 ≠ 0 := ne_of_gt (by linarith)
   field_simp [ne_of_gt hx, hx1]
-  <;> ring
+  ring
 
 /-- Closed rational expression for the fourth-power majorant gap minus residual. -/
 theorem fourthEMBound_gap_sub_remainder_formula {x : ℝ} (hx : 0 < x) :
@@ -164,7 +166,7 @@ theorem fourthEMBound_gap_sub_remainder_formula {x : ℝ} (hx : 0 < x) :
   unfold fourthEMBound fourthEMRemainder fourthEMMain
   have hx1 : x + 1 ≠ 0 := ne_of_gt (by linarith)
   field_simp [ne_of_gt hx, hx1]
-  <;> ring
+  ring
 
 /-- The fourth-power residual is strictly positive. -/
 theorem fourthEMRemainder_pos {x : ℝ} (hx : 0 < x) :
@@ -201,7 +203,7 @@ theorem fourthEMMain_pos {x : ℝ} (hx : 1 ≤ x) : 0 < fourthEMMain x := by
   have hbase : 0 < 1 / (3 * x ^ 3) - 1 / (6 * x ^ 3) := by
     have heq : 1 / (3 * x ^ 3) - 1 / (6 * x ^ 3) = 1 / (6 * x ^ 3) := by
       field_simp [ne_of_gt (pow_pos hxpos 3)]
-      <;> ring
+      ring
     rw [heq]
     positivity
   have hmainbase : 0 < 1 / (3 * x ^ 3) - 1 / (6 * x ^ 7) := by linarith
@@ -222,7 +224,7 @@ theorem fourthEM_finite_tail_identity (x : ℝ) (M : ℕ) :
               fourthEMMain (x + (k : ℝ) + 1)) +
             fourthEMRemainder (x + (k : ℝ))) := by
           apply Finset.sum_congr rfl
-          intro k hk
+          intro k _hk
           unfold reciprocalFourthTerm fourthEMRemainder
           ring
     _ = (∑ k ∈ Finset.range M,
@@ -240,7 +242,7 @@ theorem fourthEM_finite_tail_identity (x : ℝ) (M : ℕ) :
 theorem fourthEM_remainder_sum_nonneg {x : ℝ} (hx : 0 < x) (M : ℕ) :
     0 ≤ ∑ k ∈ Finset.range M, fourthEMRemainder (x + (k : ℝ)) := by
   apply Finset.sum_nonneg
-  intro k hk
+  intro k _hk
   exact le_of_lt (fourthEMRemainder_pos (by positivity : 0 < x + (k : ℝ)))
 
 /-- The fourth-power residual sum is bounded by the telescoping majorant gap. -/
@@ -252,7 +254,7 @@ theorem fourthEM_remainder_sum_le {x : ℝ} (hx : 0 < x) (M : ℕ) :
         ∑ k ∈ Finset.range M,
           (fourthEMBound (x + (k : ℝ)) - fourthEMBound (x + (k : ℝ) + 1)) := by
           apply Finset.sum_le_sum
-          intro k hk
+          intro k _hk
           exact fourthEMRemainder_le_bound_gap (by positivity : 0 < x + (k : ℝ))
     _ = fourthEMBound x - fourthEMBound (x + (M : ℝ)) := by
           have htel := sum_range_sub_shift
@@ -260,7 +262,7 @@ theorem fourthEM_remainder_sum_le {x : ℝ} (hx : 0 < x) (M : ℕ) :
           simpa [Nat.cast_succ, add_assoc] using htel
 
 /-- The fourth-power main tail tends to zero along integer shifts. -/
-private theorem tendsto_fourthEMMain_atTop {x : ℝ} (hx : 0 < x) :
+private theorem tendsto_fourthEMMain_atTop {x : ℝ} (_hx : 0 < x) :
     Tendsto (fun n : ℕ => fourthEMMain (x + (n : ℝ))) atTop (𝓝 0) := by
   have hbase : Tendsto (fun n : ℕ => x + (n : ℝ)) atTop atTop :=
     tendsto_natCast_atTop_atTop.const_add x
@@ -282,15 +284,22 @@ private theorem tendsto_fourthEMMain_atTop {x : ℝ} (hx : 0 < x) :
     simpa using tendsto_const_nhds.mul h5
   have hterm7 : Tendsto (fun n : ℕ => (1 / 6 : ℝ) * (x + (n : ℝ))⁻¹ ^ 7) atTop (𝓝 0) := by
     simpa using tendsto_const_nhds.mul h7
-  have hsum := ((hterm3.add hterm4).add hterm5).sub hterm7
-  convert hsum using 1 <;> simp [fourthEMMain, one_div, inv_pow]
+  have hsum : Tendsto
+      (fun n : ℕ => (1 / 3 : ℝ) * (x + (n : ℝ))⁻¹ ^ 3 +
+        (1 / 2 : ℝ) * (x + (n : ℝ))⁻¹ ^ 4 +
+        (1 / 3 : ℝ) * (x + (n : ℝ))⁻¹ ^ 5 -
+        (1 / 6 : ℝ) * (x + (n : ℝ))⁻¹ ^ 7)
+      atTop (𝓝 0) := by
+    simpa using ((hterm3.add hterm4).add hterm5).sub hterm7
+  refine hsum.congr (fun n => ?_)
+  simp only [fourthEMMain, one_div, mul_inv_rev, inv_pow]
+  ring
 
 /-- Sharp two-sided tail enclosure for the positive reciprocal-fourth series. -/
 theorem reciprocalFourthSeries_EM_enclosure {x : ℝ} (hx : 1 ≤ x) :
     fourthEMMain x ≤ reciprocalFourthSeries x ∧
       reciprocalFourthSeries x ≤ fourthEMMain x + fourthEMBound x := by
   have hxpos : 0 < x := lt_of_lt_of_le zero_lt_one hx
-  have hsum : Summable (reciprocalFourthTerm x) := summable_reciprocalFourthTerm hxpos
   have hpartialLower : ∀ M : ℕ,
       fourthEMMain x - fourthEMMain (x + (M : ℝ)) ≤
         (∑ k ∈ Finset.range M, reciprocalFourthTerm x k) := by
@@ -372,7 +381,7 @@ theorem squareEMMain_pos {x : ℝ} (hx : 1 ≤ x) : 0 < squareEMMain x := by
   have hbase : 0 < 1 / x - 1 / (30 * x) := by
     have heq : 1 / x - 1 / (30 * x) = 29 / (30 * x) := by
       field_simp [ne_of_gt hxpos]
-      <;> ring
+      ring
     rw [heq]
     positivity
   have hmainbase : 0 < 1 / x - 1 / (30 * x ^ 5) := by linarith
@@ -397,7 +406,7 @@ theorem cubeEMMain_pos {x : ℝ} (hx : 1 ≤ x) : 0 < cubeEMMain x := by
   have hbase : 0 < 1 / (2 * x ^ 2) - 1 / (12 * x ^ 2) := by
     have heq : 1 / (2 * x ^ 2) - 1 / (12 * x ^ 2) = 5 / (12 * x ^ 2) := by
       field_simp [ne_of_gt (sq_pos_of_pos hxpos)]
-      <;> ring
+      ring
     rw [heq]
     positivity
   have hmainbase : 0 < 1 / (2 * x ^ 2) - 1 / (12 * x ^ 6) := by linarith
@@ -418,7 +427,7 @@ theorem squareEM_finite_tail_identity (x : ℝ) (M : ℕ) :
               squareEMMain (x + (k : ℝ) + 1)) +
             squareEMRemainder (x + (k : ℝ))) := by
           apply Finset.sum_congr rfl
-          intro k hk
+          intro k _hk
           unfold reciprocalSquareTerm squareEMRemainder
           ring
     _ = (∑ k ∈ Finset.range M,
@@ -444,7 +453,7 @@ theorem cubeEM_finite_tail_identity (x : ℝ) (M : ℕ) :
               cubeEMMain (x + (k : ℝ) + 1)) +
             cubeEMRemainder (x + (k : ℝ))) := by
           apply Finset.sum_congr rfl
-          intro k hk
+          intro k _hk
           unfold reciprocalCubeTerm cubeEMRemainder
           ring
     _ = (∑ k ∈ Finset.range M,
@@ -462,7 +471,7 @@ theorem cubeEM_finite_tail_identity (x : ℝ) (M : ℕ) :
 theorem squareEM_remainder_sum_nonneg {x : ℝ} (hx : 0 < x) (M : ℕ) :
     0 ≤ ∑ k ∈ Finset.range M, squareEMRemainder (x + (k : ℝ)) := by
   apply Finset.sum_nonneg
-  intro k hk
+  intro k _hk
   exact le_of_lt (squareEMRemainder_pos (by positivity : 0 < x + (k : ℝ)))
 
 /-- The square residual sum is bounded by the telescoping majorant gap. -/
@@ -474,7 +483,7 @@ theorem squareEM_remainder_sum_le {x : ℝ} (hx : 0 < x) (M : ℕ) :
         ∑ k ∈ Finset.range M,
           (squareEMBound (x + (k : ℝ)) - squareEMBound (x + (k : ℝ) + 1)) := by
           apply Finset.sum_le_sum
-          intro k hk
+          intro k _hk
           exact squareEMRemainder_le_bound_gap (by positivity : 0 < x + (k : ℝ))
     _ = squareEMBound x - squareEMBound (x + (M : ℝ)) := by
       have htel := sum_range_sub_shift
@@ -485,7 +494,7 @@ theorem squareEM_remainder_sum_le {x : ℝ} (hx : 0 < x) (M : ℕ) :
 theorem cubeEM_remainder_sum_nonneg {x : ℝ} (hx : 0 < x) (M : ℕ) :
     0 ≤ ∑ k ∈ Finset.range M, cubeEMRemainder (x + (k : ℝ)) := by
   apply Finset.sum_nonneg
-  intro k hk
+  intro k _hk
   exact le_of_lt (cubeEMRemainder_pos (by positivity : 0 < x + (k : ℝ)))
 
 /-- The cube residual sum is bounded by its telescoping majorant gap. -/
@@ -497,14 +506,14 @@ theorem cubeEM_remainder_sum_le {x : ℝ} (hx : 0 < x) (M : ℕ) :
         ∑ k ∈ Finset.range M,
           (cubeEMBound (x + (k : ℝ)) - cubeEMBound (x + (k : ℝ) + 1)) := by
           apply Finset.sum_le_sum
-          intro k hk
+          intro k _hk
           exact cubeEMRemainder_le_bound_gap (by positivity : 0 < x + (k : ℝ))
     _ = cubeEMBound x - cubeEMBound (x + (M : ℝ)) := by
       have htel := sum_range_sub_shift
         (fun k : ℕ => cubeEMBound (x + (k : ℝ))) M
       simpa [Nat.cast_succ, add_assoc] using htel
 
-private theorem tendsto_squareEMMain_atTop {x : ℝ} (hx : 0 < x) :
+private theorem tendsto_squareEMMain_atTop {x : ℝ} (_hx : 0 < x) :
     Tendsto (fun n : ℕ => squareEMMain (x + (n : ℝ))) atTop (𝓝 0) := by
   have hbase : Tendsto (fun n : ℕ => x + (n : ℝ)) atTop atTop := by
     simpa [add_comm] using (tendsto_natCast_atTop_atTop.const_add x)
@@ -533,9 +542,11 @@ private theorem tendsto_squareEMMain_atTop {x : ℝ} (hx : 0 < x) :
       simpa using tendsto_const_nhds.mul h5
     have hsum := ((hinv.add hterm2).add hterm3).sub hterm5
     simpa using hsum
-  convert ht using 1 <;> simp [squareEMMain, one_div, inv_pow]
+  refine ht.congr (fun n => ?_)
+  simp only [squareEMMain, one_div, mul_inv_rev, inv_pow]
+  ring
 
-private theorem tendsto_cubeEMMain_atTop {x : ℝ} (hx : 0 < x) :
+private theorem tendsto_cubeEMMain_atTop {x : ℝ} (_hx : 0 < x) :
     Tendsto (fun n : ℕ => cubeEMMain (x + (n : ℝ))) atTop (𝓝 0) := by
   have hbase : Tendsto (fun n : ℕ => x + (n : ℝ)) atTop atTop := by
     simpa [add_comm] using (tendsto_natCast_atTop_atTop.const_add x)
@@ -561,15 +572,22 @@ private theorem tendsto_cubeEMMain_atTop {x : ℝ} (hx : 0 < x) :
   have hterm6 : Tendsto
       (fun n : ℕ => (1 / 12 : ℝ) * (x + (n : ℝ))⁻¹ ^ 6) atTop (𝓝 0) := by
     simpa using tendsto_const_nhds.mul h6
-  have hsum := ((hterm2.add hterm3).add hterm4).sub hterm6
-  convert hsum using 1 <;> simp [cubeEMMain, one_div, inv_pow]
+  have hsum : Tendsto
+      (fun n : ℕ => (1 / 2 : ℝ) * (x + (n : ℝ))⁻¹ ^ 2 +
+        (1 / 2 : ℝ) * (x + (n : ℝ))⁻¹ ^ 3 +
+        (1 / 4 : ℝ) * (x + (n : ℝ))⁻¹ ^ 4 -
+        (1 / 12 : ℝ) * (x + (n : ℝ))⁻¹ ^ 6)
+      atTop (𝓝 0) := by
+    simpa using ((hterm2.add hterm3).add hterm4).sub hterm6
+  refine hsum.congr (fun n => ?_)
+  simp only [cubeEMMain, one_div, mul_inv_rev, inv_pow]
+  ring
 
 /-- Sharp two-sided tail enclosure for the positive reciprocal-square series. -/
 theorem trigammaSeries_EM_enclosure {x : ℝ} (hx : 1 ≤ x) :
     squareEMMain x ≤ trigammaSeries x ∧
       trigammaSeries x ≤ squareEMMain x + squareEMBound x := by
   have hxpos : 0 < x := lt_of_lt_of_le zero_lt_one hx
-  have hsum : Summable (reciprocalSquareTerm x) := summable_reciprocalSquareTerm hxpos
   have hpartialLower : ∀ M : ℕ,
       squareEMMain x - squareEMMain (x + (M : ℝ)) ≤
         (∑ k ∈ Finset.range M, reciprocalSquareTerm x k) := by
@@ -613,7 +631,6 @@ theorem reciprocalCubeSeries_EM_enclosure {x : ℝ} (hx : 1 ≤ x) :
     cubeEMMain x ≤ reciprocalCubeSeries x ∧
       reciprocalCubeSeries x ≤ cubeEMMain x + cubeEMBound x := by
   have hxpos : 0 < x := lt_of_lt_of_le zero_lt_one hx
-  have hsum : Summable (reciprocalCubeTerm x) := summable_reciprocalCubeTerm hxpos
   have hpartialLower : ∀ M : ℕ,
       cubeEMMain x - cubeEMMain (x + (M : ℝ)) ≤
         (∑ k ∈ Finset.range M, reciprocalCubeTerm x k) := by
@@ -701,5 +718,7 @@ theorem reciprocalCubeSeries_partial_EM_enclosure
   constructor
   · exact add_le_add_left htail.1 _
   · exact add_le_add_left htail.2 _
+
+end
 
 end BetaCurvature

@@ -20,6 +20,8 @@ claim about an independently imported Mathlib `trigamma` declaration.
 
 namespace BetaCurvature
 
+noncomputable section
+
 /-- The reciprocal-trigamma function model `f = 1/S₂`. -/
 noncomputable def fSeriesModel (x : ℝ) : ℝ := reciprocalTrigammaSeries x
 
@@ -98,7 +100,7 @@ theorem reciprocalCubeSeries_enclosure_on_interval
   have hx : 0 < x := lt_of_lt_of_le hx₀ hx₀x
   have hLowerTerm : ∀ k ∈ Finset.range N,
       reciprocalCubeTerm x₁ k ≤ reciprocalCubeTerm x k := by
-    intro k hk
+    intro k _hk
     exact reciprocalCubeTerm_antitone hx hxx₁ k
   have hLowerSum : cubeSeriesPartial x₁ N ≤
       ∑ k ∈ Finset.range N, reciprocalCubeTerm x k := by
@@ -109,7 +111,7 @@ theorem reciprocalCubeSeries_enclosure_on_interval
   have hUpperPartial :
       (∑ k ∈ Finset.range N, reciprocalCubeTerm x k) ≤ cubeSeriesPartial x₀ N := by
     apply Finset.sum_le_sum
-    intro k hk
+    intro k _hk
     exact reciprocalCubeTerm_antitone hx₀ hx₀x k
   have hleft : 0 < x₀ + (N : ℝ) - 1 := by
     have hNcast : (1 : ℝ) ≤ (N : ℝ) := by
@@ -204,7 +206,7 @@ theorem squareSeriesEMLowerAt_pos {x : ℝ} (hx : 0 < x) (N : ℕ) (hN : 0 < N) 
   have hmain := squareEMMain_pos htail
   have hsum : 0 ≤ ∑ k ∈ Finset.range N, reciprocalSquareTerm x k := by
     apply Finset.sum_nonneg
-    intro k hk
+    intro k _hk
     unfold reciprocalSquareTerm
     positivity
   linarith
@@ -215,6 +217,7 @@ theorem squareSeriesEMUpperAt_pos {x : ℝ} (hx : 0 < x) (N : ℕ) (hN : 0 < N) 
   unfold squareSeriesEMUpperAt
   have hlo := squareSeriesEMLowerAt_pos hx N hN
   have hbound : 0 ≤ squareEMBound (x + (N : ℝ)) := by positivity
+  unfold squareSeriesEMLowerAt at hlo
   linarith
 
 /-- Strict positivity of the sharp signed-tail lower enclosure for S₃. -/
@@ -227,7 +230,7 @@ theorem cubeSeriesEMLowerAt_pos {x : ℝ} (hx : 0 < x) (N : ℕ) (hN : 0 < N) :
   have hmain := cubeEMMain_pos htail
   have hsum : 0 ≤ ∑ k ∈ Finset.range N, reciprocalCubeTerm x k := by
     apply Finset.sum_nonneg
-    intro k hk
+    intro k _hk
     unfold reciprocalCubeTerm
     positivity
   linarith
@@ -238,6 +241,7 @@ theorem cubeSeriesEMUpperAt_pos {x : ℝ} (hx : 0 < x) (N : ℕ) (hN : 0 < N) :
   unfold cubeSeriesEMUpperAt
   have hlo := cubeSeriesEMLowerAt_pos hx N hN
   have hbound : 0 ≤ cubeEMBound (x + (N : ℝ)) := by positivity
+  unfold cubeSeriesEMLowerAt at hlo
   linarith
 
 /-- Positivity of the reciprocal-cube series model. -/
@@ -249,7 +253,7 @@ theorem reciprocalCubeSeries_pos_model {x : ℝ} (hx : 0 < x) :
     positivity
   have hle : reciprocalCubeTerm x 0 ≤ ∑' k : ℕ, reciprocalCubeTerm x k := by
     have hsum := hs.sum_le_tsum ({0} : Finset ℕ) (by
-      intro k hk
+      intro k _hk
       unfold reciprocalCubeTerm
       positivity)
     simpa using hsum
@@ -337,7 +341,7 @@ theorem series_model_enclosure_on_interval
       positivity
     have hsingle := Finset.single_le_sum
       (s := Finset.range N₂) (f := fun k : ℕ => reciprocalSquareTerm x₁ k)
-      (fun k hk => by unfold reciprocalSquareTerm; positivity) hmem
+      (fun k _hk => by unfold reciprocalSquareTerm; positivity) hmem
     exact lt_of_lt_of_le hterm (by simpa [squareSeriesPartial] using hsingle)
   have hS₂hi : 0 < squareSeriesUpperAt x₀ N₂ := by
     unfold squareSeriesUpperAt squareSeriesPartial
@@ -346,19 +350,19 @@ theorem series_model_enclosure_on_interval
     have hden : 0 < x₀ + (N₂ : ℝ) - 1 := by linarith
     have hsum : 0 ≤ ∑ k ∈ Finset.range N₂, reciprocalSquareTerm x₀ k := by
       apply Finset.sum_nonneg
-      intro k hk
+      intro k _hk
       unfold reciprocalSquareTerm
       positivity
     have htail : 0 < 1 / (x₀ + (N₂ : ℝ) - 1) := by positivity
     exact add_pos_of_nonneg_of_pos hsum htail
-  have hS₃lo : 0 < cubeSeriesPartial x₁ N₃ := by
+  have _hS₃lo : 0 < cubeSeriesPartial x₁ N₃ := by
     have hmem : 0 ∈ Finset.range N₃ := Finset.mem_range.mpr hN₃
     have hterm : 0 < reciprocalCubeTerm x₁ 0 := by
       unfold reciprocalCubeTerm
       positivity
     have hsingle := Finset.single_le_sum
       (s := Finset.range N₃) (f := fun k : ℕ => reciprocalCubeTerm x₁ k)
-      (fun k hk => by unfold reciprocalCubeTerm; positivity) hmem
+      (fun k _hk => by unfold reciprocalCubeTerm; positivity) hmem
     exact lt_of_lt_of_le hterm (by simpa [cubeSeriesPartial] using hsingle)
   have hS₃hi : 0 < cubeSeriesUpperAt x₀ N₃ := by
     unfold cubeSeriesUpperAt cubeSeriesPartial
@@ -367,7 +371,7 @@ theorem series_model_enclosure_on_interval
     have hden : 0 < x₀ + (N₃ : ℝ) - 1 := by linarith
     have hsum : 0 ≤ ∑ k ∈ Finset.range N₃, reciprocalCubeTerm x₀ k := by
       apply Finset.sum_nonneg
-      intro k hk
+      intro k _hk
       unfold reciprocalCubeTerm
       positivity
     have htail : 0 < 1 / (x₀ + (N₃ : ℝ) - 1) ^ 2 := by positivity
@@ -425,14 +429,9 @@ theorem series_model_enclosure_on_interval
   exact ⟨hS₂lo', hS₂hi', hS₃lo', hS₃hi', hfLo, hfHi, hphiLo, hphiHi⟩
 
 
-/-- Same interval enclosure with sharp signed Euler--Maclaurin tail bounds. -/
 /--
 A simultaneous enclosure for S₂, S₃, `f=1/S₂`, and `φ=2 S₃/S₂²` on a
-positive interval.  The four endpoint approximations are finite rational sums
-when the endpoints are rational and the truncation lengths are natural numbers.
-This is a proof-producing alternative to relying on floating-point endpoint
-samples; callers still have to choose truncations whose resulting rational
-corner margin is positive.
+positive interval with sharp signed Euler--Maclaurin tail bounds.
 -/
 theorem series_model_EM_enclosure_on_interval
     {x₀ x x₁ : ℝ} (hx₀ : 0 < x₀) (hx₀x : x₀ ≤ x) (hxx₁ : x ≤ x₁)
@@ -454,7 +453,7 @@ theorem series_model_EM_enclosure_on_interval
     squareSeriesEMLowerAt_pos (lt_of_lt_of_le hx₀ (le_trans hx₀x hxx₁)) N₂ hN₂
   have hS₂hi : 0 < squareSeriesEMUpperAt x₀ N₂ :=
     squareSeriesEMUpperAt_pos hx₀ N₂ hN₂
-  have hS₃lo : 0 < cubeSeriesEMLowerAt x₁ N₃ :=
+  have _hS₃lo : 0 < cubeSeriesEMLowerAt x₁ N₃ :=
     cubeSeriesEMLowerAt_pos (lt_of_lt_of_le hx₀ (le_trans hx₀x hxx₁)) N₃ hN₃
   have hS₃hi : 0 < cubeSeriesEMUpperAt x₀ N₃ :=
     cubeSeriesEMUpperAt_pos hx₀ N₃ hN₃
@@ -521,7 +520,7 @@ theorem fourthSeriesEMLowerAt_pos {x : ℝ} (hx : 0 < x) (N : ℕ) (hN : 0 < N) 
   have hmain := fourthEMMain_pos htail
   have hsum : 0 ≤ ∑ k ∈ Finset.range N, reciprocalFourthTerm x k := by
     apply Finset.sum_nonneg
-    intro k hk
+    intro k _hk
     unfold reciprocalFourthTerm
     positivity
   linarith
@@ -532,6 +531,7 @@ theorem fourthSeriesEMUpperAt_pos {x : ℝ} (hx : 0 < x) (N : ℕ) (hN : 0 < N) 
   unfold fourthSeriesEMUpperAt
   have hlo := fourthSeriesEMLowerAt_pos hx N hN
   have hbound : 0 ≤ fourthEMBound (x + (N : ℝ)) := by positivity
+  unfold fourthSeriesEMLowerAt at hlo
   linarith
 
 /-- The reciprocal-fourth-power series decreases on the positive half-line. -/
@@ -571,7 +571,7 @@ theorem reciprocalFourthSeries_EM_enclosure_on_interval
       (∑ k ∈ Finset.range N, reciprocalFourthTerm x k) ≤
         ∑ k ∈ Finset.range N, reciprocalFourthTerm x₀ k := by
     apply Finset.sum_le_sum
-    intro k hk
+    intro k _hk
     exact reciprocalFourthTerm_antitone hx₀ hx₀x k
   have htailMono : reciprocalFourthSeries (x + (N : ℝ)) ≤
       reciprocalFourthSeries (x₀ + (N : ℝ)) := by
@@ -583,7 +583,8 @@ theorem reciprocalFourthSeries_EM_enclosure_on_interval
   constructor
   · dsimp [fourthSeriesEMLowerAt, fourthSeriesPartial] at hlowerPoint ⊢
     exact le_trans hlowerPoint.1 hmonoLower
-  · calc
+  · dsimp [fourthSeriesEMUpperAt, fourthSeriesPartial]
+    calc
       reciprocalFourthSeries x =
           (∑ k ∈ Finset.range N, reciprocalFourthTerm x k) +
             reciprocalFourthSeries (x + (N : ℝ)) := hsplit.symm
@@ -607,7 +608,7 @@ theorem trigammaSeries_le_inv_sq_add_two {x : ℝ} (hx : 0 < x) :
   have hpartial :
       (∑ k ∈ Finset.range 2, reciprocalSquareTerm x k) =
         1 / x ^ 2 + 1 / (x + 1) ^ 2 := by
-    norm_num [reciprocalSquareTerm]
+    simp [Finset.sum_range_succ, reciprocalSquareTerm]
   have hfirst : reciprocalSquareTerm x 1 ≤ 1 := by
     unfold reciprocalSquareTerm
     apply (div_le_iff₀ (by positivity : 0 < (x + 1) ^ 2)).2
@@ -620,12 +621,14 @@ theorem trigammaSeries_le_inv_sq_add_two {x : ℝ} (hx : 0 < x) :
     norm_num [squareEMMain, squareEMBound]
   have htail : trigammaSeries (x + 2) < 1 :=
     lt_of_le_of_lt (le_trans hmono hEM.2) hEMnum
+  unfold reciprocalSquareTerm at hfirst
+  norm_num at hfirst
   calc
     trigammaSeries x =
         (∑ k ∈ Finset.range 2, reciprocalSquareTerm x k) +
           trigammaSeries (x + 2) := hdecomp.symm
     _ = (1 / x ^ 2 + 1 / (x + 1) ^ 2) + trigammaSeries (x + 2) := by rw [hpartial]
-    _ ≤ 1 / x ^ 2 + 1 + 1 := by nlinarith [hfirst, htail.le]
+    _ ≤ 1 / x ^ 2 + 1 + 1 := by linarith [hfirst, htail.le]
     _ = 1 / x ^ 2 + 2 := by ring
 
 /-- Elementary global tail bound for S₄: after the zeroth term the total is < 2. -/
@@ -642,11 +645,13 @@ theorem reciprocalFourthSeries_le_inv_fourth_add_two {x : ℝ} (hx : 0 < x) :
   have hpartial :
       (∑ k ∈ Finset.range 2, reciprocalFourthTerm x k) =
         1 / x ^ 4 + 1 / (x + 1) ^ 4 := by
-    norm_num [reciprocalFourthTerm]
+    simp [Finset.sum_range_succ, reciprocalFourthTerm]
   have hfirst : reciprocalFourthTerm x 1 ≤ 1 := by
     unfold reciprocalFourthTerm
     apply (div_le_iff₀ (by positivity : 0 < (x + 1) ^ 4)).2
-    nlinarith [hx]
+    have hx1 : 1 ≤ x + 1 := by linarith
+    have := one_le_pow₀ (n := 4) hx1
+    linarith
   have hmono : reciprocalFourthSeries (x + 2) ≤ reciprocalFourthSeries 2 := by
     apply reciprocalFourthSeries_antitone (by norm_num : (0 : ℝ) < 2)
     linarith
@@ -655,12 +660,14 @@ theorem reciprocalFourthSeries_le_inv_fourth_add_two {x : ℝ} (hx : 0 < x) :
     norm_num [fourthEMMain, fourthEMBound]
   have htail : reciprocalFourthSeries (x + 2) < 1 :=
     lt_of_le_of_lt (le_trans hmono hEM.2) hEMnum
+  unfold reciprocalFourthTerm at hfirst
+  norm_num at hfirst
   calc
     reciprocalFourthSeries x =
         (∑ k ∈ Finset.range 2, reciprocalFourthTerm x k) +
           reciprocalFourthSeries (x + 2) := hdecomp.symm
     _ = (1 / x ^ 4 + 1 / (x + 1) ^ 4) + reciprocalFourthSeries (x + 2) := by rw [hpartial]
-    _ ≤ 1 / x ^ 4 + 1 + 1 := by nlinarith [hfirst, htail.le]
+    _ ≤ 1 / x ^ 4 + 1 + 1 := by linarith [hfirst, htail.le]
     _ = 1 / x ^ 4 + 2 := by ring
 
 /-- The reciprocal-power derivative numerator used to prove `φ' > 0`. -/
@@ -671,18 +678,16 @@ def phiPrimeLargePolynomial (x : ℝ) : ℝ :=
 /-- For x≥2 the exact polynomial arising from signed tail bounds is positive. -/
 theorem phiPrimeLargePolynomial_pos {x : ℝ} (hx : 2 ≤ x) :
     0 < phiPrimeLargePolynomial x := by
-  let y : ℝ := x - 2
-  have hy : 0 ≤ y := by dsimp [y]; linarith
-  have hxrep : x = y + 2 := by dsimp [y]; ring
+  have hy : 0 ≤ x - 2 := by linarith
   have hexpand :
-      105 * (y + 2) ^ 10 + 315 * (y + 2) ^ 9 + 357 * (y + 2) ^ 8 -
-        42 * (y + 2) ^ 7 - 933 * (y + 2) ^ 6 - 465 * (y + 2) ^ 5 -
-        156 * (y + 2) ^ 4 + 43 * (y + 2) ^ 2 - 20 =
-      105 * y ^ 10 + 2415 * y ^ 9 + 24927 * y ^ 8 + 151830 * y ^ 7 +
-        602943 * y ^ 6 + 1626507 * y ^ 5 + 3008574 * y ^ 4 +
-        3753336 * y ^ 3 + 3007819 * y ^ 2 + 1388956 * y + 277880 := by ring
-  unfold phiPrimeLargePolynomial
-  rw [hxrep, hexpand]
+      phiPrimeLargePolynomial x =
+      105 * (x - 2) ^ 10 + 2415 * (x - 2) ^ 9 + 24927 * (x - 2) ^ 8 +
+        151830 * (x - 2) ^ 7 + 602943 * (x - 2) ^ 6 + 1626507 * (x - 2) ^ 5 +
+        3008574 * (x - 2) ^ 4 + 3753336 * (x - 2) ^ 3 + 3007819 * (x - 2) ^ 2 +
+        1388956 * (x - 2) + 277880 := by
+    unfold phiPrimeLargePolynomial
+    ring
+  rw [hexpand]
   positivity
 
 /-- The large-x signed-tail lower expression is exactly a rational polynomial. -/
@@ -696,7 +701,7 @@ theorem phiPrimeAsymptoticLower_eq_polynomial {x : ℝ} (hx : 0 < x) :
   unfold phiPrimeAsymptoticLower phiPrimeLargePolynomial
     cubeEMMain squareEMMain squareEMBound fourthEMMain fourthEMBound
   field_simp [ne_of_gt hx]
-  <;> ring
+  ring
 
 theorem phiPrimeAsymptoticLower_pos {x : ℝ} (hx : 2 ≤ x) :
     0 < phiPrimeAsymptoticLower x := by
@@ -718,7 +723,7 @@ theorem phiPrimeSeriesModel_pos_large {x : ℝ} (hx : 2 ≤ x) :
     unfold reciprocalFourthSeries
     have hterm : 0 < reciprocalFourthTerm x 0 := by unfold reciprocalFourthTerm; positivity
     have hle := (summable_reciprocalFourthTerm (lt_of_lt_of_le (by norm_num) hx)).sum_le_tsum
-      ({0} : Finset ℕ) (by intro k hk; unfold reciprocalFourthTerm; positivity)
+      ({0} : Finset ℕ) (by intro k _hk; unfold reciprocalFourthTerm; positivity)
     exact lt_of_lt_of_le hterm (by simpa [reciprocalFourthSeries] using hle)
   have hS₃loPos : 0 < cubeEMMain x := cubeEMMain_pos hx1
   have hS₂up : trigammaSeries x ≤ squareEMMain x + squareEMBound x := h₂.2
@@ -742,7 +747,6 @@ theorem phiPrimeSeriesModel_pos_large {x : ℝ} (hx : 2 ≤ x) :
   have hnum : 0 < 8 * (reciprocalCubeSeries x) ^ 2 -
       6 * trigammaSeries x * reciprocalFourthSeries x := by
     have hmargin := phiPrimeAsymptoticLower_pos hx
-    have heq := phiPrimeAsymptoticLower_eq_polynomial (lt_of_lt_of_le (by norm_num) hx)
     unfold phiPrimeAsymptoticLower at hmargin
     nlinarith [hmargin, hS₃sq, hprod]
   have hEq : phiPrimeSeriesModel x =
@@ -751,7 +755,7 @@ theorem phiPrimeSeriesModel_pos_large {x : ℝ} (hx : 2 ≤ x) :
           (trigammaSeries x) ^ 3 := by
     unfold phiPrimeSeriesModel
     field_simp [ne_of_gt hS₂pos]
-    <;> ring
+    ring
   rw [hEq]
   exact div_pos hnum (pow_pos hS₂pos 3)
 
@@ -769,7 +773,7 @@ theorem phiPrimeSeriesModel_pos_small {x : ℝ} (hx : 0 < x) (hsmall : x ≤ 1 /
     unfold reciprocalFourthSeries
     have hterm : 0 < reciprocalFourthTerm x 0 := by unfold reciprocalFourthTerm; positivity
     have hle := (summable_reciprocalFourthTerm hx).sum_le_tsum
-      ({0} : Finset ℕ) (by intro k hk; unfold reciprocalFourthTerm; positivity)
+      ({0} : Finset ℕ) (by intro k _hk; unfold reciprocalFourthTerm; positivity)
     exact lt_of_lt_of_le hterm (by simpa [reciprocalFourthSeries] using hle)
   have hS₃sq : (1 / x ^ 3) ^ 2 ≤ (reciprocalCubeSeries x) ^ 2 := by
     nlinarith [mul_nonneg (sub_nonneg.mpr hS₃lo)
@@ -800,7 +804,7 @@ theorem phiPrimeSeriesModel_pos_small {x : ℝ} (hx : 0 < x) (hsmall : x ≤ 1 /
         8 * (1 / x ^ 3) ^ 2 - 6 * (1 / x ^ 2 + 2) * (1 / x ^ 4 + 2) =
           (2 - 12 * x ^ 2 - 12 * x ^ 4 - 24 * x ^ 6) / x ^ 6 := by
       field_simp [ne_of_gt hx]
-      <;> ring
+      ring
     rw [heq]
     exact div_pos hpoly hx6pos
   have hnum : 0 < 8 * (reciprocalCubeSeries x) ^ 2 -
@@ -812,7 +816,7 @@ theorem phiPrimeSeriesModel_pos_small {x : ℝ} (hx : 0 < x) (hsmall : x ≤ 1 /
           (trigammaSeries x) ^ 3 := by
     unfold phiPrimeSeriesModel
     field_simp [ne_of_gt hS₂pos]
-    <;> ring
+    ring
   rw [hEq]
   exact div_pos hnum (pow_pos hS₂pos 3)
 
@@ -834,7 +838,7 @@ theorem phiPrimeNumeratorEMLower_le
   have hS₂up : trigammaSeries x ≤ squareSeriesEMUpperAt x₀ N₂ := h₂.2
   have hS₃lo : cubeSeriesEMLowerAt x₁ N₃ ≤ reciprocalCubeSeries x := h₃.1
   have hS₄up : reciprocalFourthSeries x ≤ fourthSeriesEMUpperAt x₀ N₄ := h₄.2
-  have hS₂pos : 0 < trigammaSeries x := trigammaSeries_pos (lt_of_lt_of_le hx₀ hx₀x)
+  have _hS₂pos : 0 < trigammaSeries x := trigammaSeries_pos (lt_of_lt_of_le hx₀ hx₀x)
   have hS₃loPos : 0 < cubeSeriesEMLowerAt x₁ N₃ :=
     cubeSeriesEMLowerAt_pos (lt_of_lt_of_le hx₀ (le_trans hx₀x hxx₁)) N₃ hN₃
   have hS₃ : 0 < reciprocalCubeSeries x := reciprocalCubeSeries_pos_model (lt_of_lt_of_le hx₀ hx₀x)
@@ -844,11 +848,11 @@ theorem phiPrimeNumeratorEMLower_le
       unfold reciprocalFourthTerm
       positivity
     have hle := (summable_reciprocalFourthTerm (lt_of_lt_of_le hx₀ hx₀x)).sum_le_tsum
-      ({0} : Finset ℕ) (by intro k hk; unfold reciprocalFourthTerm; positivity)
-    have hsum : reciprocalFourthTerm x 0 ≤ reciprocalFourthSeries x := by simpa using hle
+      ({0} : Finset ℕ) (by intro k _hk; unfold reciprocalFourthTerm; positivity)
+    have hsum : reciprocalFourthTerm x 0 ≤ reciprocalFourthSeries x := by simpa [reciprocalFourthSeries] using hle
     exact lt_of_lt_of_le hterm hsum
   have hS₂upperPos : 0 < squareSeriesEMUpperAt x₀ N₂ := squareSeriesEMUpperAt_pos hx₀ N₂ hN₂
-  have hS₄upperPos : 0 < fourthSeriesEMUpperAt x₀ N₄ :=
+  have _hS₄upperPos : 0 < fourthSeriesEMUpperAt x₀ N₄ :=
     fourthSeriesEMUpperAt_pos hx₀ N₄ hN₄
   have hS₃sq : (cubeSeriesEMLowerAt x₁ N₃) ^ 2 ≤ (reciprocalCubeSeries x) ^ 2 := by
     nlinarith [mul_nonneg (sub_nonneg.mpr hS₃lo) (by positivity : 0 ≤ cubeSeriesEMLowerAt x₁ N₃ + reciprocalCubeSeries x)]
@@ -879,8 +883,10 @@ theorem phiPrimeSeriesModel_pos_of_EM_margin
           (trigammaSeries x) ^ 3 := by
     unfold phiPrimeSeriesModel
     field_simp [ne_of_gt hS₂]
-    <;> ring
+    ring
   rw [hEq]
   exact div_pos hN (pow_pos hS₂ 3)
+
+end
 
 end BetaCurvature

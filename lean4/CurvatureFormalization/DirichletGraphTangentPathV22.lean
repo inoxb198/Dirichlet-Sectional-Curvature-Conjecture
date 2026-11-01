@@ -54,7 +54,7 @@ theorem reciprocalSqrtGraphPath_hasDerivAt
           (Real.sqrt (f x)) ^ 2 = dirichletGraphChiDD f phi x * v := by
     dsimp [dirichletGraphChiDD]
     field_simp [hrootNonzero]
-    <;> ring
+    ring
   simpa [hformula] using hraw
 
 /-- The actual tangent-frame path along the `i`-th coordinate curve, with the
@@ -174,10 +174,35 @@ theorem dirichletGraphTangentPath_seriesModel_hasDerivAt
       (dirichletLorentzianSecondVariation
         (dirichletGraphChiDD BetaCurvature.fSeriesModel BetaCurvature.phiSeriesModel)
         alpha (coordinateBasisVector k) (coordinateBasisVector i)).2 0 := by
-  exact dirichletGraphTangentPath_hasDerivAt
-    BetaCurvature.fSeriesModel BetaCurvature.phiSeriesModel alpha i k
-    (fun j => BetaCurvature.fSeriesModel_pos (halpha j))
-    (BetaCurvature.fSeriesModel_pos hsum)
-    (fun x hx => BetaCurvature.fSeriesModel_hasDerivAt hx)
+  have htangent : ∀ j, HasDerivAt
+      (fun t : ℝ => (dirichletGraphTangentPath BetaCurvature.fSeriesModel alpha i k t).1 j)
+      (dirichletLorentzianSecondVariation
+        (dirichletGraphChiDD BetaCurvature.fSeriesModel BetaCurvature.phiSeriesModel)
+        alpha (coordinateBasisVector k) (coordinateBasisVector i)).1 j 0 := by
+    intro j
+    have hscalar := reciprocalSqrtGraphPath_hasDerivAt
+      BetaCurvature.fSeriesModel BetaCurvature.phiSeriesModel
+      (alpha j) (coordinateBasisVector i j)
+      (BetaCurvature.fSeriesModel_pos (halpha j))
+      (BetaCurvature.fSeriesModel_hasDerivAt (halpha j))
+    have hmul := hscalar.mul_const (coordinateBasisVector k j)
+    simpa [dirichletGraphTangentPath, dirichletLorentzianTangent,
+      dirichletLorentzianSecondVariation, div_eq_mul_inv,
+      mul_assoc, mul_comm, mul_left_comm] using hmul
+  have htime : HasDerivAt
+      (fun t : ℝ => (dirichletGraphTangentPath BetaCurvature.fSeriesModel alpha i k t).2)
+      (dirichletLorentzianSecondVariation
+        (dirichletGraphChiDD BetaCurvature.fSeriesModel BetaCurvature.phiSeriesModel)
+        alpha (coordinateBasisVector k) (coordinateBasisVector i)).2 0 := by
+    have hscalar := reciprocalSqrtGraphPath_hasDerivAt
+      BetaCurvature.fSeriesModel BetaCurvature.phiSeriesModel
+      (∑ j, alpha j) 1
+      (BetaCurvature.fSeriesModel_pos hsum)
+      (BetaCurvature.fSeriesModel_hasDerivAt hsum)
+    simpa [dirichletGraphTangentPath, dirichletLorentzianTangent,
+      dirichletLorentzianSecondVariation, coordinatePath_sum_eq_aggregate,
+      coordinateBasisVector_sum_eq_one, div_eq_mul_inv,
+      mul_assoc, mul_comm, mul_left_comm] using hscalar
+  exact ⟨htangent, htime⟩
 
 end CurvatureFormalization

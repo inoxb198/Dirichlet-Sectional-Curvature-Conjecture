@@ -94,17 +94,27 @@ theorem dirichletGraphDefectPath_hasDerivAt
   have hsumRaw : HasDerivAt
       (fun t : ℝ => ∑ j, f (t * coordinateBasisVector i j + alpha j))
       (∑ j, phi (alpha j) * coordinateBasisVector i j) 0 := by
-    convert HasDerivAt.sum (u := Finset.univ)
-      (fun j hj => hterm j) using 1 <;> simp
+    simpa using HasDerivAt.sum (u := Finset.univ) (fun j _ => hterm j)
   have hsumCoefficient :
       (∑ j, phi (alpha j) * coordinateBasisVector i j) = phi (alpha i) := by
-    simp [coordinateBasisVector, eq_comm]
+    have hcongr :
+        (∑ j, phi (alpha j) * coordinateBasisVector i j) =
+        ∑ j, if j = i then phi (alpha i) else 0 := by
+      apply Finset.sum_congr rfl
+      intro j _
+      by_cases hji : j = i
+      · subst hji
+        simp [coordinateBasisVector]
+      · have hij : i ≠ j := Ne.symm hji
+        simp [coordinateBasisVector, hji, hij]
+    rw [hcongr]
+    simp
   have hsumF : HasDerivAt
       (fun t : ℝ => ∑ j, f (t * coordinateBasisVector i j + alpha j))
       (phi (alpha i)) 0 := by
     simpa [hsumCoefficient] using hsumRaw
   have hlinear : HasDerivAt (fun t : ℝ => t + ∑ j, alpha j) 1 0 := by
-    convert (hasDerivAt_id (0 : ℝ)).add_const (∑ j, alpha j) using 1 <;> ring
+    simpa using (hasDerivAt_id (0 : ℝ)).add_const (∑ j, alpha j)
   have haggregate : HasDerivAt
       (fun t : ℝ => f (t + ∑ j, alpha j))
       (phi (∑ j, alpha j)) 0 := by
@@ -127,7 +137,7 @@ theorem dirichletGraphDefectPath_seriesModel_hasDerivAt
         BetaCurvature.phiSeriesModel (alpha i)) 0 := by
   exact dirichletGraphDefectPath_hasDerivAt
     BetaCurvature.fSeriesModel BetaCurvature.phiSeriesModel
-    (fun x hx => BetaCurvature.fSeriesModel_hasDerivAt hx)
+    (fun _ hx => BetaCurvature.fSeriesModel_hasDerivAt hx)
     alpha i halpha hsum
 
 /-- The timelike unit-normal field along the concrete coordinate path
@@ -180,7 +190,7 @@ theorem dirichletGraphNormalPath_spatial_hasDerivAt
     (hA : 0 < A)
     (hAdef : A = f (∑ k, alpha k) - ∑ k, f (alpha k))
     (hcoord : ∀ k, 0 < f (alpha k))
-    (hsum : 0 < f (∑ k, alpha k))
+    (_hsum : 0 < f (∑ k, alpha k))
     (hf : ∀ x : ℝ, 0 < x → HasDerivAt f (phi x) x)
     (halpha : ∀ k, 0 < alpha k) (halphaSum : 0 < ∑ k, alpha k) :
     HasDerivAt (fun t : ℝ => (dirichletGraphNormalPath f alpha i t).1 j)
@@ -234,7 +244,7 @@ theorem dirichletGraphNormalPath_time_hasDerivAt
     (f phi : ℝ → ℝ) (alpha : ι → ℝ) (i : ι) (A : ℝ)
     (hA : 0 < A)
     (hAdef : A = f (∑ k, alpha k) - ∑ k, f (alpha k))
-    (hcoord : ∀ k, 0 < f (alpha k))
+    (_hcoord : ∀ k, 0 < f (alpha k))
     (hsum : 0 < f (∑ k, alpha k))
     (hf : ∀ x : ℝ, 0 < x → HasDerivAt f (phi x) x)
     (halpha : ∀ k, 0 < alpha k) (halphaSum : 0 < ∑ k, alpha k) :
@@ -259,7 +269,7 @@ theorem dirichletGraphNormalPath_time_hasDerivAt
         (2 * Real.sqrt A)) 0 := by
     simpa [hApathValue] using hApathDeriv.sqrt (ne_of_gt hApathPos)
   have hlinear : HasDerivAt (fun t : ℝ => t + ∑ k, alpha k) 1 0 := by
-    convert (hasDerivAt_id (0 : ℝ)).add_const (∑ k, alpha k) using 1 <;> ring
+    simpa using (hasDerivAt_id (0 : ℝ)).add_const (∑ k, alpha k)
   have haggregate : HasDerivAt
       (fun t : ℝ => f (t + ∑ k, alpha k))
       (phi (∑ k, alpha k)) 0 := by

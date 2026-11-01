@@ -25,7 +25,7 @@ theorem auxiliaryIOnSeriesModel_div_a_sq_identity {a b : ℝ} (ha : a ≠ 0) :
           ((phiSeriesModel (a + b) - phiSeriesModel b) / a) := by
   unfold auxiliaryIOnSeriesModel reciprocalTrigammaAuxiliaryI
   field_simp [ha]
-  <;> ring
+  ring
 
 /-- A proof-carrying `I/a²` leaf matching the small-first-coordinate archive. -/
 structure SmallAScaledScalarLeaf (box : RationalBox) where
@@ -60,7 +60,6 @@ theorem SmallAScaledScalarLeaf.positive
   let W : ℝ := cert.gapRatioUpper
   have hu : 0 < u := by exact_mod_cast cert.deltaRatioLower_pos
   have hv : 0 ≤ v := by exact_mod_cast cert.phiRatioUpper_nonneg
-  have hF : 0 ≤ F := by exact_mod_cast cert.fUpper_nonneg
   have hmargin : 0 < u ^ 2 - v * F * max W 0 := by
     exact_mod_cast cert.corner_margin_pos
   have hdeltaLower : u ≤ additiveIncrement fSeriesModel a b / a := by

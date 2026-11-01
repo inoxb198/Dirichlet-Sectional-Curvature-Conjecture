@@ -67,7 +67,7 @@ theorem normalizedCornerMargin_pos (r : DirectIScalarCornerRecord)
         (r.phiTicks : ℚ) * (r.fTicks : ℚ) * (r.gapTicks : ℚ)) /
         (grid : ℚ) ^ 3 := by
     field_simp [hgridne]
-    <;> ring
+    ; ring
   rw [hidentity]
   exact div_pos hnumRat (pow_pos hgrid 3)
 
@@ -41688,13 +41688,13 @@ theorem mid100_table_boxes_match_archive :
     mid100.mid100RowsBoxes =
       archiveBoxLeaves
         ArchiveCertificateData.auxiliaryIMid100Cover :=
-  mid100.mid100RowsBoxes_match_archive
+  mid100.mid100Rows_boxes_match_archive
 
 /-- Every mixed-strip data row is paired with the corresponding tree leaf, in order. -/
 theorem a005_table_boxes_match_archive :
     a005.a005RowsBoxes =
       archiveBoxLeaves
         ArchiveCertificateData.auxiliaryIA005Cover :=
-  a005.a005RowsBoxes_match_archive
+  a005.a005Rows_boxes_match_archive
 
 end CurvatureFormalization

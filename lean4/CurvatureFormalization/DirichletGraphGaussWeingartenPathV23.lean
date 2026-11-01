@@ -27,7 +27,7 @@ and `LEAN_CONTINUATION_REPORT_v22.md`:
 5. Constructs `dirichletGraphGaussWeingartenPathData` and proves the concrete
    Coordinate Gauss Equation `dirichlet_graph_coordinate_gauss_equation_concrete`.
 6. Instantiates both the path data and the Coordinate Gauss Equation directly for
-    the convergent series model (`BetaCurvature.fSeriesModel`, `phiSeriesModel`,
+   the convergent series model (`BetaCurvature.fSeriesModel`, `phiSeriesModel`,
    `phiPrimeSeriesModel`) with no uninstantiated derivative assumptions.
 -/
 
@@ -261,11 +261,11 @@ theorem dirichletGraphSecondFormPath_hasDerivAt
   have hApos : 0 < dirichletGraphDefectPath f alpha i 0 := by
     rw [hApathValue]
     exact hA
+  have hpathDeriv := dirichletGraphDefectPath_hasDerivAt f phi
+    hf alpha i halpha halphaSum
   have hrootDenom : HasDerivAt
       (fun t => Real.sqrt (dirichletGraphDefectPath f alpha i t))
       ((phi S - phi (alpha i)) / (2 * Real.sqrt A)) 0 := by
-    have hpathDeriv := dirichletGraphDefectPath_hasDerivAt f phi
-      hf alpha i halpha halphaSum
     simpa [hApathValue] using hpathDeriv.sqrt (ne_of_gt hApos)
   have hDenomNonzero : Real.sqrt (dirichletGraphDefectPath f alpha i 0) ≠ 0 := by
     rw [hApathValue]
@@ -280,7 +280,7 @@ theorem dirichletGraphSecondFormPath_hasDerivAt
       (fun t => Real.sqrt (f (t + S)))
       (phi S / (2 * Real.sqrt (f S))) 0 := by
     have hlin : HasDerivAt (fun t => t + S) 1 0 := by
-      convert (hasDerivAt_id (0 : ℝ)).add_const S using 1 <;> ring
+      simpa using (hasDerivAt_id (0 : ℝ)).add_const S
     have hfcomp := (hf S halphaSum).comp 0 hlin
     have hf0 : 0 < f (0 + S) := by simpa using hfSum
     have hsqrt := hfcomp.sqrt (ne_of_gt hf0)
@@ -291,7 +291,7 @@ theorem dirichletGraphSecondFormPath_hasDerivAt
     have h0 : (dirichletGraphFirstFrameDerivativePath chiDD alpha i j k 0).2 = chiDD S := by
       simp [dirichletGraphFirstFrameDerivativePath, dirichletLorentzianSecondVariationPath,
         dirichletLorentzianSecondVariation, coordinateBasisVector_sum_eq_one]
-    convert hTimeDeriv.mul hTimeSqrtDeriv using 1
+    refine (hTimeDeriv.mul hTimeSqrtDeriv).congr_deriv ?_
     simp [h0]
   have hSpatialTerm : ∀ l, HasDerivAt
       (fun t => (dirichletGraphFirstFrameDerivativePath chiDD alpha i j k t).1 l *
@@ -318,8 +318,7 @@ theorem dirichletGraphSecondFormPath_hasDerivAt
         chiDDD (alpha l) * coordinateBasisVector j l * coordinateBasisVector k l * coordinateBasisVector i l := by
       simp [dirichletLorentzianThirdVariation]
     rw [← hspThird]
-    have hmul := hspDeriv.mul hsqrt
-    convert hmul using 1
+    refine (hspDeriv.mul hsqrt).congr_deriv ?_
     simp [h0]
   have hSumSpatial : HasDerivAt
       (fun t => ∑ l, (dirichletGraphFirstFrameDerivativePath chiDD alpha i j k t).1 l *
@@ -327,7 +326,7 @@ theorem dirichletGraphSecondFormPath_hasDerivAt
       (∑ l, (chiDDD (alpha l) * coordinateBasisVector j l * coordinateBasisVector k l * coordinateBasisVector i l * Real.sqrt (f (alpha l)) +
         chiDD (alpha l) * coordinateBasisVector j l * coordinateBasisVector k l *
           (phi (alpha l) * coordinateBasisVector i l / (2 * Real.sqrt (f (alpha l)))))) 0 := by
-    convert HasDerivAt.sum (u := Finset.univ) (fun l hl => hSpatialTerm l) using 1
+    simpa using HasDerivAt.sum (u := Finset.univ) (fun l _ => hSpatialTerm l)
   have hNumDeriv : HasDerivAt
       (fun t => ((dirichletGraphFirstFrameDerivativePath chiDD alpha i j k t).2 * Real.sqrt (f (t + S))) -
         ∑ l, (dirichletGraphFirstFrameDerivativePath chiDD alpha i j k t).1 l *
@@ -341,8 +340,8 @@ theorem dirichletGraphSecondFormPath_hasDerivAt
         ∑ l, (dirichletGraphFirstFrameDerivativePath chiDD alpha i j k t).1 l *
           Real.sqrt (f (t * coordinateBasisVector i l + alpha l))) /
         Real.sqrt (dirichletGraphDefectPath f alpha i t)) := by
-    have hpos : ∀ᶠ t in nhds (0 : ℝ), 0 < dirichletGraphDefectPath f alpha i t := by
-      exact hApos.eventually_gt
+    have hpos : ∀ᶠ t in nhds (0 : ℝ), 0 < dirichletGraphDefectPath f alpha i t :=
+      hpathDeriv.continuousAt.eventually (isOpen_Ioi.mem_nhds hApos)
     filter_upwards [hpos] with t ht
     dsimp [dirichletGraphSecondFormPath, dirichletGraphWeingartenSecondFormCoefficient]
     have hform := dirichletGraphNormalCoefficient_formula f
@@ -423,7 +422,7 @@ theorem dirichletGraphConnectionPath_hasDerivAt
   have hf0 : 0 < f (0 * coordinateBasisVector i m + alpha m) := by simpa using hfCoord m
   have hsqrtF := hfcomp.sqrt (ne_of_gt hf0)
   have hWDeriv := (dirichletGraphFirstFrameDerivativePath_hasDerivAt_of_pos
-    chiDD chiDDD hchiDD alpha i j k halpha halphaSum).1 m
+     chiDD chiDDD hchiDD alpha i j k halpha halphaSum).1 m
   have hW0 : (dirichletGraphFirstFrameDerivativePath chiDD alpha i j k 0).1 m =
       chiDD (alpha m) * coordinateBasisVector j m * coordinateBasisVector k m := by
     simp [dirichletGraphFirstFrameDerivativePath, dirichletLorentzianSecondVariationPath,
@@ -435,8 +434,7 @@ theorem dirichletGraphConnectionPath_hasDerivAt
         (chiDD (alpha m) * coordinateBasisVector j m * coordinateBasisVector k m) +
         Real.sqrt (f (alpha m)) *
           (chiDDD (alpha m) * coordinateBasisVector j m * coordinateBasisVector k m * coordinateBasisVector i m)) 0 := by
-    have hprod := hsqrtF.mul hWDeriv
-    convert hprod using 1
+    refine (hsqrtF.mul hWDeriv).congr_deriv ?_
     simp [hW0, dirichletLorentzianThirdVariation]
   have hB_deriv := dirichletGraphSecondFormPath_hasDerivAt f phi chiDD chiDDD alpha A i j k
     hA hAdef hfCoord hfSum halpha halphaSum hf hchiDD
@@ -449,8 +447,7 @@ theorem dirichletGraphConnectionPath_hasDerivAt
     have hB0 : dirichletGraphSecondFormPath f chiDD alpha i 0 j k =
         dirichletGraphWeingartenSecondFormCoefficient f chiDD alpha A j k :=
       dirichletGraphSecondFormPath_zero f chiDD alpha A i j k hAdef
-    have hp := hB_deriv.mul hfcomp
-    convert hp using 1
+    refine (hB_deriv.mul hfcomp).congr_deriv ?_
     simp [hB0]
   have hTermB := hNumB.div hrootDenom hDenomNonzero
   have hDiff := hTermA.sub hTermB
@@ -463,7 +460,7 @@ theorem dirichletGraphConnectionPath_hasDerivAt
     rfl
   have hres := hDiff.congr_of_eventuallyEq hEq.symm
   dsimp [dirichletGraphConnectionDerivative]
-  convert hres using 1
+  refine hres.congr_deriv ?_
   simp [hApathValue, dirichletGraphSecondFormPath_zero f chiDD alpha A i j k hAdef]
 
 /-- Commutation of mixed second derivatives from the symmetry of third variations. -/
@@ -553,8 +550,6 @@ noncomputable def dirichletGraphGaussWeingartenPathData
     normalPath_at_zero := fun i => dirichletGraphNormalPath_zero f alpha i A hAdef
     firstPath_at_zero := fun i j k => rfl
     first_frame_decomposition_eventually := ?_
-    framePath_hasDerivAt := ?_
-    normalPath_hasDerivAt := ?_
     framePath_spatial_hasDerivAt := ?_
     framePath_time_hasDerivAt := ?_
     normalPath_spatial_hasDerivAt := ?_
@@ -564,7 +559,8 @@ noncomputable def dirichletGraphGaussWeingartenPathData
       dirichletGraphConnectionPath_zero f chiDD alpha A i j k m hAdef
     secondFormPath_at_zero := fun i j k =>
       dirichletGraphSecondFormPath_zero f chiDD alpha A i j k hAdef
-    firstPath_hasDerivAt := ?_
+    firstPath_spatial_hasDerivAt := ?_
+    firstPath_time_hasDerivAt := ?_
     connectionPath_hasDerivAt := fun i j k m =>
       dirichletGraphConnectionPath_hasDerivAt f phi chiDD chiDDD alpha A i j k m
         hA hAdef hfCoord hfSum halpha halphaSum hf hchiDD
@@ -577,18 +573,34 @@ noncomputable def dirichletGraphGaussWeingartenPathData
     have hposA : 0 < dirichletGraphDefectPath f alpha i 0 := by
       rw [dirichletGraphDefectPath_zero, hAdef]
       exact hA
+    have hpathDeriv := dirichletGraphDefectPath_hasDerivAt f phi hf alpha i halpha halphaSum
     have hposA_ev : ∀ᶠ t in nhds (0 : ℝ), 0 < dirichletGraphDefectPath f alpha i t :=
-      hposA.eventually_gt
+      hpathDeriv.continuousAt.eventually (isOpen_Ioi.mem_nhds hposA)
     have hposF_ev : ∀ᶠ t in nhds (0 : ℝ), 0 < f (∑ l, (t * coordinateBasisVector i l + alpha l)) := by
-      rw [coordinatePath_sum_eq_aggregate]
+      simp_rw [coordinatePath_sum_eq_aggregate]
+      have hlin : HasDerivAt (fun t : ℝ => t + ∑ l, alpha l) 1 0 := by
+        simpa using (hasDerivAt_id (0 : ℝ)).add_const (∑ l, alpha l)
+      have hfcomp : HasDerivAt (fun t : ℝ => f (t + ∑ l, alpha l)) (phi (∑ l, alpha l) * 1) 0 := by
+        have hf0 : HasDerivAt f (phi (∑ l, alpha l)) (0 + ∑ l, alpha l) := by
+          simpa using hf (∑ l, alpha l) halphaSum
+        exact hf0.comp 0 hlin
       have h0 : 0 < f (0 + ∑ l, alpha l) := by simpa using hfSum
-      exact h0.eventually_gt
+      exact hfcomp.continuousAt.eventually (isOpen_Ioi.mem_nhds h0)
     have hposCoord_ev : ∀ᶠ t in nhds (0 : ℝ), ∀ l, 0 < f (t * coordinateBasisVector i l + alpha l) := by
       have h_all : ∀ l, ∀ᶠ t in nhds (0 : ℝ), 0 < f (t * coordinateBasisVector i l + alpha l) := by
         intro l
+        have hlin : HasDerivAt (fun t : ℝ => t * coordinateBasisVector i l + alpha l) (coordinateBasisVector i l) 0 := by
+          have hm : HasDerivAt (fun t : ℝ => t * coordinateBasisVector i l) (coordinateBasisVector i l) 0 := by
+            simpa using (hasDerivAt_id (0 : ℝ)).mul_const (coordinateBasisVector i l)
+          exact hm.add_const (alpha l)
+        have hfcomp : HasDerivAt (fun t : ℝ => f (t * coordinateBasisVector i l + alpha l))
+            (phi (alpha l) * coordinateBasisVector i l) 0 := by
+          have hf0 : HasDerivAt f (phi (alpha l)) (0 * coordinateBasisVector i l + alpha l) := by
+            simpa using hf (alpha l) (halpha l)
+          exact hf0.comp 0 hlin
         have h0 : 0 < f (0 * coordinateBasisVector i l + alpha l) := by simpa using hfCoord l
-        exact h0.eventually_gt
-      exact (Filter.eventually_all.2 (fun l => h_all l))
+        exact hfcomp.continuousAt.eventually (isOpen_Ioi.mem_nhds h0)
+      exact Filter.eventually_all.2 h_all
     filter_upwards [hposA_ev, hposF_ev, hposCoord_ev] with t htA htF htCoord
     have hAdef_t : dirichletGraphDefectPath f alpha i t =
         f (∑ l, (t * coordinateBasisVector i l + alpha l)) -
@@ -599,40 +611,13 @@ noncomputable def dirichletGraphGaussWeingartenPathData
       (dirichletGraphDefectPath f alpha i t)
       (dirichletGraphFirstFrameDerivativePath chiDD alpha i j k t)
       htA htCoord htF hAdef_t
-  · intro i j
-    have htangent := htangent_pos i j
-    have hchiDD_eq' : ∀ x, dirichletGraphChiDD f phi x = chiDD x := by
-      intro x; dsimp [dirichletGraphChiDD]; rw [hchiDD_eq x]
-    have hsp : ∀ k, HasDerivAt (fun t => (dirichletGraphTangentPath f alpha i j t).1 k)
-        (dirichletLorentzianSecondVariation chiDD alpha (coordinateBasisVector j) (coordinateBasisVector i)).1 k 0 := by
-      intro k; simpa [dirichletLorentzianSecondVariation, hchiDD_eq'] using htangent.1 k
-    have hti : HasDerivAt (fun t => (dirichletGraphTangentPath f alpha i j t).2)
-        (dirichletLorentzianSecondVariation chiDD alpha (coordinateBasisVector j) (coordinateBasisVector i)).2 0 := by
-      simpa [dirichletLorentzianSecondVariation, hchiDD_eq'] using htangent.2
-    have hswap : dirichletLorentzianSecondVariation chiDD alpha (coordinateBasisVector j) (coordinateBasisVector i) =
-        dirichletLorentzianSecondVariation chiDD alpha (coordinateBasisVector i) (coordinateBasisVector j) := by
-      apply Prod.ext
-      · funext l; simp [dirichletLorentzianSecondVariation, mul_comm]
-      · simp [dirichletLorentzianSecondVariation, mul_comm]
-    rw [← hswap]
-    exact HasDerivAt.prod (HasDerivAt.pi hsp) hti
-  · intro i
-    have hsp : ∀ k, HasDerivAt (fun t => (dirichletGraphNormalPath f alpha i t).1 k)
-        (((phi (alpha k) * coordinateBasisVector i k) / (2 * Real.sqrt (f (alpha k))) * Real.sqrt A -
-          Real.sqrt (f (alpha k)) * ((phi (∑ l, alpha l) - phi (alpha i)) / (2 * Real.sqrt A))) / (Real.sqrt A) ^ 2) 0 :=
-      fun k => dirichletGraphNormalPath_spatial_hasDerivAt f phi alpha i k A hA hAdef hfCoord hfSum hf halpha halphaSum
-    have hti : HasDerivAt (fun t => (dirichletGraphNormalPath f alpha i t).2)
-        (((phi (∑ l, alpha l) / (2 * Real.sqrt (f (∑ l, alpha l)))) * Real.sqrt A -
-          Real.sqrt (f (∑ l, alpha l)) * ((phi (∑ l, alpha l) - phi (alpha i)) / (2 * Real.sqrt A))) / (Real.sqrt A) ^ 2) 0 :=
-      dirichletGraphNormalPath_time_hasDerivAt f phi alpha i A hA hAdef hfCoord hfSum hf halpha halphaSum
-    exact HasDerivAt.prod (HasDerivAt.pi hsp) hti
   · intro i j k
     have htangent := htangent_pos i j
     have hchiDD_eq' : ∀ x, dirichletGraphChiDD f phi x = chiDD x := by
       intro x; dsimp [dirichletGraphChiDD]; rw [hchiDD_eq x]
     have hswap : (dirichletLorentzianSecondVariation chiDD alpha (coordinateBasisVector j) (coordinateBasisVector i)).1 k =
         (dirichletLorentzianSecondVariation chiDD alpha (coordinateBasisVector i) (coordinateBasisVector j)).1 k := by
-      simp [dirichletLorentzianSecondVariation, mul_comm]
+      simp [dirichletLorentzianSecondVariation, mul_comm, mul_left_comm, mul_assoc]
     rw [← hswap]
     simpa [dirichletLorentzianSecondVariation, hchiDD_eq'] using htangent.1 k
   · intro i j
@@ -641,7 +626,7 @@ noncomputable def dirichletGraphGaussWeingartenPathData
       intro x; dsimp [dirichletGraphChiDD]; rw [hchiDD_eq x]
     have hswap : (dirichletLorentzianSecondVariation chiDD alpha (coordinateBasisVector j) (coordinateBasisVector i)).2 =
         (dirichletLorentzianSecondVariation chiDD alpha (coordinateBasisVector i) (coordinateBasisVector j)).2 := by
-      simp [dirichletLorentzianSecondVariation, mul_comm]
+      simp [dirichletLorentzianSecondVariation, mul_comm, mul_left_comm, mul_assoc]
     rw [← hswap]
     simpa [dirichletLorentzianSecondVariation, hchiDD_eq'] using htangent.2
   · intro i k
@@ -652,28 +637,46 @@ noncomputable def dirichletGraphGaussWeingartenPathData
     have hposA : 0 < dirichletGraphDefectPath f alpha i 0 := by
       rw [dirichletGraphDefectPath_zero, hAdef]
       exact hA
+    have hpathDeriv := dirichletGraphDefectPath_hasDerivAt f phi hf alpha i halpha halphaSum
     have hposA_ev : ∀ᶠ t in nhds (0 : ℝ), 0 < dirichletGraphDefectPath f alpha i t :=
-      hposA.eventually_gt
+      hpathDeriv.continuousAt.eventually (isOpen_Ioi.mem_nhds hposA)
     have hposF_ev : ∀ᶠ t in nhds (0 : ℝ), 0 < f (∑ l, (t * coordinateBasisVector i l + alpha l)) := by
-      rw [coordinatePath_sum_eq_aggregate]
+      simp_rw [coordinatePath_sum_eq_aggregate]
+      have hlin : HasDerivAt (fun t : ℝ => t + ∑ l, alpha l) 1 0 := by
+        simpa using (hasDerivAt_id (0 : ℝ)).add_const (∑ l, alpha l)
+      have hfcomp : HasDerivAt (fun t : ℝ => f (t + ∑ l, alpha l)) (phi (∑ l, alpha l) * 1) 0 := by
+        have hf0 : HasDerivAt f (phi (∑ l, alpha l)) (0 + ∑ l, alpha l) := by
+          simpa using hf (∑ l, alpha l) halphaSum
+        exact hf0.comp 0 hlin
       have h0 : 0 < f (0 + ∑ l, alpha l) := by simpa using hfSum
-      exact h0.eventually_gt
+      exact hfcomp.continuousAt.eventually (isOpen_Ioi.mem_nhds h0)
     have hposCoord_ev : ∀ᶠ t in nhds (0 : ℝ), ∀ l, 0 < f (t * coordinateBasisVector i l + alpha l) := by
       have h_all : ∀ l, ∀ᶠ t in nhds (0 : ℝ), 0 < f (t * coordinateBasisVector i l + alpha l) := by
         intro l
+        have hlin : HasDerivAt (fun t : ℝ => t * coordinateBasisVector i l + alpha l) (coordinateBasisVector i l) 0 := by
+          have hm : HasDerivAt (fun t : ℝ => t * coordinateBasisVector i l) (coordinateBasisVector i l) 0 := by
+            simpa using (hasDerivAt_id (0 : ℝ)).mul_const (coordinateBasisVector i l)
+          exact hm.add_const (alpha l)
+        have hfcomp : HasDerivAt (fun t : ℝ => f (t * coordinateBasisVector i l + alpha l))
+            (phi (alpha l) * coordinateBasisVector i l) 0 := by
+          have hf0 : HasDerivAt f (phi (alpha l)) (0 * coordinateBasisVector i l + alpha l) := by
+            simpa using hf (alpha l) (halpha l)
+          exact hf0.comp 0 hlin
         have h0 : 0 < f (0 * coordinateBasisVector i l + alpha l) := by simpa using hfCoord l
-        exact h0.eventually_gt
-      exact (Filter.eventually_all.2 (fun l => h_all l))
+        exact hfcomp.continuousAt.eventually (isOpen_Ioi.mem_nhds h0)
+      exact Filter.eventually_all.2 h_all
     filter_upwards [hposA_ev, hposF_ev, hposCoord_ev] with t htA htF htCoord
     have hortho := dirichletLorentzianNormal_orthogonal f
       (fun l => t * coordinateBasisVector i l + alpha l)
       (coordinateBasisVector j) (dirichletGraphDefectPath f alpha i t) htA htCoord htF
-    rw [lorentzianMinkowskiInner_comm]
+    rw [dirichletGraphNormalPath_eq_coordinateNormal, lorentzianMinkowskiInner_comm]
     exact hortho
+  · intro i j k l
+    exact (dirichletGraphFirstFrameDerivativePath_hasDerivAt_of_pos
+      chiDD chiDDD hchiDD alpha i j k halpha halphaSum).1 l
   · intro i j k
-    have hthird := dirichletGraphFirstFrameDerivativePath_hasDerivAt_of_pos
-      chiDD chiDDD hchiDD alpha i j k halpha halphaSum
-    exact HasDerivAt.prod (HasDerivAt.pi hthird.1) hthird.2
+    exact (dirichletGraphFirstFrameDerivativePath_hasDerivAt_of_pos
+      chiDD chiDDD hchiDD alpha i j k halpha halphaSum).2
 
 /-- End-to-end Coordinate Gauss Equation for the concrete Dirichlet graph. -/
 theorem dirichlet_graph_coordinate_gauss_equation_concrete

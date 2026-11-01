@@ -13,6 +13,8 @@ map.
 
 namespace CurvatureFormalization
 
+noncomputable section
+
 /-- Kronecker delta, represented as an exact real-valued function. -/
 def kroneckerDelta {ι : Type*} [DecidableEq ι] (i j : ι) : ℝ :=
   if i = j then 1 else 0
@@ -44,7 +46,7 @@ theorem compound_rank_one_entry_identity
           - p i * p l * d j * kroneckerDelta j k) / A := by
   unfold compoundTwoEntry rankOneCorrectedEntry
   field_simp [hA]
-  <;> ring
+  ring
 
 /--
 The exterior-square gap matrix entry `2A I - ∧²(D - ppᵀ/A)` written using
@@ -74,7 +76,7 @@ theorem exterior_gap_entry_identity
           - p i * p l * d j * kroneckerDelta j k) / A := by
   unfold exteriorGapEntry
   rw [compound_rank_one_entry_identity hA d p i j k l]
-  <;> ring
+  ring
 
 /-- The diagonal pair coefficient in the exterior-square gap matrix. -/
 theorem exterior_gap_diagonal_entry
@@ -83,8 +85,8 @@ theorem exterior_gap_diagonal_entry
     exteriorGapEntry A d p i j i j =
       2 * A - d i * d j + (d i * p j ^ 2 + p i ^ 2 * d j) / A := by
   rw [exterior_gap_entry_identity hA d p i j i j]
-  simp [kroneckerDelta, hij]
-  <;> ring
+  simp [kroneckerDelta, hij, Ne.symm hij]
+  ring
 
 /-- The diagonal part of the second fundamental form in the coordinates used by the embedding. -/
 def lorentzianSecondFundamentalEntry {ι : Type*} [DecidableEq ι]
@@ -98,7 +100,10 @@ theorem lorentzianSecondFundamental_symmetric
     lorentzianSecondFundamentalEntry F ds d v i j =
       lorentzianSecondFundamentalEntry F ds d v j i := by
   unfold lorentzianSecondFundamentalEntry kroneckerDelta
-  by_cases hij : i = j <;> simp [hij, eq_comm] <;> ring
+  by_cases hij : i = j
+  · simp [hij]
+  · simp [hij, Ne.symm hij]
+    ring
 
 /-- Rank-one quadratic form associated with `D - p pᵀ/A`. -/
 def rankOneQuadratic {ι : Type*}
@@ -131,20 +136,16 @@ theorem rank_one_quadratic_pos_of_inverse_weight_sum
   have hCS := weighted_sum_cauchy_schwarz s d p x hd
   have hCS' : P ^ 2 ≤ Q * M := by simpa [P, Q, M] using hCS
   have hQA : Q / A < 1 := (div_lt_one hA).2 hQlt
-  have hQAnonneg : 0 ≤ Q / A := div_nonneg hQnonneg (le_of_lt hA)
   have hratio : (P ^ 2) / A ≤ (Q / A) * M := by
     calc
       P ^ 2 / A ≤ (Q * M) / A := div_le_div_of_nonneg_right hCS' (le_of_lt hA)
-      _ = (Q / A) * M := by
-        field_simp [ne_of_gt hA]
-        <;> ring
+      _ = (Q / A) * M := by ring
   have hstrict : (Q / A) * M < M := by
     calc
       (Q / A) * M < 1 * M := mul_lt_mul_of_pos_right hQA hMpos
       _ = M := by ring
   have hPM : P ^ 2 / A < M := lt_of_le_of_lt hratio hstrict
-  unfold rankOneQuadratic
-  dsimp [M, P]
+  change 0 < M - P ^ 2 / A
   linarith
 
 /--
@@ -163,23 +164,23 @@ theorem lorentzian_gram_quadratic_pos
   let s : Finset ι := Finset.univ
   let F : ℝ := A + ∑ i, v i ^ 2
   have hF : 0 < F := by
-    dsimp [F]
+    change 0 < A + ∑ i, v i ^ 2
     positivity
   have hd : ∀ i ∈ s, 0 < (1 : ℝ) := by
-    intro i hi
+    intro _ _
     norm_num
   have hQ : (∑ i ∈ s, v i ^ 2 / (1 : ℝ)) < F := by
     have hsum : (∑ i ∈ s, v i ^ 2 / (1 : ℝ)) = ∑ i, v i ^ 2 := by
       simp [s]
     rw [hsum]
-    dsimp [F]
+    change (∑ i, v i ^ 2) < A + ∑ i, v i ^ 2
     linarith [hA]
   obtain ⟨i, hxi⟩ := hx
   have hterm : 0 < x i ^ 2 := sq_pos_of_ne_zero hxi
   have hsumLower : x i ^ 2 ≤ ∑ k ∈ s, x k ^ 2 := by
     have hsingle := Finset.single_le_sum
       (s := s) (f := fun k => x k ^ 2)
-      (fun k hk => sq_nonneg (x k)) (Finset.mem_univ i)
+      (fun k _ => sq_nonneg (x k)) (Finset.mem_univ i)
     simpa [s] using hsingle
   have hMass : 0 < ∑ k ∈ s, (1 : ℝ) * x k ^ 2 := by
     have hmass' : 0 < ∑ k ∈ s, x k ^ 2 := lt_of_lt_of_le hterm hsumLower
@@ -215,43 +216,17 @@ theorem lorentzian_tangent_pullback_identity
   have hcoord : ∀ i,
       (v i / Real.sqrt (f (alpha i))) ^ 2 = v i ^ 2 / f (alpha i) := by
     intro i
-    have hsquare := Real.sq_sqrt (le_of_lt (hfCoord i))
-    have hroot : Real.sqrt (f (alpha i)) ≠ 0 := by
-      intro hz
-      have hz' : f (alpha i) = 0 := by
-        calc
-          f (alpha i) = Real.sqrt (f (alpha i)) ^ 2 := hsquare.symm
-          _ = 0 := by simp [hz]
-      linarith [hfCoord i]
-    calc
-      (v i / Real.sqrt (f (alpha i))) ^ 2 =
-          v i ^ 2 / (Real.sqrt (f (alpha i))) ^ 2 := by
-            field_simp [hroot]
-            <;> ring
-      _ = v i ^ 2 / f (alpha i) := by rw [hsquare]
+    rw [div_pow, Real.sq_sqrt (le_of_lt (hfCoord i))]
   have htime :
       ((∑ i, v i) / Real.sqrt (f (∑ i, alpha i))) ^ 2 =
         (∑ i, v i) ^ 2 / f (∑ i, alpha i) := by
-    have hsquare := Real.sq_sqrt (le_of_lt hfSum)
-    have hroot : Real.sqrt (f (∑ i, alpha i)) ≠ 0 := by
-      intro hz
-      have hz' : f (∑ i, alpha i) = 0 := by
-        calc
-          f (∑ i, alpha i) = Real.sqrt (f (∑ i, alpha i)) ^ 2 := hsquare.symm
-          _ = 0 := by simp [hz]
-      linarith [hfSum]
-    calc
-      ((∑ i, v i) / Real.sqrt (f (∑ i, alpha i))) ^ 2 =
-          (∑ i, v i) ^ 2 / (Real.sqrt (f (∑ i, alpha i))) ^ 2 := by
-            field_simp [hroot]
-            <;> ring
-      _ = (∑ i, v i) ^ 2 / f (∑ i, alpha i) := by rw [hsquare]
+    rw [div_pow, Real.sq_sqrt (le_of_lt hfSum)]
   unfold lorentzianTangentQuadratic dirichletPullbackMetric
   have hspace :
       (∑ i, (v i / Real.sqrt (f (alpha i))) ^ 2) =
         ∑ i, v i ^ 2 / f (alpha i) := by
     apply Finset.sum_congr rfl
-    intro i hi
+    intro i _
     exact hcoord i
   rw [hspace, htime]
 
@@ -274,7 +249,7 @@ theorem rank_one_inverse_scalar_cancellation
     {A S : ℝ} (hA : A ≠ 0) (hAS : A + S ≠ 0) :
     1 / A - 1 / (A + S) - S / (A * (A + S)) = 0 := by
   field_simp [hA, hAS]
-  <;> ring
+  ring
 
 /--
 The Gram and candidate-inverse entries multiply to the identity. This is the
@@ -289,7 +264,7 @@ theorem lorentzian_gram_left_inverse_entry
   classical
   let F : ℝ := A + ∑ k, v k ^ 2
   have hF : F ≠ 0 := ne_of_gt (by
-    dsimp [F]
+    change 0 < A + ∑ k, v k ^ 2
     positivity)
   have hAne : A ≠ 0 := ne_of_gt hA
   have hδδ : (∑ k, kroneckerDelta i k * kroneckerDelta k j) = kroneckerDelta i j := by
@@ -305,7 +280,7 @@ theorem lorentzian_gram_left_inverse_entry
       (∑ k, (v i * v k) * (v k * v j)) =
           ∑ k, (v i * v j) * (v k ^ 2) := by
             apply Finset.sum_congr rfl
-            intro k hk
+            intro k _
             ring
       _ = v i * v j * (∑ k, v k ^ 2) := by rw [Finset.mul_sum]
   have hExpanded :
@@ -322,9 +297,8 @@ theorem lorentzian_gram_left_inverse_entry
             - ((v i * v k) * kroneckerDelta k j) / F
             - ((v i * v k) * (v k * v j)) / (F * A)) := by
               apply Finset.sum_congr rfl
-              intro k hk
-              field_simp [hAne, hF]
-              <;> ring
+              intro k _
+              ring
       _ = _ := by
           simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_div]
   have hFinal :
@@ -332,7 +306,7 @@ theorem lorentzian_gram_left_inverse_entry
         - (v i * v j * (∑ k, v k ^ 2)) / (F * A) = kroneckerDelta i j := by
     dsimp [F]
     field_simp [hAne, hF]
-    <;> ring
+    ring
   unfold lorentzianGramEntry lorentzianGramInverseEntry
   simp_rw [show A + ∑ k, v k ^ 2 = F by rfl]
   rw [hExpanded, hδδ, hδv, hvδ, hvv]
@@ -343,6 +317,14 @@ The candidate inverse is also a right inverse.  This is not inferred from a
 floating-point matrix computation: it follows by transposing the exact entrywise
 left-inverse identity and using symmetry of both rank-one matrices.
 -/
+theorem kroneckerDelta_comm
+    {ι : Type*} [DecidableEq ι] (i j : ι) :
+    kroneckerDelta i j = kroneckerDelta j i := by
+  by_cases hij : i = j
+  · subst hij; rfl
+  · have hji : j ≠ i := Ne.symm hij
+    simp [kroneckerDelta, hij, hji]
+
 theorem lorentzian_gram_right_inverse_entry
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : ℝ) (v : ι → ℝ) (hA : 0 < A) (i j : ι) :
@@ -354,11 +336,12 @@ theorem lorentzian_gram_right_inverse_entry
     (∑ k, lorentzianGramInverseEntry A v i k * lorentzianGramEntry A v k j) =
         ∑ k, lorentzianGramEntry A v j k * lorentzianGramInverseEntry A v k i := by
           apply Finset.sum_congr rfl
-          intro k hk
-          simp [lorentzianGramEntry, lorentzianGramInverseEntry, kroneckerDelta, eq_comm]
-          <;> ring
+          intro k _
+          unfold lorentzianGramEntry lorentzianGramInverseEntry
+          rw [kroneckerDelta_comm i k, kroneckerDelta_comm k j]
+          ring
     _ = kroneckerDelta j i := hleft
-    _ = kroneckerDelta i j := by simp [kroneckerDelta, eq_comm]
+    _ = kroneckerDelta i j := kroneckerDelta_comm j i
 
 /-- The set of ordered coordinate pairs indexing a principal-frame bivector. -/
 def orderedCoordinatePairs {ι : Type*} [Fintype ι] [LinearOrder ι] : Finset (ι × ι) :=
@@ -400,13 +383,14 @@ theorem gauss_principal_frame_curvature_gt_neg_half
     exact mul_lt_mul_of_pos_right (hPair q hq) (sq_pos_of_ne_zero hx)
   have hsum :
       (∑ q ∈ P, pairCoefficient q * x q ^ 2) <
-        (1 : ℝ) / 2 * (∑ q ∈ P, x q ^ 2) := by
+        (1 : ℝ) / 2 * gaussBivectorNormSq x := by
     calc
       (∑ q ∈ P, pairCoefficient q * x q ^ 2) <
           ∑ q ∈ P, ((1 : ℝ) / 2 * x q ^ 2) := Finset.sum_lt_sum hle hstrict
-      _ = (1 : ℝ) / 2 * (∑ q ∈ P, x q ^ 2) := by rw [Finset.mul_sum]
-  change -(∑ q ∈ P, pairCoefficient q * x q ^ 2) /
-      (∑ q ∈ P, x q ^ 2) > -(1 : ℝ) / 2
+      _ = (1 : ℝ) / 2 * gaussBivectorNormSq x := by
+          unfold gaussBivectorNormSq
+          rw [Finset.mul_sum]
+  unfold gaussPrincipalFrameCurvature
   rw [gt_iff_lt, lt_div_iff₀ hNorm]
   linarith
 
@@ -467,26 +451,24 @@ theorem lorentzian_shape_operator_diagonal_similarity_entry
     Real.sqrt (delta i) * lorentzianShapeOperatorEntry A d v delta i j /
         Real.sqrt (delta j) =
       symmetricShapeRepresentativeEntry A d v delta i j := by
-  have hiSq : Real.sqrt (delta i) * Real.sqrt (delta i) = delta i := by
-    nlinarith [Real.sq_sqrt (le_of_lt (hdelta i))]
-  have hjSq : Real.sqrt (delta j) * Real.sqrt (delta j) = delta j := by
-    nlinarith [Real.sq_sqrt (le_of_lt (hdelta j))]
+  have hjSq : (Real.sqrt (delta j)) ^ 2 = delta j :=
+    Real.sq_sqrt (le_of_lt (hdelta j))
   have hjRoot : Real.sqrt (delta j) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 (hdelta j))
+  unfold lorentzianShapeOperatorEntry symmetricShapeRepresentativeEntry
   by_cases hij : i = j
   · subst j
-    simp [lorentzianShapeOperatorEntry, symmetricShapeRepresentativeEntry,
-      kroneckerDelta]
-    field_simp [hA, hjRoot]
-    rw [hiSq]
-    <;> ring
+    have hmul :
+        (v i * Real.sqrt (delta i)) * (v i * Real.sqrt (delta i)) =
+          v i * v i * delta i := by
+      calc
+        (v i * Real.sqrt (delta i)) * (v i * Real.sqrt (delta i)) =
+            v i * v i * (Real.sqrt (delta i)) ^ 2 := by ring
+        _ = v i * v i * delta i := by rw [hjSq]
+    rw [hmul, mul_div_cancel_left₀ _ hjRoot]
   · have hij0 : kroneckerDelta i j = 0 := by simp [kroneckerDelta, hij]
-    have hji0 : kroneckerDelta j i = 0 := by
-      simp [kroneckerDelta, Ne.symm hij]
-    unfold lorentzianShapeOperatorEntry symmetricShapeRepresentativeEntry
-    rw [hij0, hji0]
+    rw [hij0]
     field_simp [hA, hjRoot]
-    rw [hjSq]
-    <;> ring
+    linear_combination -v i * v j * Real.sqrt (delta i) * hjSq
 
 /--
 The entry-level matrix product `G⁻¹B` has the shape-operator formula above.
@@ -502,7 +484,9 @@ theorem lorentzian_inverse_gram_times_second_fundamental_entry
   let S : ℝ := ∑ k, v k ^ 2
   let F : ℝ := A + S
   have hAne : A ≠ 0 := ne_of_gt hA
-  have hFne : F ≠ 0 := ne_of_gt (by dsimp [F, S]; positivity)
+  have hFne : F ≠ 0 := ne_of_gt (by
+    change 0 < A + ∑ k, v k ^ 2
+    positivity)
   have hδd : (∑ k, d k * kroneckerDelta i k * kroneckerDelta k j) =
       d i * kroneckerDelta i j := by
     by_cases hij : i = j
@@ -521,7 +505,7 @@ theorem lorentzian_inverse_gram_times_second_fundamental_entry
       (∑ k, (v i * v k) * (v k * v j)) =
           ∑ k, (v i * v j) * (v k ^ 2) := by
             apply Finset.sum_congr rfl
-            intro k hk
+            intro k _
             ring
       _ = v i * v j * (∑ k, v k ^ 2) := by rw [Finset.mul_sum]
   unfold lorentzianGramInverseEntry lorentzianSecondFundamentalEntry
@@ -531,24 +515,22 @@ theorem lorentzian_inverse_gram_times_second_fundamental_entry
         (d k * kroneckerDelta k j - ds * v k * v j / F)) =
         (∑ k, d k * kroneckerDelta i k * kroneckerDelta k j)
           + (∑ k, (v i * v k) * d k * kroneckerDelta k j) / A
-          - ds * (∑ k, kroneckerDelta i k * (v k * v j)) / F
-          - ds * (∑ k, (v i * v k) * (v k * v j)) / (A * F) := by
+          - (∑ k, ds * (kroneckerDelta i k * (v k * v j))) / F
+          - (∑ k, ds * ((v i * v k) * (v k * v j))) / (A * F) := by
     calc
       _ = ∑ k, (d k * kroneckerDelta i k * kroneckerDelta k j
           + ((v i * v k) * d k * kroneckerDelta k j) / A
-          - ds * (kroneckerDelta i k * (v k * v j)) / F
-          - ds * ((v i * v k) * (v k * v j)) / (A * F)) := by
+          - (ds * (kroneckerDelta i k * (v k * v j))) / F
+          - (ds * ((v i * v k) * (v k * v j))) / (A * F)) := by
             apply Finset.sum_congr rfl
-            intro k hk
-            field_simp [hAne, hFne]
-            <;> ring
+            intro k _
+            ring
       _ = _ := by
         simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_div]
-        <;> ring
-  rw [hExpanded, hδd, hvδ, hδv, hvv]
+  rw [hExpanded, ← Finset.mul_sum, ← Finset.mul_sum, hδd, hvδ, hδv, hvv]
   dsimp [lorentzianShapeOperatorEntry, F, S]
   field_simp [hAne, hFne]
-  <;> ring
+  ring
 
 
 /--
@@ -626,4 +608,5 @@ theorem gauss_curvature_bound_from_sorted_spectrum
   · exact hNorm
   · exact hSupport
 
+end
 end CurvatureFormalization

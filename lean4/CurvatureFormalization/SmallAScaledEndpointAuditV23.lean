@@ -14,6 +14,8 @@ bridges in `PhiSecondConcavityGlobalV23`.
 
 namespace CurvatureFormalization
 
+noncomputable section
+
 open BetaCurvature
 
 theorem cast_qS4EMUpperAt (x : ℚ) (N : ℕ) :
@@ -110,10 +112,7 @@ def smallAScaledLeafOfRecord (r : SmallAScaledRecord) (h : SmallAScaledRecord.Va
     SmallAScaledScalarLeaf r.box := by
   rcases h with ⟨hxLoNonneg, hxLt, hyLoPos, hyLe, hdPos, hpNonneg, hfNonneg,
     hmargin, hppLe2, hdBound, hpBound, hfBound, hgBound⟩
-  have hxHiPosQ : 0 < r.box.xHi := lt_of_le_of_lt hxLoNonneg hxLt
   have hyHiPosQ : 0 < r.box.yHi := lt_of_lt_of_le hyLoPos hyLe
-  have hxLoNonnegR : (0 : ℝ) ≤ (r.box.xLo : ℝ) := by exact_mod_cast hxLoNonneg
-  have hxHiPosR : (0 : ℝ) < (r.box.xHi : ℝ) := by exact_mod_cast hxHiPosQ
   have hyLoPosR : (0 : ℝ) < (r.box.yLo : ℝ) := by exact_mod_cast hyLoPos
   have hyHiPosR : (0 : ℝ) < (r.box.yHi : ℝ) := by exact_mod_cast hyHiPosQ
   refine {
@@ -161,7 +160,7 @@ def smallAScaledLeafOfRecord (r : SmallAScaledRecord) (h : SmallAScaledRecord.Va
       simpa [qSmallABoxDeltaRatioLower] using h'
     nlinarith [htaylor, hphiLower, hppLower, hppLe2R, hdBoundR, haHi, ha]
   · intro a b hab ha
-    rcases hab with ⟨haLo, haHi, hbLo, hbHi⟩
+    rcases hab with ⟨haLo, _, _, _⟩
     by_cases hx0 : r.box.xLo = 0
     · have hpBoundR : (2 : ℝ) ≤ (r.phiRatioUpper : ℝ) := by
         have h' : (qSmallABoxPhiRatioUpper r.box : ℝ) ≤ (r.phiRatioUpper : ℝ) := by
@@ -195,7 +194,7 @@ def smallAScaledLeafOfRecord (r : SmallAScaledRecord) (h : SmallAScaledRecord.Va
     rw [cast_qSeriesFUpper] at hfBoundR
     exact le_trans hfAtB hfBoundR
   · intro a b hab ha
-    rcases hab with ⟨haLo, haHi, hbLo, hbHi⟩
+    rcases hab with ⟨haLo, _, hbLo, _⟩
     have hb : 0 < b := lt_of_lt_of_le hyLoPosR hbLo
     by_cases hx0 : r.box.xLo = 0
     · have hsec := (phiSeriesModel_secant_bounds hb (by linarith : b < a + b)).2
@@ -278,5 +277,7 @@ theorem allLeavesHaveSmallAScaledScalarLeaf_of_verified_rows
   obtain ⟨r, hrMem, rfl⟩ := List.mem_map.mp hbox
   have hrValid := (smallAScaledInputCheck_spec_rows rows).mp hvalid r hrMem
   exact ⟨smallAScaledLeafOfRecord r hrValid⟩
+
+end
 
 end CurvatureFormalization

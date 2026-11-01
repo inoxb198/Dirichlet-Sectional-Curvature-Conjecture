@@ -2671,12 +2671,12 @@ theorem directIScalar_positive_on_mid100
     (haLo : ((1 / 10 : ℚ) : ℝ) ≤ a) (haHi : a ≤ (100 : ℝ))
     (hbLo : ((1 / 10 : ℚ) : ℝ) ≤ b) (hbHi : b ≤ (100 : ℝ)) :
     0 < auxiliaryIOnSeriesModel a b := by
-  have hcover := ArchiveCertificateData.RationalBoxBisection.complete
-    ArchiveCertificateData.auxiliaryIMid100Cover a b haLo haHi hbLo hbHi
+  have hcover := ArchiveCertificateData.auxiliaryIMid100Cover_covers_root
+    a b haLo haHi hbLo hbHi
   obtain ⟨leaf, hleaf, hpoint⟩ := archive_cover_point_has_leaf
     ArchiveCertificateData.auxiliaryIMid100Cover hcover
   have hmemRowsBox : leaf ∈ mid100.mid100RowsBoxes := by
-    rw [mid100.mid100RowsBoxes_match_archive]
+    rw [mid100.mid100Rows_boxes_match_archive]
     exact hleaf
   obtain ⟨r, hr, hboxEq⟩ := List.mem_map.mp hmemRowsBox
   subst leaf
@@ -2692,12 +2692,12 @@ theorem directIScalar_positive_on_a005
     (haLo : ((1 / 20 : ℚ) : ℝ) ≤ a) (haHi : a ≤ ((1 / 10 : ℚ) : ℝ))
     (hbLo : ((1 / 10 : ℚ) : ℝ) ≤ b) (hbHi : b ≤ (100 : ℝ)) :
     0 < auxiliaryIOnSeriesModel a b := by
-  have hcover := ArchiveCertificateData.RationalBoxBisection.complete
-    ArchiveCertificateData.auxiliaryIA005Cover a b haLo haHi hbLo hbHi
+  have hcover := ArchiveCertificateData.auxiliaryIA005Cover_covers_root
+    a b haLo haHi hbLo hbHi
   obtain ⟨leaf, hleaf, hpoint⟩ := archive_cover_point_has_leaf
     ArchiveCertificateData.auxiliaryIA005Cover hcover
   have hmemRowsBox : leaf ∈ a005.a005RowsBoxes := by
-    rw [a005.a005RowsBoxes_match_archive]
+    rw [a005.a005Rows_boxes_match_archive]
     exact hleaf
   obtain ⟨r, hr, hboxEq⟩ := List.mem_map.mp hmemRowsBox
   subst leaf

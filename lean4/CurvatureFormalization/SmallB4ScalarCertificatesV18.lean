@@ -56,7 +56,7 @@ theorem auxiliaryIOnSeriesModel_div_b4_identity {a b : ℝ} (hb : b ≠ 0) :
   unfold auxiliaryIOnSeriesModel reciprocalTrigammaAuxiliaryI
     additiveIncrement b4P b4F b4Q b4Omega b4K b4L b4V
   field_simp [hb]
-  <;> ring
+  ring
 
 /-- One leaf of a small-b `I/b⁴` certificate.  The first five fields lower-bound
 nonnegative factors, `squareLower` bounds the square term, and `correctionLower`
@@ -113,7 +113,6 @@ theorem SmallB4ScalarLeaf.positive
   have hv₀ : 0 ≤ v₀ := by exact_mod_cast cert.vLower_nonneg
   have hb₀ : 0 ≤ b₀ := by exact_mod_cast cert.bLower_nonneg
   have hl₀ : 0 ≤ l₀ := by exact_mod_cast cert.lLower_nonneg
-  have hs₀ : 0 ≤ s₀ := by exact_mod_cast cert.squareLower_nonneg
   have hmargin : 0 < p₀ ^ 2 * q₀ + p₀ * v₀ + p₀ * b₀ * q₀ * l₀ + s₀ + c₀ := by
     exact_mod_cast cert.corner_margin_pos
   have hp : p₀ ≤ b4P a := cert.p_lower_bound a b hab hb
@@ -127,9 +126,7 @@ theorem SmallB4ScalarLeaf.positive
     cert.correction_lower_bound a b hab hb
   have hpNonneg : 0 ≤ b4P a := le_trans (le_of_lt hp₀) hp
   have hqNonneg : 0 ≤ b4Q b := le_trans hq₀ hq
-  have hvNonneg : 0 ≤ b4V a b := le_trans hv₀ hv
   have hbNonneg : 0 ≤ b := le_of_lt hb
-  have hlNonneg : 0 ≤ b4L a b := le_trans hl₀ hl
   have hpSq : p₀ ^ 2 ≤ (b4P a) ^ 2 := by
     have hprod := mul_nonneg (sub_nonneg.mpr hp)
       (show 0 ≤ b4P a + p₀ by linarith)
@@ -174,7 +171,6 @@ theorem SmallB4ScalarLeaf.positive
     0 < (auxiliaryIOnSeriesModel a b / b ^ 4) * b ^ 4 := mul_pos hscaled hb4
     _ = auxiliaryIOnSeriesModel a b := by
       field_simp [ne_of_gt hb]
-      <;> ring
 
 namespace ArchiveCertificateData.RationalBoxCutCover
 

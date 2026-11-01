@@ -51,10 +51,10 @@ theorem gap_ge_corner
     (hdelta : delta₀ ≤ delta)
     (hprod : prod ≤ prod₀)
     (hresidual : residual ≤ residual₀)
-    (hprod_nonneg : 0 ≤ prod)
+    (_hprod_nonneg : 0 ≤ prod)
     (hresidual_nonneg : 0 ≤ residual)
     (hprod₀_nonneg : 0 ≤ prod₀)
-    (hresidual₀_nonneg : 0 ≤ residual₀) :
+    (_hresidual₀_nonneg : 0 ≤ residual₀) :
     gap delta₀ prod₀ residual₀ ≤ gap delta prod residual := by
   have hdelta_sq : delta₀ ^ 2 ≤ delta ^ 2 := by
     have hmul : 0 ≤ (delta - delta₀) * (delta + delta₀) :=
