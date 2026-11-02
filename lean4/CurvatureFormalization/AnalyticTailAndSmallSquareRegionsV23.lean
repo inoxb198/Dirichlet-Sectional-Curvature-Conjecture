@@ -648,42 +648,42 @@ theorem shifted_series_bounds_on_subinterval {uLo uHi : ℚ} {u : ℝ}
   · calc
       (trigammaSeriesLowerBound 2 (1 + uHi) : ℝ)
         ≤ trigammaSeries ((1 + uHi : ℚ) : ℝ) := trigammaSeries_ge_lowerBound 2 h1hi
-      _ = trigammaSeries (1 + (uHi : ℝ)) := by push_cast; ring_nf
+      _ = trigammaSeries (1 + (uHi : ℝ)) := by rw [Rat.cast_add, Rat.cast_one]
       _ ≤ trigammaSeries (1 + u) := trigammaSeries_antitone (by linarith) (by linarith)
   · calc
       trigammaSeries (1 + u)
         ≤ trigammaSeries (1 + (uLo : ℝ)) := trigammaSeries_antitone (by linarith) (by linarith)
-      _ = trigammaSeries ((1 + uLo : ℚ) : ℝ) := by push_cast; ring_nf
+      _ = trigammaSeries ((1 + uLo : ℚ) : ℝ) := by rw [Rat.cast_add, Rat.cast_one]
       _ ≤ (trigammaSeriesUpperBound 2 (1 + uLo) : ℝ) := trigammaSeries_le_upperBound 2 h1lo
   · calc
       (reciprocalCubeSeriesLowerBound 2 (1 + uHi) : ℝ)
         ≤ reciprocalCubeSeries ((1 + uHi : ℚ) : ℝ) := reciprocalCubeSeries_ge_lowerBound 2 h1hi
-      _ = reciprocalCubeSeries (1 + (uHi : ℝ)) := by push_cast; ring_nf
+      _ = reciprocalCubeSeries (1 + (uHi : ℝ)) := by rw [Rat.cast_add, Rat.cast_one]
       _ ≤ reciprocalCubeSeries (1 + u) := reciprocalCubeSeries_antitone (by linarith) (by linarith)
   · calc
       reciprocalCubeSeries (1 + u)
         ≤ reciprocalCubeSeries (1 + (uLo : ℝ)) := reciprocalCubeSeries_antitone (by linarith) (by linarith)
-      _ = reciprocalCubeSeries ((1 + uLo : ℚ) : ℝ) := by push_cast; ring_nf
+      _ = reciprocalCubeSeries ((1 + uLo : ℚ) : ℝ) := by rw [Rat.cast_add, Rat.cast_one]
       _ ≤ (reciprocalCubeSeriesUpperBound 2 (1 + uLo) : ℝ) := reciprocalCubeSeries_le_upperBound 2 h1lo
   · calc
       (reciprocalFourthSeriesLowerBound 2 (1 + uHi) : ℝ)
         ≤ reciprocalFourthSeries ((1 + uHi : ℚ) : ℝ) := reciprocalFourthSeries_ge_lowerBound 2 h1hi
-      _ = reciprocalFourthSeries (1 + (uHi : ℝ)) := by push_cast; ring_nf
+      _ = reciprocalFourthSeries (1 + (uHi : ℝ)) := by rw [Rat.cast_add, Rat.cast_one]
       _ ≤ reciprocalFourthSeries (1 + u) := reciprocalFourthSeries_antitone (by linarith) (by linarith)
   · calc
       reciprocalFourthSeries (1 + u)
         ≤ reciprocalFourthSeries (1 + (uLo : ℝ)) := reciprocalFourthSeries_antitone (by linarith) (by linarith)
-      _ = reciprocalFourthSeries ((1 + uLo : ℚ) : ℝ) := by push_cast; ring_nf
+      _ = reciprocalFourthSeries ((1 + uLo : ℚ) : ℝ) := by rw [Rat.cast_add, Rat.cast_one]
       _ ≤ (reciprocalFourthSeriesUpperBound 2 (1 + uLo) : ℝ) := reciprocalFourthSeries_le_upperBound 2 h1lo
   · calc
       (reciprocalFifthSeriesLowerBound 2 (1 + uHi) : ℝ)
         ≤ reciprocalFifthSeries ((1 + uHi : ℚ) : ℝ) := reciprocalFifthSeries_ge_lowerBound 2 h1hi
-      _ = reciprocalFifthSeries (1 + (uHi : ℝ)) := by push_cast; ring_nf
+      _ = reciprocalFifthSeries (1 + (uHi : ℝ)) := by rw [Rat.cast_add, Rat.cast_one]
       _ ≤ reciprocalFifthSeries (1 + u) := reciprocalFifthSeries_antitone (by linarith) (by linarith)
   · calc
       reciprocalFifthSeries (1 + u)
         ≤ reciprocalFifthSeries (1 + (uLo : ℝ)) := reciprocalFifthSeries_antitone (by linarith) (by linarith)
-      _ = reciprocalFifthSeries ((1 + uLo : ℚ) : ℝ) := by push_cast; ring_nf
+      _ = reciprocalFifthSeries ((1 + uLo : ℚ) : ℝ) := by rw [Rat.cast_add, Rat.cast_one]
       _ ≤ (reciprocalFifthSeriesUpperBound 2 (1 + uLo) : ℝ) := reciprocalFifthSeries_le_upperBound 2 h1lo
 
 private lemma mul_le_mul_nonneg {a b c d : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c)

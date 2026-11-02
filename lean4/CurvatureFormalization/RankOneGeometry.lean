@@ -297,7 +297,7 @@ theorem lorentzian_gram_left_inverse_entry
             - ((v i * v k) * (v k * v j)) / (F * A)) := by
               apply Finset.sum_congr rfl
               intro k _
-              ring
+              ring_nf
       _ = _ := by
           simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_div]
   have hFinal :
@@ -523,7 +523,7 @@ theorem lorentzian_inverse_gram_times_second_fundamental_entry
           - (ds * ((v i * v k) * (v k * v j))) / (A * F)) := by
             apply Finset.sum_congr rfl
             intro k _
-            ring
+            ring_nf
       _ = _ := by
         simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_div]
   rw [hExpanded, ← Finset.mul_sum, ← Finset.mul_sum, hδd, hvδ, hδv, hvv]

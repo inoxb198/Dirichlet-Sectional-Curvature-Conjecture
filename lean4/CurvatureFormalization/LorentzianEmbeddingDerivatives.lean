@@ -99,7 +99,7 @@ theorem dirichlet_embedding_path_spatial_derivative_is_tangent
       (fun t : ℝ => (dirichletLorentzianEmbeddingPath chi alpha v t).1 i)
       (v i / Real.sqrt (f (alpha i))) 0 := by
   simpa only [hchiD (alpha i), one_div, div_eq_mul_inv,
-    mul_assoc, mul_comm, mul_left_comm] using
+    one_mul, mul_one, mul_assoc, mul_comm, mul_left_comm] using
     dirichlet_embedding_path_spatial_hasDerivAt chi chiD hchi alpha v i
 
 /-- The time derivative of the same embedding is the aggregate tangent coordinate. -/
@@ -113,7 +113,7 @@ theorem dirichlet_embedding_path_time_derivative_is_tangent
       (fun t : ℝ => (dirichletLorentzianEmbeddingPath chi alpha v t).2)
       ((∑ i, v i) / Real.sqrt (f (∑ i, alpha i))) 0 := by
   simpa only [hchiD (∑ i, alpha i), one_div, div_eq_mul_inv,
-    mul_assoc, mul_comm, mul_left_comm] using
+    one_mul, mul_one, mul_assoc, mul_comm, mul_left_comm] using
     dirichlet_embedding_path_time_hasDerivAt chi chiD hchi alpha v
 
 /-- The derivative of the first variation in direction `w` is the mixed second variation. -/
@@ -198,20 +198,12 @@ theorem dirichletLorentzianTangent_pairing_identity
       (v i / Real.sqrt (f (alpha i))) * (w i / Real.sqrt (f (alpha i))) =
         v i * w i / f (alpha i) := by
     intro i
-    have hsquare := Real.sq_sqrt (le_of_lt (hfCoord i))
-    have hroot : Real.sqrt (f (alpha i)) ≠ 0 :=
-      ne_of_gt (Real.sqrt_pos.2 (hfCoord i))
-    field_simp [hroot]
-    rw [hsquare]
+    rw [div_mul_div_comm, Real.mul_self_sqrt (le_of_lt (hfCoord i))]
   have htime :
       ((∑ i, v i) / Real.sqrt (f (∑ i, alpha i))) *
         ((∑ i, w i) / Real.sqrt (f (∑ i, alpha i))) =
         (∑ i, v i) * (∑ i, w i) / f (∑ i, alpha i) := by
-    have hsquare := Real.sq_sqrt (le_of_lt hfSum)
-    have hroot : Real.sqrt (f (∑ i, alpha i)) ≠ 0 :=
-      ne_of_gt (Real.sqrt_pos.2 hfSum)
-    field_simp [hroot]
-    rw [hsquare]
+    rw [div_mul_div_comm, Real.mul_self_sqrt (le_of_lt hfSum)]
   unfold lorentzianMinkowskiInner dirichletLorentzianTangent dirichletMetricBilinear
   have hspace :
       (∑ i, (v i / Real.sqrt (f (alpha i))) *
@@ -275,25 +267,19 @@ theorem dirichletLorentzianNormal_timelike_unit
     lorentzianMinkowskiInner
       (dirichletLorentzianNormal f alpha A)
       (dirichletLorentzianNormal f alpha A) = -1 := by
-  have hrootA : Real.sqrt A ≠ 0 := ne_of_gt (Real.sqrt_pos.2 hA)
+  have hAne : A ≠ 0 := ne_of_gt hA
   have hcoord : ∀ i,
       (Real.sqrt (f (alpha i)) / Real.sqrt A) *
         (Real.sqrt (f (alpha i)) / Real.sqrt A) = f (alpha i) / A := by
     intro i
-    have hroot : Real.sqrt (f (alpha i)) ≠ 0 :=
-      ne_of_gt (Real.sqrt_pos.2 (hfCoord i))
-    have hsquare := Real.sq_sqrt (le_of_lt (hfCoord i))
-    field_simp [hroot, hrootA]
-    rw [hsquare]
+    rw [div_mul_div_comm, Real.mul_self_sqrt (le_of_lt (hfCoord i)),
+        Real.mul_self_sqrt (le_of_lt hA)]
   have htime :
       (Real.sqrt (f (∑ i, alpha i)) / Real.sqrt A) *
         (Real.sqrt (f (∑ i, alpha i)) / Real.sqrt A) =
         f (∑ i, alpha i) / A := by
-    have hroot : Real.sqrt (f (∑ i, alpha i)) ≠ 0 :=
-      ne_of_gt (Real.sqrt_pos.2 hfSum)
-    have hsquare := Real.sq_sqrt (le_of_lt hfSum)
-    field_simp [hroot, hrootA]
-    rw [hsquare]
+    rw [div_mul_div_comm, Real.mul_self_sqrt (le_of_lt hfSum),
+        Real.mul_self_sqrt (le_of_lt hA)]
   unfold lorentzianMinkowskiInner dirichletLorentzianNormal
   have hspace :
       (∑ i, (Real.sqrt (f (alpha i)) / Real.sqrt A) *
@@ -308,9 +294,7 @@ theorem dirichletLorentzianNormal_timelike_unit
   rw [hspace, htime]
   have hnum : (∑ i, f (alpha i)) - f (∑ i, alpha i) = -A := by
     linarith [hAdef]
-  rw [← sub_div]
-  rw [hnum]
-  field_simp [hrootA]
+  rw [← sub_div, hnum, neg_div, div_self hAne]
 
 /-- Swap symmetry of the concrete mixed second variation. -/
 theorem dirichletLorentzianSecondVariation_swap
@@ -404,11 +388,15 @@ theorem dirichletLorentzian_second_form_pairing
     intro i
     have hroot : Real.sqrt (f (alpha i)) ≠ 0 :=
       ne_of_gt (Real.sqrt_pos.2 (hfCoord i))
-    have hsquare := Real.sq_sqrt (le_of_lt (hfCoord i))
-    rw [hchiDD]
-    field_simp [hroot, hrootA]
-    rw [hsquare]
-    ring
+    have hf_ne : f (alpha i) ≠ 0 := ne_of_gt (hfCoord i)
+    have hcube : (Real.sqrt (f (alpha i))) ^ 3 =
+        f (alpha i) * Real.sqrt (f (alpha i)) := by
+      calc (Real.sqrt (f (alpha i))) ^ 3
+        _ = (Real.sqrt (f (alpha i))) ^ 2 * Real.sqrt (f (alpha i)) := by ring
+        _ = f (alpha i) * Real.sqrt (f (alpha i)) := by
+            rw [Real.sq_sqrt (le_of_lt (hfCoord i))]
+    rw [hchiDD, hcube]
+    field_simp [hroot, hrootA, hf_ne]
   have htime :
       (chiDD (∑ i, alpha i) * (∑ i, v i) * (∑ i, w i)) *
         (Real.sqrt (f (∑ i, alpha i)) / Real.sqrt A) =
@@ -416,11 +404,15 @@ theorem dirichletLorentzian_second_form_pairing
           (∑ i, v i) * (∑ i, w i)) / (2 * Real.sqrt A) := by
     have hroot : Real.sqrt (f (∑ i, alpha i)) ≠ 0 :=
       ne_of_gt (Real.sqrt_pos.2 hfSum)
-    have hsquare := Real.sq_sqrt (le_of_lt hfSum)
-    rw [hchiDD]
-    field_simp [hroot, hrootA]
-    rw [hsquare]
-    ring
+    have hf_ne : f (∑ i, alpha i) ≠ 0 := ne_of_gt hfSum
+    have hcube : (Real.sqrt (f (∑ i, alpha i))) ^ 3 =
+        f (∑ i, alpha i) * Real.sqrt (f (∑ i, alpha i)) := by
+      calc (Real.sqrt (f (∑ i, alpha i))) ^ 3
+        _ = (Real.sqrt (f (∑ i, alpha i))) ^ 2 * Real.sqrt (f (∑ i, alpha i)) := by ring
+        _ = f (∑ i, alpha i) * Real.sqrt (f (∑ i, alpha i)) := by
+            rw [Real.sq_sqrt (le_of_lt hfSum)]
+    rw [hchiDD, hcube]
+    field_simp [hroot, hrootA, hf_ne]
   unfold lorentzianMinkowskiInner dirichletLorentzianSecondVariation
     dirichletLorentzianNormal
   have hspace :

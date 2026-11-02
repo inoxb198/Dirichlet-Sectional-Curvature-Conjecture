@@ -332,6 +332,7 @@ theorem series_model_enclosure_on_interval
     phiSeriesModel x ≤
       2 * cubeSeriesUpperAt x₀ N₃ / (squareSeriesPartial x₁ N₂) ^ 2 := by
   have hx : 0 < x := lt_of_lt_of_le hx₀ hx₀x
+  have hx₁ : 0 < x₁ := lt_of_lt_of_le hx hxx₁
   have hS₂ := trigammaSeries_enclosure_on_interval hx₀ hx₀x hxx₁ N₂ hN₂
   have hS₃ := reciprocalCubeSeries_enclosure_on_interval hx₀ hx₀x hxx₁ N₃ hN₃
   have hS₂lo : 0 < squareSeriesPartial x₁ N₂ := by
@@ -609,8 +610,7 @@ theorem trigammaSeries_le_inv_sq_add_two {x : ℝ} (hx : 0 < x) :
       (∑ k ∈ Finset.range 2, reciprocalSquareTerm x k) =
         1 / x ^ 2 + 1 / (x + 1) ^ 2 := by
     simp [Finset.sum_range_succ, reciprocalSquareTerm]
-  have hfirst : reciprocalSquareTerm x 1 ≤ 1 := by
-    unfold reciprocalSquareTerm
+  have hfirst : 1 / (x + 1) ^ 2 ≤ 1 := by
     apply (div_le_iff₀ (by positivity : 0 < (x + 1) ^ 2)).2
     nlinarith [hx]
   have hmono : trigammaSeries (x + 2) ≤ trigammaSeries 2 := by
@@ -621,8 +621,6 @@ theorem trigammaSeries_le_inv_sq_add_two {x : ℝ} (hx : 0 < x) :
     norm_num [squareEMMain, squareEMBound]
   have htail : trigammaSeries (x + 2) < 1 :=
     lt_of_le_of_lt (le_trans hmono hEM.2) hEMnum
-  unfold reciprocalSquareTerm at hfirst
-  norm_num at hfirst
   calc
     trigammaSeries x =
         (∑ k ∈ Finset.range 2, reciprocalSquareTerm x k) +
@@ -646,8 +644,7 @@ theorem reciprocalFourthSeries_le_inv_fourth_add_two {x : ℝ} (hx : 0 < x) :
       (∑ k ∈ Finset.range 2, reciprocalFourthTerm x k) =
         1 / x ^ 4 + 1 / (x + 1) ^ 4 := by
     simp [Finset.sum_range_succ, reciprocalFourthTerm]
-  have hfirst : reciprocalFourthTerm x 1 ≤ 1 := by
-    unfold reciprocalFourthTerm
+  have hfirst : 1 / (x + 1) ^ 4 ≤ 1 := by
     apply (div_le_iff₀ (by positivity : 0 < (x + 1) ^ 4)).2
     have hx1 : 1 ≤ x + 1 := by linarith
     have := one_le_pow₀ (n := 4) hx1
@@ -660,8 +657,6 @@ theorem reciprocalFourthSeries_le_inv_fourth_add_two {x : ℝ} (hx : 0 < x) :
     norm_num [fourthEMMain, fourthEMBound]
   have htail : reciprocalFourthSeries (x + 2) < 1 :=
     lt_of_le_of_lt (le_trans hmono hEM.2) hEMnum
-  unfold reciprocalFourthTerm at hfirst
-  norm_num at hfirst
   calc
     reciprocalFourthSeries x =
         (∑ k ∈ Finset.range 2, reciprocalFourthTerm x k) +
@@ -719,12 +714,8 @@ theorem phiPrimeSeriesModel_pos_large {x : ℝ} (hx : 2 ≤ x) :
   have h₄ := reciprocalFourthSeries_EM_enclosure hx1
   have hS₂pos : 0 < trigammaSeries x := trigammaSeries_pos (lt_of_lt_of_le (by norm_num) hx)
   have hS₃pos : 0 < reciprocalCubeSeries x := reciprocalCubeSeries_pos_model (lt_of_lt_of_le (by norm_num) hx)
-  have hS₄pos : 0 < reciprocalFourthSeries x := by
-    unfold reciprocalFourthSeries
-    have hterm : 0 < reciprocalFourthTerm x 0 := by unfold reciprocalFourthTerm; positivity
-    have hle := (summable_reciprocalFourthTerm (lt_of_lt_of_le (by norm_num) hx)).sum_le_tsum
-      ({0} : Finset ℕ) (by intro k _hk; unfold reciprocalFourthTerm; positivity)
-    exact lt_of_lt_of_le hterm (by simpa [reciprocalFourthSeries] using hle)
+  have hS₄pos : 0 < reciprocalFourthSeries x :=
+    reciprocalFourthSeries_pos (lt_of_lt_of_le (by norm_num) hx)
   have hS₃loPos : 0 < cubeEMMain x := cubeEMMain_pos hx1
   have hS₂up : trigammaSeries x ≤ squareEMMain x + squareEMBound x := h₂.2
   have hS₃lo : cubeEMMain x ≤ reciprocalCubeSeries x := h₃.1
@@ -769,12 +760,7 @@ theorem phiPrimeSeriesModel_pos_small {x : ℝ} (hx : 0 < x) (hsmall : x ≤ 1 /
     simpa [reciprocalCubeTerm] using h
   have hS₂pos : 0 < trigammaSeries x := trigammaSeries_pos hx
   have hS₃pos : 0 < reciprocalCubeSeries x := reciprocalCubeSeries_pos_model hx
-  have hS₄pos : 0 < reciprocalFourthSeries x := by
-    unfold reciprocalFourthSeries
-    have hterm : 0 < reciprocalFourthTerm x 0 := by unfold reciprocalFourthTerm; positivity
-    have hle := (summable_reciprocalFourthTerm hx).sum_le_tsum
-      ({0} : Finset ℕ) (by intro k _hk; unfold reciprocalFourthTerm; positivity)
-    exact lt_of_lt_of_le hterm (by simpa [reciprocalFourthSeries] using hle)
+  have hS₄pos : 0 < reciprocalFourthSeries x := reciprocalFourthSeries_pos hx
   have hS₃sq : (1 / x ^ 3) ^ 2 ≤ (reciprocalCubeSeries x) ^ 2 := by
     nlinarith [mul_nonneg (sub_nonneg.mpr hS₃lo)
       (by positivity : 0 ≤ 1 / x ^ 3 + reciprocalCubeSeries x)]
@@ -842,15 +828,8 @@ theorem phiPrimeNumeratorEMLower_le
   have hS₃loPos : 0 < cubeSeriesEMLowerAt x₁ N₃ :=
     cubeSeriesEMLowerAt_pos (lt_of_lt_of_le hx₀ (le_trans hx₀x hxx₁)) N₃ hN₃
   have hS₃ : 0 < reciprocalCubeSeries x := reciprocalCubeSeries_pos_model (lt_of_lt_of_le hx₀ hx₀x)
-  have hS₄ : 0 < reciprocalFourthSeries x := by
-    unfold reciprocalFourthSeries
-    have hterm : 0 < reciprocalFourthTerm x 0 := by
-      unfold reciprocalFourthTerm
-      positivity
-    have hle := (summable_reciprocalFourthTerm (lt_of_lt_of_le hx₀ hx₀x)).sum_le_tsum
-      ({0} : Finset ℕ) (by intro k _hk; unfold reciprocalFourthTerm; positivity)
-    have hsum : reciprocalFourthTerm x 0 ≤ reciprocalFourthSeries x := by simpa [reciprocalFourthSeries] using hle
-    exact lt_of_lt_of_le hterm hsum
+  have hS₄ : 0 < reciprocalFourthSeries x :=
+    reciprocalFourthSeries_pos (lt_of_lt_of_le hx₀ hx₀x)
   have hS₂upperPos : 0 < squareSeriesEMUpperAt x₀ N₂ := squareSeriesEMUpperAt_pos hx₀ N₂ hN₂
   have _hS₄upperPos : 0 < fourthSeriesEMUpperAt x₀ N₄ :=
     fourthSeriesEMUpperAt_pos hx₀ N₄ hN₄

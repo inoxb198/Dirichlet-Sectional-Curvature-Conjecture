@@ -765,7 +765,11 @@ theorem b4V_fin_sum_lower_bound (K : ℕ) (hK : 0 < K)
     have h0 : ((0 : ℕ) : ℝ) / ((2 * K : ℕ) : ℝ) * b = 0 := by ring
     have hK_pos : (0 : ℝ) < (K : ℝ) := Nat.cast_pos.mpr hK
     have hhalf : ((K : ℝ) / ((2 * K : ℕ) : ℝ)) * b = b / 2 := by
-      push_cast; field_simp [ne_of_gt hK_pos]; ring
+      rw [Nat.cast_mul, Nat.cast_ofNat]
+      calc ((K : ℝ) / (2 * (K : ℝ))) * b
+        _ = ((1 * (K : ℝ)) / (2 * (K : ℝ))) * b := by ring
+        _ = (1 / 2) * b := by rw [mul_div_mul_right 1 2 (ne_of_gt hK_pos)]
+        _ = b / 2 := by ring
     rw [h0, hhalf, b4MidpointPairingAux_zero (ne_of_gt hb), b4MidpointPairingAux_half, sub_zero]
   have hstep : ∀ j : Fin K,
       (b ^ 2 / 2) * ((1 / (M : ℝ)) * (1 - 2 * (((j.1 : ℝ) + 1) / (M : ℝ))) *
@@ -823,7 +827,7 @@ theorem b4V_fin_sum_lower_bound (K : ℕ) (hK : 0 < K)
             (phiPrimeSeriesModel (a + tr * b) - phiPrimeSeriesModel (a + b - tr * b))) := by ring
       _ ≤ G j.1 - G (j.1 + 1) := by
           dsimp [G, tl, tr]
-          have hcast : ((j.1 + 1 : ℕ) : ℝ) = (j.1 : ℝ) + 1 := by push_cast; ring
+          have hcast : ((j.1 + 1 : ℕ) : ℝ) = (j.1 : ℝ) + 1 := Nat.cast_add_one j.1
           rw [hcast]
           exact hsub
   have hsum_le :
@@ -932,7 +936,7 @@ theorem qB4F_bounds_sound {bLo bHi : ℚ} {b : ℝ}
       (trigammaSeriesLowerBound 30 (1 + bHi) : ℝ)
         ≤ trigammaSeries ((1 + bHi : ℚ) : ℝ) :=
           trigammaSeries_ge_lowerBound 30 h1b_hi
-      _ = trigammaSeries (1 + (bHi : ℝ)) := by push_cast; ring_nf
+      _ = trigammaSeries (1 + (bHi : ℝ)) := by rw [Rat.cast_add, Rat.cast_one]
       _ ≤ trigammaSeries (1 + b) :=
           trigammaSeries_antitone (by linarith) (by linarith)
   have hS2_hi : trigammaSeries (1 + b) ≤ (trigammaSeriesUpperBound 30 (1 + bLo) : ℝ) := by
@@ -940,7 +944,7 @@ theorem qB4F_bounds_sound {bLo bHi : ℚ} {b : ℝ}
       trigammaSeries (1 + b)
         ≤ trigammaSeries (1 + (bLo : ℝ)) :=
           trigammaSeries_antitone (by linarith) (by linarith)
-      _ = trigammaSeries ((1 + bLo : ℚ) : ℝ) := by push_cast; ring_nf
+      _ = trigammaSeries ((1 + bLo : ℚ) : ℝ) := by rw [Rat.cast_add, Rat.cast_one]
       _ ≤ (trigammaSeriesUpperBound 30 (1 + bLo) : ℝ) :=
           trigammaSeries_le_upperBound 30 h1b_lo
   have hS2_lo_pos : 0 < (trigammaSeriesLowerBound 30 (1 + bHi) : ℝ) := by
@@ -981,7 +985,7 @@ theorem qB4QLower_sound {bLo bHi : ℚ} {b : ℝ}
       (trigammaSeriesLowerBound 30 (1 + bHi) : ℝ)
         ≤ trigammaSeries ((1 + bHi : ℚ) : ℝ) :=
           trigammaSeries_ge_lowerBound 30 h1b_hi
-      _ = trigammaSeries (1 + (bHi : ℝ)) := by push_cast; ring_nf
+      _ = trigammaSeries (1 + (bHi : ℝ)) := by rw [Rat.cast_add, Rat.cast_one]
       _ ≤ trigammaSeries (1 + b) :=
           trigammaSeries_antitone (by linarith) (by linarith)
   have hS2_hi : trigammaSeries (1 + b) ≤ (trigammaSeriesUpperBound 30 (1 + bLo) : ℝ) := by
@@ -989,7 +993,7 @@ theorem qB4QLower_sound {bLo bHi : ℚ} {b : ℝ}
       trigammaSeries (1 + b)
         ≤ trigammaSeries (1 + (bLo : ℝ)) :=
           trigammaSeries_antitone (by linarith) (by linarith)
-      _ = trigammaSeries ((1 + bLo : ℚ) : ℝ) := by push_cast; ring_nf
+      _ = trigammaSeries ((1 + bLo : ℚ) : ℝ) := by rw [Rat.cast_add, Rat.cast_one]
       _ ≤ (trigammaSeriesUpperBound 30 (1 + bLo) : ℝ) :=
           trigammaSeries_le_upperBound 30 h1b_lo
   have hS2_lo_pos : 0 < (trigammaSeriesLowerBound 30 (1 + bHi) : ℝ) := by
@@ -1031,7 +1035,7 @@ theorem qB4OmegaLower_sound {bLo bHi : ℚ} {b : ℝ}
       (trigammaSeriesLowerBound 30 (1 + bHi) : ℝ)
         ≤ trigammaSeries ((1 + bHi : ℚ) : ℝ) :=
           trigammaSeries_ge_lowerBound 30 h1b_hi
-      _ = trigammaSeries (1 + (bHi : ℝ)) := by push_cast; ring_nf
+      _ = trigammaSeries (1 + (bHi : ℝ)) := by rw [Rat.cast_add, Rat.cast_one]
       _ ≤ trigammaSeries (1 + b) :=
           trigammaSeries_antitone (by linarith) (by linarith)
   have hS2_hi : trigammaSeries (1 + b) ≤ (trigammaSeriesUpperBound 30 (1 + bLo) : ℝ) := by
@@ -1039,7 +1043,7 @@ theorem qB4OmegaLower_sound {bLo bHi : ℚ} {b : ℝ}
       trigammaSeries (1 + b)
         ≤ trigammaSeries (1 + (bLo : ℝ)) :=
           trigammaSeries_antitone (by linarith) (by linarith)
-      _ = trigammaSeries ((1 + bLo : ℚ) : ℝ) := by push_cast; ring_nf
+      _ = trigammaSeries ((1 + bLo : ℚ) : ℝ) := by rw [Rat.cast_add, Rat.cast_one]
       _ ≤ (trigammaSeriesUpperBound 30 (1 + bLo) : ℝ) :=
           trigammaSeries_le_upperBound 30 h1b_lo
   have hS3_lo : (reciprocalCubeSeriesLowerBound 30 (1 + bHi) : ℝ) ≤ reciprocalCubeSeries (1 + b) := by
@@ -1047,7 +1051,7 @@ theorem qB4OmegaLower_sound {bLo bHi : ℚ} {b : ℝ}
       (reciprocalCubeSeriesLowerBound 30 (1 + bHi) : ℝ)
         ≤ reciprocalCubeSeries ((1 + bHi : ℚ) : ℝ) :=
           reciprocalCubeSeries_ge_lowerBound 30 h1b_hi
-      _ = reciprocalCubeSeries (1 + (bHi : ℝ)) := by push_cast; ring_nf
+      _ = reciprocalCubeSeries (1 + (bHi : ℝ)) := by rw [Rat.cast_add, Rat.cast_one]
       _ ≤ reciprocalCubeSeries (1 + b) :=
           reciprocalCubeSeries_antitone (by linarith) (by linarith)
   have hS2_lo_pos : 0 < (trigammaSeriesLowerBound 30 (1 + bHi) : ℝ) := by
@@ -1170,7 +1174,7 @@ theorem qB4LLower_sound (isHigh : Bool) {box : RationalBox} {a b : ℝ}
         (qPhiPrimeLower30 (box.xHi + box.yHi) : ℝ)
           ≤ phiPrimeSeriesModel ((box.xHi + box.yHi : ℚ) : ℝ) :=
             (qPhiPrime30_bounds hpt_pos).1
-        _ = phiPrimeSeriesModel ((box.xHi : ℝ) + (box.yHi : ℝ)) := by push_cast; ring_nf
+        _ = phiPrimeSeriesModel ((box.xHi : ℝ) + (box.yHi : ℝ)) := by rw [Rat.cast_add]
         _ ≤ phiPrimeSeriesModel (a + b) :=
             phiPrimeSeriesModel_le_of_le_positive (by linarith) (by linarith)
     linarith
@@ -1207,6 +1211,8 @@ theorem qB4VLower_sound (isHigh : Bool) {box : RationalBox} {a b : ℝ}
   · simp only [↓reduceIte]
     have hfin := b4V_fin_sum_lower_bound 16 (by decide) (by exact_mod_cast haLo)
       (by exact_mod_cast hbLo) hb ha_lo ha_hi hb_lo hb_hi
+    have hcast32 : ((2 * 16 : ℕ) : ℝ) = 32 := by norm_num
+    rw [hcast32] at hfin
     push_cast
     refine le_trans (mul_le_mul_of_nonneg_left (Finset.sum_le_sum ?_) (by positivity)) hfin
     intro j _
@@ -1230,13 +1236,10 @@ theorem qB4VLower_sound (isHigh : Bool) {box : RationalBox} {a b : ℝ}
           ((qPhiPrimeLower30 (box.xHi + ((j.1 : ℚ) + 1) / 32 * box.yHi) : ℝ) -
             (qPhiPrimeUpper30 (box.xLo + (1 - ((j.1 : ℚ) + 1) / 32) * box.yLo) : ℝ)) ≤
           max 0
-            (phiPrimeSeriesModel ((box.xHi : ℝ) + (((j.1 : ℝ) + 1) / ((2 * 16 : ℕ) : ℝ)) * (box.yHi : ℝ)) -
-              phiPrimeSeriesModel ((box.xLo : ℝ) + (1 - (((j.1 : ℝ) + 1) / ((2 * 16 : ℕ) : ℝ))) * (box.yLo : ℝ))) := by
+            (phiPrimeSeriesModel ((box.xHi : ℝ) + ((j.1 : ℝ) + 1) / 32 * (box.yHi : ℝ)) -
+              phiPrimeSeriesModel ((box.xLo : ℝ) + (1 - ((j.1 : ℝ) + 1) / 32) * (box.yLo : ℝ))) := by
       apply max_le_max (le_refl 0)
-      push_cast
-      linarith
-    have hcast32 : ((2 * 16 : ℕ) : ℝ) = 32 := by norm_num
-    rw [hcast32] at hmax ⊢
+      linarith [hphi1, hphi2]
     exact mul_le_mul_of_nonneg_left hmax (by positivity)
 
 /-! ## Section 5: Record Structure, Soundness Theorem, and Tree Lift for `RationalBoxCutCover` -/

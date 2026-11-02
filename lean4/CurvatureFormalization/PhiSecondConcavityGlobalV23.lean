@@ -79,18 +79,8 @@ theorem phiSecondSeriesModel_neg_large {x : ℝ} (hx : 10 ≤ x) :
   have h₅ := reciprocalFifthSeries_EM_enclosure hx1
   have hS₂pos : 0 < trigammaSeries x := trigammaSeries_pos hxpos
   have hS₃pos : 0 < reciprocalCubeSeries x := reciprocalCubeSeries_pos_model hxpos
-  have hS₄pos : 0 < reciprocalFourthSeries x := by
-    unfold reciprocalFourthSeries
-    have hterm : 0 < reciprocalFourthTerm x 0 := by unfold reciprocalFourthTerm; positivity
-    have hle := (summable_reciprocalFourthTerm hxpos).sum_le_tsum
-      ({0} : Finset ℕ) (by intro k _hk; unfold reciprocalFourthTerm; positivity)
-    exact lt_of_lt_of_le hterm (by simpa [reciprocalFourthSeries] using hle)
-  have _hS₅pos : 0 < reciprocalFifthSeries x := by
-    unfold reciprocalFifthSeries
-    have hterm : 0 < reciprocalFifthTerm x 0 := by unfold reciprocalFifthTerm; positivity
-    have hle := (summable_reciprocalFifthTerm hxpos).sum_le_tsum
-      ({0} : Finset ℕ) (by intro k _hk; unfold reciprocalFifthTerm; positivity)
-    exact lt_of_lt_of_le hterm (by simpa [reciprocalFifthSeries] using hle)
+  have hS₄pos : 0 < reciprocalFourthSeries x := reciprocalFourthSeries_pos hxpos
+  have _hS₅pos : 0 < reciprocalFifthSeries x := reciprocalFifthSeries_pos hxpos
   have hS₂loPos : 0 < squareEMMain x := squareEMMain_pos hx1
   have _hS₃loPos : 0 < cubeEMMain x := cubeEMMain_pos hx1
   have hS₄loPos : 0 < fourthEMMain x := fourthEMMain_pos hx1
@@ -215,18 +205,8 @@ theorem phiSecondSeriesModel_neg_small {x : ℝ} (hx : 0 < x) (hsmall : x ≤ (1
   have hx1ge1 : 1 ≤ x + 1 := by linarith
   have hT₂pos : 0 < T₂ := trigammaSeries_pos hx1pos
   have hT₃pos : 0 < T₃ := reciprocalCubeSeries_pos_model hx1pos
-  have hT₄pos : 0 < T₄ := by
-    dsimp [T₄, reciprocalFourthSeries]
-    have hterm : 0 < reciprocalFourthTerm (x + 1) 0 := by unfold reciprocalFourthTerm; positivity
-    have hle := (summable_reciprocalFourthTerm hx1pos).sum_le_tsum
-      ({0} : Finset ℕ) (by intro k _hk; unfold reciprocalFourthTerm; positivity)
-    exact lt_of_lt_of_le hterm (by simpa [reciprocalFourthSeries] using hle)
-  have hT₅pos : 0 < T₅ := by
-    dsimp [T₅, reciprocalFifthSeries]
-    have hterm : 0 < reciprocalFifthTerm (x + 1) 0 := by unfold reciprocalFifthTerm; positivity
-    have hle := (summable_reciprocalFifthTerm hx1pos).sum_le_tsum
-      ({0} : Finset ℕ) (by intro k _hk; unfold reciprocalFifthTerm; positivity)
-    exact lt_of_lt_of_le hterm (by simpa [reciprocalFifthSeries] using hle)
+  have hT₄pos : 0 < T₄ := reciprocalFourthSeries_pos hx1pos
+  have hT₅pos : 0 < T₅ := reciprocalFifthSeries_pos hx1pos
   have hT₂lo : (400 : ℝ) / 441 ≤ T₂ := by
     have hge := trigammaSeries_ge_inv_sq hx1pos
     have hle21 : (x + 1) ^ 2 ≤ (21 / 20 : ℝ) ^ 2 := by nlinarith

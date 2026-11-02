@@ -163,7 +163,7 @@ private theorem tendsto_fifthEMMain_atTop {x : ℝ} (_hx : 0 < x) :
       atTop (𝓝 0) := by
     simpa using ((ht4.add ht5).add ht6).sub ht8
   refine hsum.congr (fun n => ?_)
-  simp only [fifthEMMain, one_div, mul_inv_rev, inv_pow]
+  simp only [fifthEMMain, one_div, div_eq_mul_inv, mul_inv_rev, inv_pow]
   ring
 
 /-- The fifth-power series is the sum of a finite head and its shifted tail. -/

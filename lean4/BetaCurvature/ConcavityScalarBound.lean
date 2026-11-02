@@ -131,34 +131,25 @@ theorem phiSecondNumerator_le_EMUpper
     (N₂ N₃ N₄ N₅ : ℕ)
     (hN₂ : 0 < N₂) (hN₃ : 0 < N₃) (hN₄ : 0 < N₄) (hN₅ : 0 < N₅) :
     phiSecondNumerator x ≤ phiSecondNumeratorEMUpper x₀ x₁ N₂ N₃ N₄ N₅ := by
+  have hx : 0 < x := lt_of_lt_of_le hx₀ hx₀x
   have h₂ := trigammaSeries_EM_enclosure_on_interval hx₀ hx₀x hxx₁ N₂ hN₂
   have h₃ := reciprocalCubeSeries_EM_enclosure_on_interval hx₀ hx₀x hxx₁ N₃ hN₃
   have h₄ := reciprocalFourthSeries_EM_enclosure_on_interval hx₀ hx₀x hxx₁ N₄ hN₄
   have h₅ := reciprocalFifthSeries_EM_enclosure_on_interval hx₀ hx₀x hxx₁ N₅ hN₅
-  have hS₂pos : 0 < trigammaSeries x := trigammaSeries_pos (lt_of_lt_of_le hx₀ hx₀x)
-  have hS₃pos : 0 < reciprocalCubeSeries x := reciprocalCubeSeries_pos_model (lt_of_lt_of_le hx₀ hx₀x)
-  have hS₄pos : 0 < reciprocalFourthSeries x := by
-    unfold reciprocalFourthSeries
-    have hterm : 0 < reciprocalFourthTerm x 0 := by unfold reciprocalFourthTerm; positivity
-    have hle := (summable_reciprocalFourthTerm (lt_of_lt_of_le hx₀ hx₀x)).sum_le_tsum
-      ({0} : Finset ℕ) (by intro k _hk; unfold reciprocalFourthTerm; positivity)
-    exact lt_of_lt_of_le hterm (by simpa [reciprocalFourthSeries] using hle)
-  have _hS₅pos : 0 < reciprocalFifthSeries x := by
-    unfold reciprocalFifthSeries
-    have hterm : 0 < reciprocalFifthTerm x 0 := by unfold reciprocalFifthTerm; positivity
-    have hle := (summable_reciprocalFifthTerm (lt_of_lt_of_le hx₀ hx₀x)).sum_le_tsum
-      ({0} : Finset ℕ) (by intro k _hk; unfold reciprocalFifthTerm; positivity)
-    exact lt_of_lt_of_le hterm (by simpa [reciprocalFifthSeries] using hle)
+  have hS₂pos : 0 < trigammaSeries x := trigammaSeries_pos hx
+  have hS₃pos : 0 < reciprocalCubeSeries x := reciprocalCubeSeries_pos_model hx
+  have hS₄pos : 0 < reciprocalFourthSeries x := reciprocalFourthSeries_pos hx
+  have _hS₅pos : 0 < reciprocalFifthSeries x := reciprocalFifthSeries_pos hx
   have hS₂loPos : 0 < squareSeriesEMLowerAt x₁ N₂ :=
-    squareSeriesEMLowerAt_pos (lt_of_lt_of_le hx₀ (le_trans hx₀x hxx₁)) N₂ hN₂
+    squareSeriesEMLowerAt_pos (lt_of_lt_of_le hx hxx₁) N₂ hN₂
   have hS₂upPos : 0 < squareSeriesEMUpperAt x₀ N₂ :=
     squareSeriesEMUpperAt_pos hx₀ N₂ hN₂
   have _hS₃loPos : 0 < cubeSeriesEMLowerAt x₁ N₃ :=
-    cubeSeriesEMLowerAt_pos (lt_of_lt_of_le hx₀ (le_trans hx₀x hxx₁)) N₃ hN₃
+    cubeSeriesEMLowerAt_pos (lt_of_lt_of_le hx hxx₁) N₃ hN₃
   have hS₃upPos : 0 < cubeSeriesEMUpperAt x₀ N₃ :=
     cubeSeriesEMUpperAt_pos hx₀ N₃ hN₃
   have hS₄loPos : 0 < fourthSeriesEMLowerAt x₁ N₄ :=
-    fourthSeriesEMLowerAt_pos (lt_of_lt_of_le hx₀ (le_trans hx₀x hxx₁)) N₄ hN₄
+    fourthSeriesEMLowerAt_pos (lt_of_lt_of_le hx hxx₁) N₄ hN₄
   have hS₅upPos : 0 < fifthSeriesEMUpperAt x₀ N₅ := fifthSeriesEMUpperAt_pos hx₀ N₅ hN₅
   have hS₂sq : (trigammaSeries x) ^ 2 ≤ (squareSeriesEMUpperAt x₀ N₂) ^ 2 := by
     have hgap : 0 ≤ (squareSeriesEMUpperAt x₀ N₂ - trigammaSeries x) *

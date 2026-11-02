@@ -60,16 +60,7 @@ theorem phiPrimeSeriesModel_interval_bounds
   let U₄ : ℝ := fourthSeriesEMUpperAt x₀ N₄
   have hS₂pos : 0 < S₂ := by dsimp [S₂]; exact trigammaSeries_pos hx
   have hS₃pos : 0 < S₃ := by dsimp [S₃]; exact reciprocalCubeSeries_pos_model hx
-  have hS₄pos : 0 < S₄ := by
-    dsimp [S₄, reciprocalFourthSeries]
-    have hterm : 0 < reciprocalFourthTerm x 0 := by
-      unfold reciprocalFourthTerm
-      positivity
-    have hsum := (summable_reciprocalFourthTerm hx).sum_le_tsum
-      ({0} : Finset ℕ) (by intro k _hk; unfold reciprocalFourthTerm; positivity)
-    have hfirst : reciprocalFourthTerm x 0 ≤ reciprocalFourthSeries x := by
-      simpa [reciprocalFourthSeries] using hsum
-    exact lt_of_lt_of_le hterm hfirst
+  have hS₄pos : 0 < S₄ := by dsimp [S₄]; exact reciprocalFourthSeries_pos hx
   have hL₂pos : 0 < L₂ := by
     dsimp [L₂]
     exact squareSeriesEMLowerAt_pos (lt_of_lt_of_le hx₀ (le_trans hx₀x hxx₁)) N₂ hN₂

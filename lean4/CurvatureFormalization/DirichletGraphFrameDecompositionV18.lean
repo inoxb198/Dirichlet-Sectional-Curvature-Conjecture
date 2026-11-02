@@ -97,8 +97,6 @@ theorem dirichlet_graph_vector_frame_normal_decomposition
   have hFpos : 0 < F := by simpa [F] using hfSum
   have hrootA : Real.sqrt A ≠ 0 := ne_of_gt (Real.sqrt_pos.2 hA)
   have hrootF : Real.sqrt F ≠ 0 := ne_of_gt (Real.sqrt_pos.2 hFpos)
-  have hsqA : Real.sqrt A ^ 2 = A := Real.sq_sqrt (le_of_lt hA)
-  have hsqF : Real.sqrt F ^ 2 = F := Real.sq_sqrt (le_of_lt hFpos)
   have hbeta : beta =
       (W.2 * Real.sqrt F -
         ∑ i, W.1 i * Real.sqrt (f (alpha i))) / Real.sqrt A := by
@@ -135,16 +133,29 @@ theorem dirichlet_graph_vector_frame_normal_decomposition
           beta * Real.sqrt F / Real.sqrt A =
         (∑ i, Real.sqrt (f (alpha i)) * W.1 i) / Real.sqrt F +
           beta * Real.sqrt A / Real.sqrt F := by
-    rw [hgammaSum]
-    field_simp [hrootA, hrootF]
-    rw [hsqA, hsqF, hAdef]
+    rw [hgammaSum, sub_div, div_div]
+    have h1 : beta * Real.sqrt F / Real.sqrt A =
+        (beta * F) / (Real.sqrt A * Real.sqrt F) := by
+      calc beta * Real.sqrt F / Real.sqrt A
+        _ = (beta * Real.sqrt F) * Real.sqrt F / (Real.sqrt A * Real.sqrt F) :=
+            (mul_div_mul_right (beta * Real.sqrt F) (Real.sqrt A) hrootF).symm
+        _ = (beta * (Real.sqrt F * Real.sqrt F)) / (Real.sqrt A * Real.sqrt F) := by ring
+        _ = (beta * F) / (Real.sqrt A * Real.sqrt F) := by
+            rw [Real.mul_self_sqrt (le_of_lt hFpos)]
+    have h2 : beta * Real.sqrt A / Real.sqrt F =
+        (beta * A) / (Real.sqrt A * Real.sqrt F) := by
+      calc beta * Real.sqrt A / Real.sqrt F
+        _ = (beta * Real.sqrt A) * Real.sqrt A / (Real.sqrt F * Real.sqrt A) :=
+            (mul_div_mul_right (beta * Real.sqrt A) (Real.sqrt F) hrootA).symm
+        _ = (beta * (Real.sqrt A * Real.sqrt A)) / (Real.sqrt A * Real.sqrt F) := by ring
+        _ = (beta * A) / (Real.sqrt A * Real.sqrt F) := by
+            rw [Real.mul_self_sqrt (le_of_lt hA)]
+    rw [h1, h2, hAdef]
     ring
   apply Prod.ext
   · funext i
     have hrootI : Real.sqrt (f (alpha i)) ≠ 0 :=
       ne_of_gt (Real.sqrt_pos.2 (hfCoord i))
-    have hsqI : Real.sqrt (f (alpha i)) ^ 2 = f (alpha i) :=
-      Real.sq_sqrt (le_of_lt (hfCoord i))
     have hsum :
         (∑ k, dirichletGraphTangentCoefficient f alpha A W k *
           (coordinateBasisVector k i / Real.sqrt (f (alpha i)))) =
@@ -170,8 +181,19 @@ theorem dirichlet_graph_vector_frame_normal_decomposition
     rw [hsum]
     unfold dirichletGraphTangentCoefficient
     dsimp [beta]
-    field_simp [hrootI, hrootA]
-    rw [hsqI]
+    have hmulI : Real.sqrt (f (alpha i)) * W.1 i / Real.sqrt (f (alpha i)) = W.1 i :=
+      mul_div_cancel_left₀ (W.1 i) hrootI
+    have hdivI : (beta * f (alpha i) / Real.sqrt A) / Real.sqrt (f (alpha i)) =
+        beta * (Real.sqrt (f (alpha i)) / Real.sqrt A) := by
+      calc (beta * f (alpha i) / Real.sqrt A) / Real.sqrt (f (alpha i))
+        _ = (beta * (Real.sqrt (f (alpha i)) * Real.sqrt (f (alpha i))) / Real.sqrt A) /
+              Real.sqrt (f (alpha i)) := by
+            rw [Real.mul_self_sqrt (le_of_lt (hfCoord i))]
+        _ = (beta * (Real.sqrt (f (alpha i)) / Real.sqrt A)) * Real.sqrt (f (alpha i)) /
+              Real.sqrt (f (alpha i)) := by ring
+        _ = beta * (Real.sqrt (f (alpha i)) / Real.sqrt A) :=
+            mul_div_cancel_right₀ _ hrootI
+    rw [sub_div, hmulI, hdivI]
     ring
   · change W.2 =
       (∑ k, dirichletGraphTangentCoefficient f alpha A W k *
