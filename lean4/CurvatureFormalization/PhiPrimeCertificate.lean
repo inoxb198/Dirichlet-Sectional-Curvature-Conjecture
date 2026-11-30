@@ -37,7 +37,7 @@ theorem positive {lo hi : ℚ} (tree : PhiPrimeMarginCover lo hi)
     (hlo : 0 < (lo : ℝ)) (hord : (lo : ℝ) ≤ (hi : ℝ)) :
     ∀ x : ℝ, (lo : ℝ) ≤ x → x ≤ (hi : ℝ) → 0 < phiPrimeSeriesModel x := by
   induction tree with
-  | leaf hmargin =>
+  | @leaf lo hi hmargin =>
       intro x hxlo hxhi
       exact phiPrimeSeriesModel_pos_of_EM_margin
         (x₀ := (lo : ℝ)) (x := x) (x₁ := (hi : ℝ))

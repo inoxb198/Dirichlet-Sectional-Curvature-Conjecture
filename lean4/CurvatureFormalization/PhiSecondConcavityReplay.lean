@@ -1132,13 +1132,13 @@ def archiveIntervalLeavesReplay {lo hi : ℚ} :
   | .leaf a b => [(a, b)]
   | .split left right => archiveIntervalLeavesReplay left ++ archiveIntervalLeavesReplay right
 
-/-- Exact row-to-tree correspondence: every stored corner record is attached to
-exactly the corresponding terminal interval in the archived recursive cover. -/
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
+/-- Exact row-to-tree correspondence: every stored corner record is attached to
+exactly the corresponding terminal interval in the archived recursive cover. -/
 theorem phiSecondCornerRows_match_archive :
     phiSecondCornerRows.map (fun r => (r.xLo, r.xHi)) =
-      archiveIntervalLeavesReplay ArchiveCertificateData.phiConcavityCompactCover := by
+      archiveIntervalLeaves ArchiveCertificateData.phiConcavityCompactCover := by
   native_decide
 
 /-- A negative rational endpoint margin transfers to the real endpoint formula. -/

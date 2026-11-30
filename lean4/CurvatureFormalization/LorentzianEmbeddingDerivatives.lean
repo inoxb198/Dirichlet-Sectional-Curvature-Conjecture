@@ -357,7 +357,7 @@ theorem dirichletLorentzianSecondFormEntry_pairing
   simp only [sub_mul]
   simp_rw [Finset.sum_sub_distrib]
   rw [hmain, hdiag]
-  field_simp [hrootA]
+  field_simp [hrootA]; ring
 
 /--
 Second fundamental form as the Minkowski normal component of the mixed second

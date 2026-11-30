@@ -162,7 +162,7 @@ theorem exterior_gap_full_diagonal_contraction_identity
       by_cases hjk : j = k <;> simp [kroneckerDelta, hjk]
     rw [hcongr, Finset.sum_ite_eq Finset.univ j]
     simp [Finset.mem_univ]
-    rw [hskew j i]
+    rw [hskew i j]
     dsimp [y]
     ring
   rw [hterm1, hterm2]
