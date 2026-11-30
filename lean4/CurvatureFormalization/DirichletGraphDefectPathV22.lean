@@ -95,7 +95,7 @@ theorem dirichletGraphDefectPath_hasDerivAt
   have hsumRaw : HasDerivAt
       (fun t : ℝ => ∑ j, f (t * coordinateBasisVector i j + alpha j))
       (∑ j, phi (alpha j) * coordinateBasisVector i j) 0 := by
-    simpa using HasDerivAt.fun_sum (u := Finset.univ) (fun j _ => hterm j)
+    simpa using HasDerivAt.sum (u := Finset.univ) (fun j _ => hterm j)
   have hsumCoefficient :
       (∑ j, phi (alpha j) * coordinateBasisVector i j) = phi (alpha i) := by
     have hcongr :

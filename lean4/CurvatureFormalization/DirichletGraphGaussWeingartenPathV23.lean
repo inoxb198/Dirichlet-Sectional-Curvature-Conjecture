@@ -329,7 +329,7 @@ theorem dirichletGraphSecondFormPath_hasDerivAt
       (∑ l, (chiDDD (alpha l) * coordinateBasisVector j l * coordinateBasisVector k l * coordinateBasisVector i l * Real.sqrt (f (alpha l)) +
         chiDD (alpha l) * coordinateBasisVector j l * coordinateBasisVector k l *
           (phi (alpha l) * coordinateBasisVector i l / (2 * Real.sqrt (f (alpha l)))))) 0 := by
-    simpa using HasDerivAt.fun_sum (u := Finset.univ) (fun l _ => hSpatialTerm l)
+    simpa using HasDerivAt.sum (u := Finset.univ) (fun l _ => hSpatialTerm l)
   have hNumDeriv : HasDerivAt
       (fun t => ((dirichletGraphFirstFrameDerivativePath chiDD alpha i j k t).2 * Real.sqrt (f (t + S))) -
         ∑ l, (dirichletGraphFirstFrameDerivativePath chiDD alpha i j k t).1 l *

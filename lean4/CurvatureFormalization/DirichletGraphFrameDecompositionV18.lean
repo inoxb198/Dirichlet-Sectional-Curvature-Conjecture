@@ -72,7 +72,6 @@ theorem dirichletGraphNormalCoefficient_formula
     dirichletLorentzianNormal
   rw [hspace]
   field_simp [hrootA]
-  ring
 
 /-- Any ambient vector splits uniquely into the coordinate tangent frame and
 its timelike graph normal.  This proves the existence of the pointwise
@@ -169,11 +168,14 @@ theorem dirichlet_graph_vector_frame_normal_decomposition
         apply Finset.sum_congr rfl
         intro k _
         by_cases hki : k = i
-        · subst hki; simp [coordinateBasisVector]
+        · subst hki; simp [coordinateBasisVector, div_eq_mul_inv]
         · have hik : i ≠ k := Ne.symm hki
           simp [coordinateBasisVector, hki, hik]
       rw [hcongr]
       simp
+    simp only [Prod.fst_add, Pi.add_apply, Prod.fst_sum, Finset.sum_apply,
+      Prod.smul_fst, Pi.smul_apply, smul_eq_mul,
+      dirichletLorentzianTangent, dirichletLorentzianNormal]
     change W.1 i =
       (∑ k, dirichletGraphTangentCoefficient f alpha A W k *
         (coordinateBasisVector k i / Real.sqrt (f (alpha i)))) +
@@ -195,7 +197,9 @@ theorem dirichlet_graph_vector_frame_normal_decomposition
             mul_div_cancel_right₀ _ hrootI
     rw [sub_div, hmulI, hdivI]
     ring
-  · change W.2 =
+  · simp only [Prod.snd_add, Prod.snd_sum, Prod.smul_snd, smul_eq_mul,
+      dirichletLorentzianTangent, dirichletLorentzianNormal]
+    change W.2 =
       (∑ k, dirichletGraphTangentCoefficient f alpha A W k *
         ((∑ j, coordinateBasisVector k j) / Real.sqrt F)) +
         beta * (Real.sqrt F / Real.sqrt A)
