@@ -1,0 +1,63 @@
+Curvature proof package v21 — independent audit log
+Date: 2026-10-23
+
+1. certificates/audit_scripts/audit_I_direct_boxes.py
+PASS ineq1_a005_01_b01_100_leaves.txt boxes 8653 max_depth 26 min_exact_lb_decimal 9.33022133807653e-10
+PASS ineq1_mid100_leaves.txt boxes 32576 max_depth 35 min_exact_lb_decimal 3.85173968472637e-09
+endpoint cache: 49369 S evaluations; f: 24287 phi: 24359
+
+2. certificates/audit_scripts/audit_I_small_a_boxes_lean_em.py
+PASS ineq1_small_a_01_1_leaves.txt boxes 10533 max_depth 24 min_lb_decimal 1.13131902701e-07
+PASS ineq1_small_a_1_10_leaves.txt boxes 33 max_depth 11 min_lb_decimal 0.0648601791481
+PASS ineq1_small_a_10_100_leaves.txt boxes 1 max_depth 0 min_lb_decimal 0.862747727476
+unique rational endpoint enclosures: 18146
+
+3. certificates/audit_scripts/audit_I_b4_boxes_lean_em.py
+PASS ineq1_b4_corrected_01_100_leaves.txt boxes 11 max_depth 4 min_lb_decimal 0.00718483684793
+PASS ineq1_b4_pairing_leaves.txt boxes 18 max_depth 4 min_lb_decimal 0.00124358693295
+unique exact endpoint enclosures: 1879 S; q-series zetas cached through m 25
+
+4. certificates/audit_scripts/audit_J_large_a.py
+INDEPENDENT PASS J-tail cover
+intervals 77 max depth 17 min_lb_decimal 1.79952625445e-06
+epsilon_upper_for_phi100_decimal 8.41661582632e-06
+
+5. certificates/audit_scripts/audit_phi_concavity.py
+INDEPENDENT PASS phi-concavity compact interval
+intervals 17207 max depth 21
+all exact upper bounds are negative: PASS
+closest-to-zero upper-bound diagnostic: -3.1689854132766e-12
+
+6. certificates/scalar_certificates/certify_ineq1_small_square_01_fixed.py
+Taylor degree: 50 box: [0,1/10]^2
+min Bernstein lower: 10.908196585098956 > 8: True
+max Bernstein upper: 19.739208802178716
+Cauchy tail bound: 0.014870078060884941 < 1/10: True
+certified H lower: 10.89332650703807
+PASS: H=I/(a^2 b^4)>7.9 on [0,1/10]^2
+
+7. certificates/scalar_certificates/certify_phi_concavity_tails.py
+PASS small- and large-x rational/symbolic tail assertions for phi'' < 0.
+
+8. Exact algebra regressions
+PASS compound rank-one entry identity: 1000 exact-rational cases
+PASS full exterior-square identity: 120 exact-rational finite cases
+PASS full ordered-index contraction identity: 40 exact-rational finite cases
+PASS sharp Schur minimizer: 250 exact-rational equality cases
+PASS coordinate Gauss algebra: 250 exact-rational cases
+PASS explicit frame/normal reconstruction: 250 exact-rational vectors
+PASS timelike-normal coefficient sign and unit norm: 250 exact-rational vectors
+PASS exact b^-4 cancellation identity: 500 rational parameter cases
+
+9. Endpoint/source/schema checks
+PASS certificates/audit_scripts/audit_v21_endpoint_alignment.py
+PASS exact small-a schema margins: 10,567/10,567 positive
+PASS exact small-b schema margins: 29/29 positive
+PASS certificates/audit_scripts/audit_v20_contract.py
+PASS Lean hygiene textual scan: 50 source files; no sorry/admit/axiom tokens.
+
+Verification boundary
+- All Python/Fraction tests above passed in standalone calls.
+- These scripts test exact rational arithmetic, interval certificates, data schemas, or source text as their names describe.
+- The Lean/Lake executable was not present in the runtime. No Lean source was elaborated and no kernel check was run. Passing the hygiene scan does not establish type correctness.
+- In particular, archived small-a/small-b positive margins do not prove the universal pointwise endpoint bounds required by the corresponding Lean leaf structures.

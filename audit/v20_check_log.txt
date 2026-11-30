@@ -1,0 +1,67 @@
+v20 final audit log
+===================
+
+Important: this is a split audit. The full scalar endpoint auditors are deliberately not run in one giant batch because they can exceed the runtime limit. Successful standalone outcomes from this work session are summarized below; the last combined replay did hit a timeout and is not counted as a pass.
+
+Previously successful standalone scalar audits (exact command outputs recorded during this work session):
+- audit_I_direct_boxes.py: 8,653 and 32,576 boxes passed; min exact lower-bound diagnostics 9.33022133807653e-10 and 3.85173968472637e-09.
+- audit_I_small_a_boxes.py (higher-order tail): 10,533, 33, and 1 leaves passed; minimum reported lower bound 1.13132564904e-07 on the first tree.
+- audit_I_small_a_boxes_lean_em.py (P=2, aligned to Lean endpoints): 10,533, 33, and 1 leaves passed; minimum reported lower bound 1.13131902701e-07 on the first tree.
+- audit_I_b4_boxes.py (higher-order tail): 11 and 18 leaves passed.
+- audit_I_b4_boxes_lean_em.py (P=2, aligned to Lean endpoints): 11 and 18 leaves passed; minimum reported bounds 0.00718483684793 and 0.00124358693295.
+- audit_J_large_a.py: 77 intervals passed; minimum reported lower bound 1.79952625445e-06.
+- audit_phi_concavity.py: 17,207 compact intervals passed; all upper bounds were negative; closest-to-zero diagnostic -3.1689854132766e-12.
+
+Last combined replay attempt:
+- `audit_I_direct_boxes.py` passed again.
+- `audit_I_small_a_boxes.py` passed again.
+- rerunning `audit_I_small_a_boxes_lean_em.py` hit the wrapper/overall runtime limit before output; it did not report a failed interval or counterexample. This retry is a timeout, not a pass. Earlier standalone P=2 success is retained separately above.
+
+===== python certificates/audit_scripts/audit_v20_contract.py =====
+PASS v20 rational leaf contract: small-a rows=10567, all exact margins positive
+PASS v20 rational leaf contract: small-b rows=29, all exact margins positive
+PASS source integration contract: exterior-square + pathwise Gauss modules imported
+LIMIT: this is a data/source contract audit only; it is not a Lean parser or kernel check
+STATUS: PASS
+===== python certificates/audit_scripts/audit_v20_summary.py =====
+small-a exact rational schema margins: rows=10567 min_exact_margin=7070743918782040977922720064803320695106602953609764533646771118255730948353/62500000000000000000000000000000000000000000000000000000000000000000000000000000000
+  small_a_01_1: rows=10533 min_exact_margin=7070743918782040977922720064803320695106602953609764533646771118255730948353/62500000000000000000000000000000000000000000000000000000000000000000000000000000000
+  small_a_10_100: rows=1 min_exact_margin=17254954549513721253041480835208719807907730234565405977/20000000000000000000000000000000000000000000000000000000
+  small_a_1_10: rows=33 min_exact_margin=648601791480953949127281521361815713760427928495483935703920288673174335217797757/10000000000000000000000000000000000000000000000000000000000000000000000000000000000
+small-b exact rational schema margins: rows=29 min_exact_margin=24871738658923746961718937012027876220949221996943010664518090319062062918160049441/20000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  b4_high: rows=18 min_exact_margin=24871738658923746961718937012027876220949221996943010664518090319062062918160049441/20000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  b4_low: rows=11 min_exact_margin=114957389566872555105070634547924047091360870273189130725383895634685103571722318487/16000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+LIMIT: these margins are rational audit data, not proofs of their pointwise analytic enclosure fields.
+STATUS: PASS
+===== python audit/verify_exterior_square_identity.py =====
+PASS compound rank-one entry identity: 1000 exact-rational cases
+PASS full exterior-square identity: 120 exact-rational finite cases
+PASS full ordered-index contraction identity: 40 exact-rational finite cases
+PASS sharp Schur minimizer: 250 exact-rational equality cases
+STATUS: PASS
+===== python audit/verify_v18_gauss_algebra.py =====
+PASS coordinate Gauss algebra: 250 exact-rational cases
+LIMIT: does not instantiate the graph's connection or prove vector derivative decompositions
+STATUS: PASS
+===== python audit/verify_v19_graph_decomposition.py =====
+PASS explicit frame/normal reconstruction: 250 exact-rational vectors
+PASS timelike-normal coefficient sign and unit norm: 250 exact-rational vectors
+LIMIT: coordinate algebra only; no Lean elaboration or graph derivative constructor
+STATUS: PASS
+===== python audit/verify_v18_b4_identity.py =====
+PASS exact b^-4 cancellation identity: 500 rational parameter cases
+LIMIT: algebraic identity only; no analytic interval bounds or Lean kernel checks
+STATUS: PASS
+===== python lean4/scripts/check_lean_hygiene.py =====
+Lean hygiene scan passed: 50 source files; no sorry/admit/axiom tokens.
+This scan does not parse Lean syntax and does not certify elaboration.
+STATUS: PASS
+===== python -m py_compile certificates/audit_scripts/audit_I_b4_boxes.py certificates/audit_scripts/audit_I_b4_boxes_lean_em.py certificates/audit_scripts/audit_I_direct_boxes.py certificates/audit_scripts/audit_I_small_a_boxes.py certificates/audit_scripts/audit_I_small_a_boxes_lean_em.py certificates/audit_scripts/audit_J_large_a.py certificates/audit_scripts/audit_phi_concavity.py certificates/audit_scripts/audit_v20_contract.py certificates/audit_scripts/audit_v20_summary.py certificates/audit_scripts/export_v20_exact_leaf_constants.py certificates/audit_scripts/export_v20_small_a_lean_em.py certificates/audit_scripts/export_v20_small_b4_lean_em.py audit/verify_exterior_square_identity.py audit/verify_v18_gauss_algebra.py audit/verify_v19_graph_decomposition.py audit/verify_v18_b4_identity.py =====
+STATUS: PASS
+
+LEAN BUILD / KERNEL CHECK
+- Not run: no `lean` or `lake` executable is installed in this runtime.
+- `lean4/lean-toolchain` requests leanprover/lean4:v4.19.0.
+- Installing toolchain dependencies was not possible because network name resolution is unavailable.
+- Source hygiene is not a Lean parser and does not certify elaboration.
+- TSV rational data are not yet populated into Lean certificate records with pointwise analytic proof terms.
