@@ -16,6 +16,7 @@ fields; region coverage is not silently treated as a positivity proof.
 namespace CurvatureFormalization
 
 open BetaCurvature
+open ArchiveCertificateData
 
 /-- Algebraic cancellation-free normalization used by the small-a certificate. -/
 theorem auxiliaryIOnSeriesModel_div_a_sq_identity {a b : ℝ} (ha : a ≠ 0) :
@@ -169,8 +170,8 @@ theorem auxiliaryI_positive_on_smallA01_from_scaled_leaves
       (1 : ℝ) / 10 ≤ b → b ≤ 1 → 0 < auxiliaryIOnSeriesModel a b := by
   intro a b ha haHi hb hbHi
   have hcovered := ArchiveCertificateData.auxiliaryISmallA01To1Cover_covers_root
-    a b (by linarith : (0 : ℝ) ≤ a) (by exact_mod_cast haHi)
-      (by exact_mod_cast hb) (by exact_mod_cast hbHi)
+    a b (by linarith : (0 : ℝ) ≤ a) (by norm_num; exact haHi)
+      (by norm_num; exact hb) (by norm_num; exact hbHi)
   exact ArchiveCertificateData.RationalBoxBisection.positive_at_of_small_a_scaled_leaves
     ArchiveCertificateData.auxiliaryISmallA01To1Cover hcert hcovered ha hb
 
@@ -182,8 +183,8 @@ theorem auxiliaryI_positive_on_smallA1To10_from_scaled_leaves
       1 ≤ b → b ≤ 10 → 0 < auxiliaryIOnSeriesModel a b := by
   intro a b ha haHi hb hbHi
   have hcovered := ArchiveCertificateData.auxiliaryISmallA1To10Cover_covers_root
-    a b (by linarith : (0 : ℝ) ≤ a) (by exact_mod_cast haHi)
-      (by exact_mod_cast hb) (by exact_mod_cast hbHi)
+    a b (by linarith : (0 : ℝ) ≤ a) (by norm_num; exact haHi)
+      (by norm_num; exact hb) (by norm_num; exact hbHi)
   exact ArchiveCertificateData.RationalBoxBisection.positive_at_of_small_a_scaled_leaves
     ArchiveCertificateData.auxiliaryISmallA1To10Cover hcert hcovered ha hb
 
@@ -195,8 +196,8 @@ theorem auxiliaryI_positive_on_smallA10To100_from_scaled_leaves
       10 ≤ b → b ≤ 100 → 0 < auxiliaryIOnSeriesModel a b := by
   intro a b ha haHi hb hbHi
   have hcovered := ArchiveCertificateData.auxiliaryISmallA10To100Cover_covers_root
-    a b (by linarith : (0 : ℝ) ≤ a) (by exact_mod_cast haHi)
-      (by exact_mod_cast hb) (by exact_mod_cast hbHi)
+    a b (by linarith : (0 : ℝ) ≤ a) (by norm_num; exact haHi)
+      (by norm_num; exact hb) (by norm_num; exact hbHi)
   exact ArchiveCertificateData.RationalBoxBisection.positive_at_of_small_a_scaled_leaves
     ArchiveCertificateData.auxiliaryISmallA10To100Cover hcert hcovered ha hb
 

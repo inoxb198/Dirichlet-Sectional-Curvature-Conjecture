@@ -21,6 +21,7 @@ leaf facts over `RationalBoxCutCover`.
 namespace CurvatureFormalization
 
 open BetaCurvature
+open ArchiveCertificateData
 
 /-- `P = φ(a)` in the cancellation-free `I/b⁴` normalization. -/
 noncomputable def b4P (a : ℝ) : ℝ := phiSeriesModel a
@@ -237,8 +238,8 @@ theorem auxiliaryI_positive_on_b4_corrected_from_leaf_certificates
       b ≤ (1 : ℝ) / 20 → 0 < auxiliaryIOnSeriesModel a b := by
   intro a b haLo haHi hb hbHi
   have hcovered := ArchiveCertificateData.auxiliaryIB4CorrectedCover_covers_root
-    a b (by exact_mod_cast haLo) (by exact_mod_cast haHi)
-      (by linarith : (0 : ℝ) ≤ b) (by exact_mod_cast hbHi)
+    a b (by norm_num; exact haLo) (by norm_num; exact haHi)
+      (by linarith : (0 : ℝ) ≤ b) (by norm_num; exact hbHi)
   exact ArchiveCertificateData.RationalBoxCutCover.positive_at_of_small_b4_scaled_leaves
     ArchiveCertificateData.auxiliaryIB4CorrectedCover hcert hcovered hb
 
@@ -253,8 +254,8 @@ theorem auxiliaryI_positive_on_b4_pairing_from_leaf_certificates
   intro a b haLo haHi hbLo hbHi
   have hb : 0 < b := by linarith
   have hcovered := ArchiveCertificateData.auxiliaryIB4PairingCover_covers_root
-    a b (by exact_mod_cast haLo) (by exact_mod_cast haHi)
-      (by exact_mod_cast hbLo) (by exact_mod_cast hbHi)
+    a b (by norm_num; exact haLo) (by norm_num; exact haHi)
+      (by norm_num; exact hbLo) (by norm_num; exact hbHi)
   exact ArchiveCertificateData.RationalBoxCutCover.positive_at_of_small_b4_scaled_leaves
     ArchiveCertificateData.auxiliaryIB4PairingCover hcert hcovered hb
 

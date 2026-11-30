@@ -176,7 +176,7 @@ theorem dirichlet_graph_vector_frame_normal_decomposition
     simp only [Prod.fst_add, Pi.add_apply, Prod.fst_sum, Finset.sum_apply,
       Prod.smul_fst, Pi.smul_apply, smul_eq_mul,
       dirichletLorentzianTangent, dirichletLorentzianNormal]
-    simp only [Prod.fst_add, Pi.add_apply, Prod.fst_sum, Finset.sum_apply, Prod.smul_fst, Pi.smul_apply, smul_eq_mul, dirichletLorentzianTangent, dirichletLorentzianNormal]
+    try simp only [Prod.fst_add, Pi.add_apply, Prod.fst_sum, Finset.sum_apply, Prod.smul_fst, Pi.smul_apply, smul_eq_mul, dirichletLorentzianTangent, dirichletLorentzianNormal]
     change W.1 i =
       (∑ k, dirichletGraphTangentCoefficient f alpha A W k *
         (coordinateBasisVector k i / Real.sqrt (f (alpha i)))) +
@@ -200,7 +200,7 @@ theorem dirichlet_graph_vector_frame_normal_decomposition
     ring
   · simp only [Prod.snd_add, Prod.snd_sum, Prod.smul_snd, smul_eq_mul,
       dirichletLorentzianTangent, dirichletLorentzianNormal]
-    simp only [Prod.snd_add, Prod.snd_sum, Prod.smul_snd, smul_eq_mul, dirichletLorentzianTangent, dirichletLorentzianNormal]
+    try simp only [Prod.snd_add, Prod.snd_sum, Prod.smul_snd, smul_eq_mul, dirichletLorentzianTangent, dirichletLorentzianNormal]
     change W.2 =
       (∑ k, dirichletGraphTangentCoefficient f alpha A W k *
         ((∑ j, coordinateBasisVector k j) / Real.sqrt F)) +

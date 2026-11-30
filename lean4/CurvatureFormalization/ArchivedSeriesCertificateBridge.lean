@@ -16,6 +16,7 @@ been instantiated.  A concrete first leaf is supplied in
 namespace CurvatureFormalization
 
 open BetaCurvature
+open ArchiveCertificateData
 
 namespace ArchiveCertificateData.RationalBoxBisection
 
@@ -67,8 +68,8 @@ theorem auxiliaryI_positive_on_mid100_from_leaf_certificates
       0 < auxiliaryIOnSeriesModel a b := by
   intro a b haLo haHi hbLo hbHi
   have hcovered := ArchiveCertificateData.auxiliaryIMid100Cover_covers_root
-    a b (by exact_mod_cast haLo) (by exact_mod_cast haHi)
-      (by exact_mod_cast hbLo) (by exact_mod_cast hbHi)
+    a b (by norm_num; exact haLo) (by norm_num; exact haHi)
+      (by norm_num; exact hbLo) (by norm_num; exact hbHi)
   exact ArchiveCertificateData.RationalBoxBisection.positive_at_of_CoversPoint
     ArchiveCertificateData.auxiliaryIMid100Cover hcert hcovered
 
@@ -82,8 +83,8 @@ theorem auxiliaryI_positive_on_a005_from_leaf_certificates
       0 < auxiliaryIOnSeriesModel a b := by
   intro a b haLo haHi hbLo hbHi
   have hcovered := ArchiveCertificateData.auxiliaryIA005Cover_covers_root
-    a b (by exact_mod_cast haLo) (by exact_mod_cast haHi)
-      (by exact_mod_cast hbLo) (by exact_mod_cast hbHi)
+    a b (by norm_num; exact haLo) (by norm_num; exact haHi)
+      (by norm_num; exact hbLo) (by norm_num; exact hbHi)
   exact ArchiveCertificateData.RationalBoxBisection.positive_at_of_CoversPoint
     ArchiveCertificateData.auxiliaryIA005Cover hcert hcovered
 
