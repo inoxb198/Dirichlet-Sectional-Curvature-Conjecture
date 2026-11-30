@@ -128,6 +128,7 @@ from below at the lower-left corner and transported to the box by the proven
 monotonicity of `Δ`. The upper bound for `φ` and the signed gap use the proven
 monotonicity of `φ`. The `max gapUpper 0` term handles either sign of the gap.
 -/
+set_option maxHeartbeats 1000000 in
 theorem SeriesScalarPositivityLeaf.positive
     {box : RationalBox} (cert : SeriesScalarPositivityLeaf box) :
     ∀ a b : ℝ, InRationalBox box a b →

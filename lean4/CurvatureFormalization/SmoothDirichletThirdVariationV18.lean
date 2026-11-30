@@ -41,8 +41,8 @@ theorem dirichlet_coordinate_frame_path_hasDerivAt
     (alpha w : ι → ℝ) (i : ι) :
     (∀ k, HasDerivAt
       (fun t : ℝ => (dirichletLorentzianCoordinateFramePath chiD alpha i w t).1 k)
-      (dirichletLorentzianSecondVariation chiDD alpha
-        (coordinateBasisVector i) w).1 k 0) ∧
+      ((dirichletLorentzianSecondVariation chiDD alpha
+        (coordinateBasisVector i) w).1 k) 0) ∧
     HasDerivAt
       (fun t : ℝ => (dirichletLorentzianCoordinateFramePath chiD alpha i w t).2)
       (dirichletLorentzianSecondVariation chiDD alpha

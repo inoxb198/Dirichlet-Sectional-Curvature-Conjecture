@@ -95,7 +95,7 @@ theorem differentiate_first_frame_decomposition
       (fun t : ℝ => ∑ m, gammaPath t j k m • framePath t m)
       (∑ m, (gammaPath 0 j k m • firstPath 0 i m +
         gammaDerivative i j k m • framePath 0 m)) 0 := by
-    have hs := HasDerivAt.fun_sum (u := Finset.univ) (fun m _ => hterm m)
+    have hs := HasDerivAt.sum (u := Finset.univ) (fun m _ => hterm m)
     have hfn : (fun x : ℝ => ∑ y ∈ Finset.univ, gammaPath x j k y • framePath x y) =
         (fun t : ℝ => ∑ m, gammaPath t j k m • framePath t m) := rfl
     exact hs
@@ -166,7 +166,7 @@ theorem lorentzianMinkowskiInner_path_hasDerivAt
       (fun t => ∑ i, (uPath t).1 i * (vPath t).1 i)
       (∑ i, (uDerivative.1 i * (vPath 0).1 i +
         (uPath 0).1 i * vDerivative.1 i)) 0 := by
-    exact HasDerivAt.fun_sum (u := Finset.univ) (fun i _ => hterm i)
+    exact HasDerivAt.sum (u := Finset.univ) (fun i _ => hterm i)
   have htime : HasDerivAt (fun t => (uPath t).2 * (vPath t).2)
       (uDerivative.2 * (vPath 0).2 + (uPath 0).2 * vDerivative.2) 0 := by
     exact huTime.mul hvTime
@@ -359,8 +359,10 @@ def GaussWeingartenPathData.toVectorData
         _ = (∑ m, P.connection i j m *
               lorentzianMinkowskiInner (P.frame m) P.normal) +
             P.secondForm i j * lorentzianMinkowskiInner P.normal P.normal := by
-              simp [lorentzianMinkowskiInner_sum_left,
-                lorentzianMinkowskiInner_smul_left]
+              rw [lorentzianMinkowskiInner_sum_left, lorentzianMinkowskiInner_smul_left]
+              congr 1
+              refine Finset.sum_congr rfl (fun m _ => ?_)
+              exact lorentzianMinkowskiInner_smul_left _ _ _
         _ = -P.secondForm i j := by
               have hortho : ∀ m, lorentzianMinkowskiInner (P.frame m) P.normal = 0 := by
                 intro m
@@ -383,7 +385,7 @@ def GaussWeingartenPathData.toVectorData
         refine (P.first_frame_decomposition_eventually i j k).mono (fun t ht => ?_)
         have hcongr := congrArg (fun z : (ι → ℝ) × ℝ => z.1 l) ht
         dsimp only at hcongr
-        rw [hcongr, Prod.fst_add, Pi.add_apply, prod_fst_sum_apply]
+        rw [hcongr]; simp only [Prod.fst_add, Pi.add_apply, prod_fst_sum_apply]
         rfl
       have hformula_l := differentiate_first_frame_decomposition
         (E := ℝ)
@@ -414,7 +416,7 @@ def GaussWeingartenPathData.toVectorData
         refine (P.first_frame_decomposition_eventually i j k).mono (fun t ht => ?_)
         have hcongr := congrArg Prod.snd ht
         dsimp only at hcongr
-        rw [hcongr, Prod.snd_add, prod_snd_sum]
+        rw [hcongr]; simp only [Prod.snd_add, prod_snd_sum]
         rfl
       have hformula_2 := differentiate_first_frame_decomposition
         (E := ℝ)
