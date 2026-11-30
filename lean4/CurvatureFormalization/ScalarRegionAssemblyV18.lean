@@ -74,14 +74,14 @@ theorem auxiliaryI_positive_global_from_leaf_families_v18
           R.smallA10To100 a b ha haTiny (by linarith) hbUpper
   by_cases haNarrow : a ≤ (1 : ℝ) / 10
   · exact directIScalar_positive_on_a005
-      (by exact_mod_cast (show (1 : ℝ) / 20 ≤ a by linarith))
-      (by exact_mod_cast haNarrow)
-      (by exact_mod_cast hbLower)
-      (by exact_mod_cast hbUpper)
+      (by norm_num; linarith)
+      (by norm_num; exact haNarrow)
+      (by norm_num; exact hbLower)
+      (by norm_num; exact hbUpper)
   · exact directIScalar_positive_on_mid100
-      (by exact_mod_cast (show (1 : ℝ) / 10 ≤ a by linarith))
-      (by exact_mod_cast (show a ≤ (100 : ℝ) by linarith))
-      (by exact_mod_cast hbLower)
-      (by exact_mod_cast hbUpper)
+      (by norm_num; linarith)
+      (by norm_num; linarith)
+      (by norm_num; exact hbLower)
+      (by norm_num; exact hbUpper)
 
 end CurvatureFormalization

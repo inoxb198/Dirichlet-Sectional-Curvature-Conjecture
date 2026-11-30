@@ -152,13 +152,13 @@ theorem positive_at_of_small_a_scaled_leaves
   | @splitX xLo xHi yLo yHi left right ihLeft ihRight =>
       rcases hcert with ⟨hleft, hright⟩
       rcases hcovered with hleftCover | hrightCover
-      · exact ihLeft hleft hleftCover ha hb
-      · exact ihRight hright hrightCover ha hb
+      · exact ihLeft hleft hleftCover
+      · exact ihRight hright hrightCover
   | @splitY xLo xHi yLo yHi lower upper ihLower ihUpper =>
       rcases hcert with ⟨hlower, hupper⟩
       rcases hcovered with hlowerCover | hupperCover
-      · exact ihLower hlower hlowerCover ha hb
-      · exact ihUpper hupper hupperCover ha hb
+      · exact ihLower hlower hlowerCover
+      · exact ihUpper hupper hupperCover
 
 end ArchiveCertificateData.RationalBoxBisection
 
@@ -173,7 +173,7 @@ theorem auxiliaryI_positive_on_smallA01_from_scaled_leaves
     a b (by linarith : (0 : ℝ) ≤ a) (by norm_num; exact haHi)
       (by norm_num; exact hb) (by norm_num; exact hbHi)
   exact ArchiveCertificateData.RationalBoxBisection.positive_at_of_small_a_scaled_leaves
-    ArchiveCertificateData.auxiliaryISmallA01To1Cover hcert hcovered ha hb
+    ArchiveCertificateData.auxiliaryISmallA01To1Cover hcert hcovered ha (by linarith)
 
 /-- The second archived small-a tree is connected to the scaled leaf theorem. -/
 theorem auxiliaryI_positive_on_smallA1To10_from_scaled_leaves
@@ -186,7 +186,7 @@ theorem auxiliaryI_positive_on_smallA1To10_from_scaled_leaves
     a b (by linarith : (0 : ℝ) ≤ a) (by norm_num; exact haHi)
       (by norm_num; exact hb) (by norm_num; exact hbHi)
   exact ArchiveCertificateData.RationalBoxBisection.positive_at_of_small_a_scaled_leaves
-    ArchiveCertificateData.auxiliaryISmallA1To10Cover hcert hcovered ha hb
+    ArchiveCertificateData.auxiliaryISmallA1To10Cover hcert hcovered ha (by linarith)
 
 /-- The third archived small-a tree is connected to the scaled leaf theorem. -/
 theorem auxiliaryI_positive_on_smallA10To100_from_scaled_leaves
@@ -199,6 +199,6 @@ theorem auxiliaryI_positive_on_smallA10To100_from_scaled_leaves
     a b (by linarith : (0 : ℝ) ≤ a) (by norm_num; exact haHi)
       (by norm_num; exact hb) (by norm_num; exact hbHi)
   exact ArchiveCertificateData.RationalBoxBisection.positive_at_of_small_a_scaled_leaves
-    ArchiveCertificateData.auxiliaryISmallA10To100Cover hcert hcovered ha hb
+    ArchiveCertificateData.auxiliaryISmallA10To100Cover hcert hcovered ha (by linarith)
 
 end CurvatureFormalization

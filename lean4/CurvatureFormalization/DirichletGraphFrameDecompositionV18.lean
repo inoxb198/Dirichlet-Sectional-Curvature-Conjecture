@@ -218,7 +218,7 @@ theorem dirichlet_graph_vector_frame_normal_decomposition
               intro k _
               simp [div_eq_mul_inv]
         _ = _ := by rw [Finset.sum_div]
-    rw [htimeSum, htimeRegroup, hbetaTime]
+    rw [htimeSum, ← mul_div_assoc, htimeRegroup, hbetaTime]
     ring
 
 /-- The tangent coefficient of the actual mixed second variation.  This is the

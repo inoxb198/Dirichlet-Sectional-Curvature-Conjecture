@@ -219,13 +219,13 @@ theorem positive_at_of_small_b4_scaled_leaves
   | @splitXAt xLo xHi yLo yHi cut left right ihLeft ihRight =>
       rcases hcert with ⟨hleft, hright⟩
       rcases hcovered with hleftCover | hrightCover
-      · exact ihLeft hleft hleftCover hb
-      · exact ihRight hright hrightCover hb
+      · exact ihLeft hleft hleftCover
+      · exact ihRight hright hrightCover
   | @splitYAt xLo xHi yLo yHi cut lower upper ihLower ihUpper =>
       rcases hcert with ⟨hlower, hupper⟩
       rcases hcovered with hlowerCover | hupperCover
-      · exact ihLower hlower hlowerCover hb
-      · exact ihUpper hupper hupperCover hb
+      · exact ihLower hlower hlowerCover
+      · exact ihUpper hupper hupperCover
 
 end ArchiveCertificateData.RationalBoxCutCover
 
