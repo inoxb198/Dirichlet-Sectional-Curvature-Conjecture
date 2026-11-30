@@ -22,11 +22,10 @@ noncomputable section
 def skewExteriorCoordinate {ι : Type*} (x : ι → ι → ℝ) (i j : ι) : ℝ :=
   x i j - x j i
 
-@[simp] theorem skewExteriorCoordinate_swap {ι : Type*}
+theorem skewExteriorCoordinate_swap {ι : Type*}
     (x : ι → ι → ℝ) (i j : ι) :
     skewExteriorCoordinate x j i = -skewExteriorCoordinate x i j := by
   simp [skewExteriorCoordinate]
-  ring
 
 @[simp] theorem skewExteriorCoordinate_diag {ι : Type*}
     (x : ι → ι → ℝ) (i : ι) :

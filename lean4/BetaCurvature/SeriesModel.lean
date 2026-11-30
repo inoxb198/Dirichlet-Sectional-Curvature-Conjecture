@@ -268,7 +268,28 @@ theorem fSeriesModel_pos {x : ℝ} (hx : 0 < x) :
 /-- The reciprocal series model obeys the strict elementary bound `f(x)<x`. -/
 theorem fSeriesModel_lt_arg {x : ℝ} (hx : 0 < x) :
     fSeriesModel x < x := by
-  exact reciprocalTrigammaSeries_lt_arg hx
+  by_cases hx1 : x < 1
+  · have hsq : fSeriesModel x ≤ x ^ 2 := reciprocalTrigammaSeries_le_sq hx
+    have hlt : x ^ 2 < x := by nlinarith
+    exact lt_of_le_of_lt hsq hlt
+  · have hge1 : 1 ≤ x := not_lt.mp hx1
+    have hS2 : squareEMMain x ≤ trigammaSeries x := (trigammaSeries_EM_enclosure hge1).1
+    have hmain : 1 / x < squareEMMain x := by
+      unfold squareEMMain
+      have hx3 : 1 ≤ x ^ 3 := one_le_pow₀ hge1
+      have hx5 : x ^ 2 ≤ x ^ 5 := by
+        nlinarith [hx3, sq_pos_of_pos hx, show x ^ 5 = x ^ 2 * x ^ 3 by ring]
+      have hdiff : 0 < 1 / (2 * x ^ 2) - 1 / (30 * x ^ 5) := by
+        rw [sub_pos, div_lt_div_iff₀ (by positivity) (by positivity)]
+        nlinarith [sq_pos_of_pos hx, hx5]
+      have hterm : 0 < 1 / (6 * x ^ 3) := by positivity
+      linarith
+    have hgt : 1 / x < trigammaSeries x := lt_of_lt_of_le hmain hS2
+    have hS2pos : 0 < trigammaSeries x := trigammaSeries_pos hx
+    unfold fSeriesModel reciprocalTrigammaSeries
+    rw [inv_eq_one_div, div_lt_iff₀ hS2pos]
+    have hmul : 1 < trigammaSeries x * x := (div_lt_iff₀ hx).mp hgt
+    linarith [mul_comm (trigammaSeries x) x]
 
 /-- The reciprocal series model obeys `f(x)≤x²`. -/
 theorem fSeriesModel_le_sq {x : ℝ} (hx : 0 < x) :
@@ -570,7 +591,7 @@ theorem reciprocalFourthSeries_EM_enclosure_on_interval
   have hsplit :
       (∑ k ∈ Finset.range N, reciprocalFourthTerm x k) +
         reciprocalFourthSeries (x + (N : ℝ)) = reciprocalFourthSeries x := by
-    rw [← hshift]
+    rw [hshift]
     exact reciprocalFourthSeries_eq_partial_add_tail hx N
   have hpartialCmp :
       (∑ k ∈ Finset.range N, reciprocalFourthTerm x k) ≤

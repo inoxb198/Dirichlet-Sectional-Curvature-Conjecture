@@ -55,7 +55,7 @@ theorem reciprocalFifthSeries_EM_enclosure_on_interval
   have hsplit :
       (∑ k ∈ Finset.range N, reciprocalFifthTerm x k) +
         reciprocalFifthSeries (x + (N : ℝ)) = reciprocalFifthSeries x := by
-    rw [← hshift]
+    rw [hshift]
     exact reciprocalFifthSeries_eq_partial_add_tail hx N
   have hpartialCmp :
       (∑ k ∈ Finset.range N, reciprocalFifthTerm x k) ≤
