@@ -120,6 +120,7 @@ structure SeriesScalarPositivityLeaf (box : RationalBox) where
   gap_corner_bound :
     seriesBoxGapUpper box N₂ N₃ ≤ (gapUpper : ℝ)
 
+set_option maxHeartbeats 1000000 in
 /--
 Soundness of the scalar leaf.  The proof derives the actual interval bounds for
 `f` and `φ`, then uses the rational corner margin to prove the target
@@ -128,7 +129,6 @@ from below at the lower-left corner and transported to the box by the proven
 monotonicity of `Δ`. The upper bound for `φ` and the signed gap use the proven
 monotonicity of `φ`. The `max gapUpper 0` term handles either sign of the gap.
 -/
-set_option maxHeartbeats 1000000 in
 theorem SeriesScalarPositivityLeaf.positive
     {box : RationalBox} (cert : SeriesScalarPositivityLeaf box) :
     ∀ a b : ℝ, InRationalBox box a b →
