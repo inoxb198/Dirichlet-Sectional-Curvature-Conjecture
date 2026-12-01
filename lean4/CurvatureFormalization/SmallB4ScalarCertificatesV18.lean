@@ -54,8 +54,7 @@ theorem auxiliaryIOnSeriesModel_div_b4_identity {a b : ℝ} (hb : b ≠ 0) :
         b4P a * b * b4Q b * b4L a b +
         (b4K a b - b4F b) ^ 2 +
         b4P a * b4F b * b * b4Omega b := by
-  unfold auxiliaryIOnSeriesModel reciprocalTrigammaAuxiliaryI
-    additiveIncrement b4P b4F b4Q b4Omega b4K b4L b4V
+  simp only [auxiliaryIOnSeriesModel, reciprocalTrigammaAuxiliaryI, additiveIncrement, b4P, b4F, b4Q, b4Omega, b4K, b4L, b4V]
   field_simp [hb]
   ring
 

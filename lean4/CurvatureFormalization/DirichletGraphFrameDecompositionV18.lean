@@ -219,7 +219,8 @@ theorem dirichlet_graph_vector_frame_normal_decomposition
               simp [div_eq_mul_inv]
         _ = _ := by rw [Finset.sum_div]
     rw [htimeSum, ← mul_div_assoc, htimeRegroup, hbetaTime]
-    ring
+    have hcomm : (Finset.univ.sum fun x => Real.sqrt (f (alpha x)) * W.1 x) = Finset.univ.sum fun x => W.1 x * Real.sqrt (f (alpha x)) := Finset.sum_congr rfl (fun x _ => mul_comm _ _)
+    rw [hcomm]; ring
 
 /-- The tangent coefficient of the actual mixed second variation.  This is the
 coordinate connection coefficient obtained by solving the graph-frame

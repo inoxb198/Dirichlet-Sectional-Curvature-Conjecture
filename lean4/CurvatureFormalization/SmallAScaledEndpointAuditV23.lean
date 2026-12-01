@@ -229,6 +229,7 @@ noncomputable def smallAScaledLeafOfRecord (r : SmallAScaledRecord) (h : SmallAS
         have hcomm : ((r.box.yLo + r.box.xLo : ℚ) : ℝ) = (r.box.xLo : ℝ) + (r.box.yLo : ℝ) := by
           push_cast; ring
         rw [hcomm] at hphiAtSum
+        rw [hcomm]
         linarith
       have hdivBound :
           (phiSeriesModel ((r.box.xLo : ℝ) + (r.box.yLo : ℝ)) -
