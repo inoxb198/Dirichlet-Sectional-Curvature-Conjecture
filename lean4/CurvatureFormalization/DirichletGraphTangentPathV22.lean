@@ -177,9 +177,9 @@ theorem dirichletGraphTangentPath_seriesModel_hasDerivAt
         alpha (coordinateBasisVector k) (coordinateBasisVector i)).2 0 := by
   have htangent : ∀ j, HasDerivAt
       (fun t : ℝ => (dirichletGraphTangentPath BetaCurvature.fSeriesModel alpha i k t).1 j)
-      (dirichletLorentzianSecondVariation
+      ((dirichletLorentzianSecondVariation
         (dirichletGraphChiDD BetaCurvature.fSeriesModel BetaCurvature.phiSeriesModel)
-        alpha (coordinateBasisVector k) (coordinateBasisVector i)).1 j 0 := by
+        alpha (coordinateBasisVector k) (coordinateBasisVector i)).1 j) 0 := by
     intro j
     have hscalar := reciprocalSqrtGraphPath_hasDerivAt
       BetaCurvature.fSeriesModel BetaCurvature.phiSeriesModel
