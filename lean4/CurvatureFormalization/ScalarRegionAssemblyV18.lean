@@ -77,11 +77,11 @@ theorem auxiliaryI_positive_global_from_leaf_families_v18
       (by norm_num; linarith)
       (by norm_num; exact haNarrow)
       (by norm_num; exact hbLower)
-      (by norm_num; exact hbUpper)
+      hbUpper
   · exact directIScalar_positive_on_mid100
       (by norm_num; linarith)
-      (by norm_num; linarith)
+      (by linarith)
       (by norm_num; exact hbLower)
-      (by norm_num; exact hbUpper)
+      hbUpper
 
 end CurvatureFormalization
