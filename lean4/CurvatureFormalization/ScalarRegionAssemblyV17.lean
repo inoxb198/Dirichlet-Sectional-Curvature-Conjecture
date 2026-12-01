@@ -53,12 +53,12 @@ theorem auxiliaryI_positive_global_from_region_certificates
       (by norm_num; linarith)
       (by norm_num; exact haNarrow)
       (by norm_num; exact hbLower)
-      (by norm_num; exact hbUpper)
+      hbUpper
   · exact directIScalar_positive_on_mid100
       (by norm_num; linarith)
-      (by norm_num; linarith)
+      (by linarith)
       (by norm_num; exact hbLower)
-      (by norm_num; exact hbUpper)
+      hbUpper
 
 /--
 Named proof obligations matching the actual archived region decomposition.  Each
@@ -125,12 +125,12 @@ theorem auxiliaryI_positive_global_from_archived_region_theorems
       (by norm_num; linarith)
       (by norm_num; exact haNarrow)
       (by norm_num; exact hbLower)
-      (by norm_num; exact hbUpper)
+      hbUpper
   · exact directIScalar_positive_on_mid100
       (by norm_num; linarith)
-      (by norm_num; linarith)
+      (by linarith)
       (by norm_num; exact hbLower)
-      (by norm_num; exact hbUpper)
+      hbUpper
 
 /-- The exact two direct-I regions already discharged by the endpoint replay. -/
 theorem auxiliaryI_positive_on_the_two_formalized_direct_regions :
@@ -141,11 +141,11 @@ theorem auxiliaryI_positive_on_the_two_formalized_direct_regions :
   constructor
   · intro a b haLo haHi hbLo hbHi
     exact directIScalar_positive_on_mid100
-      (by norm_num; exact haLo) (by norm_num; exact haHi)
-      (by norm_num; exact hbLo) (by norm_num; exact hbHi)
+      (by norm_num; exact haLo) haHi
+      (by norm_num; exact hbLo) hbHi
   · intro a b haLo haHi hbLo hbHi
     exact directIScalar_positive_on_a005
       (by norm_num; exact haLo) (by norm_num; exact haHi)
-      (by norm_num; exact hbLo) (by norm_num; exact hbHi)
+      (by norm_num; exact hbLo) hbHi
 
 end CurvatureFormalization

@@ -21,7 +21,7 @@ leaf facts over `RationalBoxCutCover`.
 namespace CurvatureFormalization
 
 open BetaCurvature
-open ArchiveCertificateData
+open _root_.ArchiveCertificateData
 
 /-- `P = φ(a)` in the cancellation-free `I/b⁴` normalization. -/
 noncomputable def b4P (a : ℝ) : ℝ := phiSeriesModel a

@@ -171,7 +171,7 @@ theorem auxiliaryI_positive_on_smallA01_from_scaled_leaves
   intro a b ha haHi hb hbHi
   have hcovered := ArchiveCertificateData.auxiliaryISmallA01To1Cover_covers_root
     a b (by linarith : (0 : ℝ) ≤ a) (by norm_num; exact haHi)
-      (by norm_num; exact hb) (by norm_num; exact hbHi)
+      (by norm_num; exact hb) hbHi
   exact ArchiveCertificateData.RationalBoxBisection.positive_at_of_small_a_scaled_leaves
     ArchiveCertificateData.auxiliaryISmallA01To1Cover hcert hcovered ha (by linarith)
 
@@ -184,7 +184,7 @@ theorem auxiliaryI_positive_on_smallA1To10_from_scaled_leaves
   intro a b ha haHi hb hbHi
   have hcovered := ArchiveCertificateData.auxiliaryISmallA1To10Cover_covers_root
     a b (by linarith : (0 : ℝ) ≤ a) (by norm_num; exact haHi)
-      (by norm_num; exact hb) (by norm_num; exact hbHi)
+      hb hbHi
   exact ArchiveCertificateData.RationalBoxBisection.positive_at_of_small_a_scaled_leaves
     ArchiveCertificateData.auxiliaryISmallA1To10Cover hcert hcovered ha (by linarith)
 
@@ -197,7 +197,7 @@ theorem auxiliaryI_positive_on_smallA10To100_from_scaled_leaves
   intro a b ha haHi hb hbHi
   have hcovered := ArchiveCertificateData.auxiliaryISmallA10To100Cover_covers_root
     a b (by linarith : (0 : ℝ) ≤ a) (by norm_num; exact haHi)
-      (by norm_num; exact hb) (by norm_num; exact hbHi)
+      hb hbHi
   exact ArchiveCertificateData.RationalBoxBisection.positive_at_of_small_a_scaled_leaves
     ArchiveCertificateData.auxiliaryISmallA10To100Cover hcert hcovered ha (by linarith)
 

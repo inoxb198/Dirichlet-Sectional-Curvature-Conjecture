@@ -1161,7 +1161,7 @@ theorem phiSecondSeriesModel_neg_on_compact
     exact hleaf
   obtain ⟨r, hrMem, hEq⟩ := List.mem_map.mp hrowMem
   have hrValid := phiSecondCornerRow_valid r hrMem
-  rcases Prod.mk.inj_iff.mp hEq with ⟨hrLo, hrHi⟩
+  rcases Prod.mk_inj.mp hEq with ⟨hrLo, hrHi⟩
   have hrowLo : (r.xLo : ℝ) ≤ x := by simpa [hrLo] using hpointLo
   have hrowHi : x ≤ (r.xHi : ℝ) := by simpa [hrHi] using hpointHi
   have hrPositiveQ : (0 : ℚ) < r.xLo :=

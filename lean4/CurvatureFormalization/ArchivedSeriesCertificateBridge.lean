@@ -68,8 +68,8 @@ theorem auxiliaryI_positive_on_mid100_from_leaf_certificates
       0 < auxiliaryIOnSeriesModel a b := by
   intro a b haLo haHi hbLo hbHi
   have hcovered := ArchiveCertificateData.auxiliaryIMid100Cover_covers_root
-    a b (by norm_num; exact haLo) (by norm_num; exact haHi)
-      (by norm_num; exact hbLo) (by norm_num; exact hbHi)
+    a b (by norm_num; exact haLo) haHi
+      (by norm_num; exact hbLo) hbHi
   exact ArchiveCertificateData.RationalBoxBisection.positive_at_of_CoversPoint
     ArchiveCertificateData.auxiliaryIMid100Cover hcert hcovered
 
@@ -84,7 +84,7 @@ theorem auxiliaryI_positive_on_a005_from_leaf_certificates
   intro a b haLo haHi hbLo hbHi
   have hcovered := ArchiveCertificateData.auxiliaryIA005Cover_covers_root
     a b (by norm_num; exact haLo) (by norm_num; exact haHi)
-      (by norm_num; exact hbLo) (by norm_num; exact hbHi)
+      (by norm_num; exact hbLo) hbHi
   exact ArchiveCertificateData.RationalBoxBisection.positive_at_of_CoversPoint
     ArchiveCertificateData.auxiliaryIA005Cover hcert hcovered
 

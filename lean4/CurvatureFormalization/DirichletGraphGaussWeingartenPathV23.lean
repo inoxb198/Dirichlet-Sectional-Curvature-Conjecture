@@ -105,9 +105,9 @@ theorem dirichletGraphFirstFrameDerivativePath_hasDerivAt_of_pos
     (∀ m, HasDerivAt
       (fun t : ℝ => (dirichletGraphFirstFrameDerivativePath
         chiDD alpha i j k t).1 m)
-      (dirichletLorentzianThirdVariation chiDDD alpha
+      ((dirichletLorentzianThirdVariation chiDDD alpha
         (coordinateBasisVector j) (coordinateBasisVector k)
-        (coordinateBasisVector i)).1 m 0) ∧
+        (coordinateBasisVector i)).1 m) 0) ∧
     HasDerivAt
       (fun t : ℝ => (dirichletGraphFirstFrameDerivativePath
         chiDD alpha i j k t).2)
@@ -120,7 +120,7 @@ theorem dirichletGraphFirstFrameDerivativePath_hasDerivAt_of_pos
       dirichlet_second_variation_path_spatial_hasDerivAt_of_pos
         chiDD chiDDD hchiDD alpha (coordinateBasisVector j)
         (coordinateBasisVector k) (coordinateBasisVector i) m (halpha m)
-  · simpa [dirichletGraphFirstFrameDerivativePath] using
+  · simpa [dirichletGraphFirstFrameDerivativePath, dirichletLorentzianThirdVariation, coordinateBasisVector_sum_eq_one] using
       dirichlet_second_variation_path_time_hasDerivAt_of_pos
         chiDD chiDDD hchiDD alpha (coordinateBasisVector j)
         (coordinateBasisVector k) (coordinateBasisVector i) halphaSum
@@ -498,8 +498,8 @@ noncomputable def dirichletGraphGaussWeingartenPathData
   have htangent_pos : ∀ i j,
       (∀ k, HasDerivAt
         (fun t : ℝ => (dirichletGraphTangentPath f alpha i j t).1 k)
-        (dirichletLorentzianSecondVariation (dirichletGraphChiDD f phi)
-          alpha (coordinateBasisVector j) (coordinateBasisVector i)).1 k 0) ∧
+        ((dirichletLorentzianSecondVariation (dirichletGraphChiDD f phi)
+          alpha (coordinateBasisVector j) (coordinateBasisVector i)).1 k) 0) ∧
       HasDerivAt
         (fun t : ℝ => (dirichletGraphTangentPath f alpha i j t).2)
         (dirichletLorentzianSecondVariation (dirichletGraphChiDD f phi)

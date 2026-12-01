@@ -46,7 +46,7 @@ theorem phiSeriesModel_le_of_le_positive
     {x y : ℝ} (hx : 0 < x) (hy : 0 < y) (hxy : x ≤ y) :
     phiSeriesModel x ≤ phiSeriesModel y := by
   by_cases hEq : x = y
-  · simpa [hEq]
+  · simp [hEq]
   · have hlt : x < y := lt_of_le_of_ne hxy hEq
     exact le_of_lt (phiSeriesModel_strictMonoOn_positive
       (Set.mem_Ioi.mpr hx) (Set.mem_Ioi.mpr hy) hlt)
