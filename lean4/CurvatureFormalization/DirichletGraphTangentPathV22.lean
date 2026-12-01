@@ -55,7 +55,7 @@ theorem reciprocalSqrtGraphPath_hasDerivAt
     dsimp [dirichletGraphChiDD]
     rw [show (Real.sqrt (f x)) ^ 3 = (Real.sqrt (f x)) ^ 2 * Real.sqrt (f x) by ring, Real.sq_sqrt (le_of_lt hx)]
     field_simp [hrootNonzero]
-    left; trivial
+    left; ring
   simpa [hformula] using hraw
 
 /-- The actual tangent-frame path along the `i`-th coordinate curve, with the

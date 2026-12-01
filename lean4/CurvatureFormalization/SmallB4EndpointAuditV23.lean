@@ -447,7 +447,7 @@ theorem b4KTaylorAux_sub_bounds {a b t₀ t₁ : ℝ}
         rw [interior_Icc] at ht
         have ht_mem : t ∈ Set.Icc t₀ t₁ := ⟨le_of_lt ht.1, le_of_lt ht.2⟩
         have hat : 0 < a + t := by linarith [ht_mem.1]
-        have hd := (hasDerivAt_b4KTaylorAux (b := b) hat).sub ((hasDerivAt_id t).const_mul cLo)
+        have hd : HasDerivAt ψ₁ ((b - t) * phiPrimeSeriesModel (a + t) - cLo) t := by simpa [ψ₁] using (hasDerivAt_b4KTaylorAux (b := b) hat).sub ((hasDerivAt_id t).const_mul cLo)
         rw [hd.deriv]
         have hphi : phiPrimeSeriesModel (a + t₁) ≤ phiPrimeSeriesModel (a + t) :=
           phiPrimeSeriesModel_le_of_le_positive hat (by linarith [ht_mem.2])
@@ -475,7 +475,7 @@ theorem b4KTaylorAux_sub_bounds {a b t₀ t₁ : ℝ}
         have ht_mem : t ∈ Set.Icc t₀ t₁ := ⟨le_of_lt ht.1, le_of_lt ht.2⟩
         have hat : 0 < a + t := by linarith [ht_mem.1]
         have hat0 : 0 < a + t₀ := by linarith [ht₀]
-        have hd := (hasDerivAt_b4KTaylorAux (b := b) hat).sub ((hasDerivAt_id t).const_mul cHi)
+        have hd : HasDerivAt ψ₂ ((b - t) * phiPrimeSeriesModel (a + t) - cHi) t := by simpa [ψ₂] using (hasDerivAt_b4KTaylorAux (b := b) hat).sub ((hasDerivAt_id t).const_mul cHi)
         rw [hd.deriv]
         have hphi : phiPrimeSeriesModel (a + t) ≤ phiPrimeSeriesModel (a + t₀) :=
           phiPrimeSeriesModel_le_of_le_positive hat0 (by linarith [ht_mem.1])
@@ -975,7 +975,7 @@ theorem qB4F_bounds_sound {bLo bHi : ℚ} {b : ℝ}
     calc
       trigammaSeries (1 + b)
         ≤ trigammaSeries (1 + (bLo : ℝ)) :=
-          trigammaSeries_antitone (by have : (0 : ℝ) ≤ (bLo : ℝ) := by exact_mod_cast hbLo; linarith) (by linarith)
+          trigammaSeries_antitone (by have : (0 : ℝ) ≤ (bLo : ℝ) := by { exact_mod_cast hbLo }; linarith) (by linarith)
       _ = trigammaSeries ((1 + bLo : ℚ) : ℝ) := by rw [Rat.cast_add, Rat.cast_one]
       _ ≤ (trigammaSeriesUpperBound 30 (1 + bLo) : ℝ) :=
           trigammaSeries_le_upperBound 30 h1b_lo
@@ -1024,7 +1024,7 @@ theorem qB4QLower_sound {bLo bHi : ℚ} {b : ℝ}
     calc
       trigammaSeries (1 + b)
         ≤ trigammaSeries (1 + (bLo : ℝ)) :=
-          trigammaSeries_antitone (by have : (0 : ℝ) ≤ (bLo : ℝ) := by exact_mod_cast hbLo; linarith) (by linarith)
+          trigammaSeries_antitone (by have : (0 : ℝ) ≤ (bLo : ℝ) := by { exact_mod_cast hbLo }; linarith) (by linarith)
       _ = trigammaSeries ((1 + bLo : ℚ) : ℝ) := by rw [Rat.cast_add, Rat.cast_one]
       _ ≤ (trigammaSeriesUpperBound 30 (1 + bLo) : ℝ) :=
           trigammaSeries_le_upperBound 30 h1b_lo
@@ -1074,7 +1074,7 @@ theorem qB4OmegaLower_sound {bLo bHi : ℚ} {b : ℝ}
     calc
       trigammaSeries (1 + b)
         ≤ trigammaSeries (1 + (bLo : ℝ)) :=
-          trigammaSeries_antitone (by have : (0 : ℝ) ≤ (bLo : ℝ) := by exact_mod_cast hbLo; linarith) (by linarith)
+          trigammaSeries_antitone (by have : (0 : ℝ) ≤ (bLo : ℝ) := by { exact_mod_cast hbLo }; linarith) (by linarith)
       _ = trigammaSeries ((1 + bLo : ℚ) : ℝ) := by rw [Rat.cast_add, Rat.cast_one]
       _ ≤ (trigammaSeriesUpperBound 30 (1 + bLo) : ℝ) :=
           trigammaSeries_le_upperBound 30 h1b_lo
