@@ -357,14 +357,7 @@ theorem dirichletGraphSecondFormPath_hasDerivAt
       (dirichletGraphSecondFormDerivative f phi chiDD chiDDD alpha A i j k) 0 := by
     have hres := hQuot.congr_of_eventuallyEq hEq
     dsimp [dirichletGraphSecondFormDerivative, S]
-    have hnum0 : ((dirichletGraphFirstFrameDerivativePath chiDD alpha i j k 0).2 * Real.sqrt (f (0 + S))) -
-        ∑ l, (dirichletGraphFirstFrameDerivativePath chiDD alpha i j k 0).1 l *
-          Real.sqrt (f (0 * coordinateBasisVector i l + alpha l)) =
-        chiDD S * Real.sqrt (f S) -
-        ∑ l, chiDD (alpha l) * coordinateBasisVector j l * coordinateBasisVector k l * Real.sqrt (f (alpha l)) := by
-      simp [dirichletGraphFirstFrameDerivativePath, dirichletLorentzianSecondVariationPath,
-        dirichletLorentzianSecondVariation, coordinateBasisVector_sum_eq_one, S]
-    simpa [hApathValue, hnum0] using hres
+    simpa [hApathValue, S, dirichletGraphFirstFrameDerivativePath, dirichletLorentzianSecondVariationPath, dirichletLorentzianSecondVariation, coordinateBasisVector_sum_eq_one] using hres
   exact hTarget
 
 /-- Explicit derivative of the connection coefficient along the `i`-th coordinate curve. -/
@@ -577,8 +570,7 @@ noncomputable def dirichletGraphGaussWeingartenPathData
       dirichletGraphMixedSecondDerivatives_commute chiDDD alpha i j k }
   · intro i j k
     have hposA : 0 < dirichletGraphDefectPath f alpha i 0 := by
-      rw [dirichletGraphDefectPath_zero, hAdef]
-      exact hA
+      simpa [dirichletGraphDefectPath_zero, hAdef] using hA
     have hpathDeriv := dirichletGraphDefectPath_hasDerivAt f phi hf alpha i halpha halphaSum
     have hposA_ev : ∀ᶠ t in nhds (0 : ℝ), 0 < dirichletGraphDefectPath f alpha i t :=
       hpathDeriv.continuousAt.eventually (isOpen_Ioi.mem_nhds hposA)
@@ -612,6 +604,7 @@ noncomputable def dirichletGraphGaussWeingartenPathData
         f (∑ l, (t * coordinateBasisVector i l + alpha l)) -
           ∑ l, f (t * coordinateBasisVector i l + alpha l) :=
       dirichletGraphDefectPath_eq_coordinatePath f alpha i t
+    rw [dirichletGraphNormalPath_eq_coordinateNormal]
     exact dirichlet_graph_vector_frame_normal_decomposition f
       (fun l => t * coordinateBasisVector i l + alpha l)
       (dirichletGraphDefectPath f alpha i t)
@@ -641,8 +634,7 @@ noncomputable def dirichletGraphGaussWeingartenPathData
     exact dirichletGraphNormalPath_time_hasDerivAt f phi alpha i A hA hAdef hfCoord hfSum hf halpha halphaSum
   · intro i j
     have hposA : 0 < dirichletGraphDefectPath f alpha i 0 := by
-      rw [dirichletGraphDefectPath_zero, hAdef]
-      exact hA
+      simpa [dirichletGraphDefectPath_zero, hAdef] using hA
     have hpathDeriv := dirichletGraphDefectPath_hasDerivAt f phi hf alpha i halpha halphaSum
     have hposA_ev : ∀ᶠ t in nhds (0 : ℝ), 0 < dirichletGraphDefectPath f alpha i t :=
       hpathDeriv.continuousAt.eventually (isOpen_Ioi.mem_nhds hposA)
