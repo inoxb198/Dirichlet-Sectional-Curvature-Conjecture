@@ -291,7 +291,7 @@ theorem dirichletGraphSecondFormPath_hasDerivAt
       (chiDDD S * Real.sqrt (f S) + chiDD S * (phi S / (2 * Real.sqrt (f S)))) 0 := by
     have h0 : (dirichletGraphFirstFrameDerivativePath chiDD alpha i j k 0).2 = chiDD S := by
       simp [dirichletGraphFirstFrameDerivativePath, dirichletLorentzianSecondVariationPath,
-        dirichletLorentzianSecondVariation, coordinateBasisVector_sum_eq_one]
+        dirichletLorentzianSecondVariation, coordinateBasisVector_sum_eq_one, S]
     refine (hTimeDeriv.mul hTimeSqrtDeriv).congr_deriv ?_
     simp [h0]
   have hSpatialTerm : ∀ l, HasDerivAt
@@ -355,7 +355,7 @@ theorem dirichletGraphSecondFormPath_hasDerivAt
     exact hform
   have hTarget : HasDerivAt (fun t => dirichletGraphSecondFormPath f chiDD alpha i t j k)
       (dirichletGraphSecondFormDerivative f phi chiDD chiDDD alpha A i j k) 0 := by
-    have hres := hQuot.congr_of_eventuallyEq hEq.symm
+    have hres := hQuot.congr_of_eventuallyEq hEq
     dsimp [dirichletGraphSecondFormDerivative, S]
     have hnum0 : ((dirichletGraphFirstFrameDerivativePath chiDD alpha i j k 0).2 * Real.sqrt (f (0 + S))) -
         ∑ l, (dirichletGraphFirstFrameDerivativePath chiDD alpha i j k 0).1 l *
@@ -363,7 +363,7 @@ theorem dirichletGraphSecondFormPath_hasDerivAt
         chiDD S * Real.sqrt (f S) -
         ∑ l, chiDD (alpha l) * coordinateBasisVector j l * coordinateBasisVector k l * Real.sqrt (f (alpha l)) := by
       simp [dirichletGraphFirstFrameDerivativePath, dirichletLorentzianSecondVariationPath,
-        dirichletLorentzianSecondVariation, coordinateBasisVector_sum_eq_one]
+        dirichletLorentzianSecondVariation, coordinateBasisVector_sum_eq_one, S]
     simpa [hApathValue, hnum0] using hres
   exact hTarget
 
@@ -546,14 +546,15 @@ noncomputable def dirichletGraphGaussWeingartenPathData
     secondFormPath := fun i t j k => dirichletGraphSecondFormPath f chiDD alpha i t j k
     metric_pairing := fun i j => dirichletLorentzianTangent_pairing_identity f alpha
       (coordinateBasisVector i) (coordinateBasisVector j) hfCoord hfSum
-    normal_tangent_orthogonal := fun j => dirichletLorentzianNormal_orthogonal f alpha
-      (coordinateBasisVector j) A hA hfCoord hfSum
+    normal_tangent_orthogonal := fun j => by
+      rw [lorentzianMinkowskiInner_comm]
+      exact dirichletLorentzianNormal_orthogonal f alpha (coordinateBasisVector j) A hA hfCoord hfSum
     normal_unit_timelike := dirichletLorentzianNormal_timelike_unit f alpha A hA hfCoord hfSum hAdef
     first_frame_decomposition_at_zero := fun j k =>
       dirichlet_graph_second_variation_weingarten_decomposition f chiDD alpha A hA hfCoord hfSum hAdef j k
     framePath_at_zero := fun i j => dirichletGraphTangentPath_zero f alpha i j
     normalPath_at_zero := fun i => dirichletGraphNormalPath_zero f alpha i A hAdef
-    firstPath_at_zero := fun i j k => rfl
+    firstPath_at_zero := fun i j k => Prod.ext (by funext l; simp [dirichletGraphFirstFrameDerivativePath, dirichletLorentzianSecondVariationPath, dirichletLorentzianSecondVariation]) (by simp [dirichletGraphFirstFrameDerivativePath, dirichletLorentzianSecondVariationPath, dirichletLorentzianSecondVariation])
     first_frame_decomposition_eventually := ?_
     framePath_spatial_hasDerivAt := ?_
     framePath_time_hasDerivAt := ?_
@@ -706,6 +707,7 @@ theorem dirichlet_graph_coordinate_gauss_equation_concrete
           dirichletGraphSecondForm f phi alpha A j l -
         dirichletGraphSecondForm f phi alpha A j k *
           dirichletGraphSecondForm f phi alpha A i l := by
+  dsimp only
   intro i j k l
   let P := dirichletGraphGaussWeingartenPathData f phi chiDD chiDDD alpha A
     hA hAdef hfCoord hfSum halpha halphaSum hf hchiDD hchiDD_eq
@@ -757,6 +759,7 @@ theorem dirichlet_graph_coordinate_gauss_equation_seriesModel
           dirichletGraphSecondForm fSeriesModel phiSeriesModel alpha A j l -
         dirichletGraphSecondForm fSeriesModel phiSeriesModel alpha A j k *
           dirichletGraphSecondForm fSeriesModel phiSeriesModel alpha A i l := by
+  dsimp only
   intro i j k l
   exact dirichlet_graph_coordinate_gauss_equation_concrete
     fSeriesModel phiSeriesModel

@@ -70,6 +70,7 @@ theorem end_to_end_dirichlet_graph_coordinate_gauss
           dirichletGraphSecondForm f phi alpha A j l -
         dirichletGraphSecondForm f phi alpha A j k *
           dirichletGraphSecondForm f phi alpha A i l := by
+  dsimp only
   intro i j k l
   exact dirichlet_graph_coordinate_gauss_equation_concrete
     f phi chiDD chiDDD alpha A hA hAdef hfCoord hfSum halpha halphaSum hf hchiDD hchiDD_eq i j k l
@@ -96,6 +97,7 @@ theorem end_to_end_dirichlet_graph_coordinate_gauss_seriesModel
           dirichletGraphSecondForm fSeriesModel phiSeriesModel alpha A j l -
         dirichletGraphSecondForm fSeriesModel phiSeriesModel alpha A j k *
           dirichletGraphSecondForm fSeriesModel phiSeriesModel alpha A i l := by
+  dsimp only
   intro i j k l
   exact dirichlet_graph_coordinate_gauss_equation_seriesModel
     alpha A hA hAdef halpha halphaSum i j k l

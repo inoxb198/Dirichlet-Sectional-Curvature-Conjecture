@@ -628,7 +628,7 @@ theorem hasDerivAt_phiSecondRem {u : ℝ} (hu : 0 < u) :
   have hshift5 : reciprocalFifthSeries u = 1 / u ^ 5 + reciprocalFifthSeries (1 + u) := by
     rw [reciprocalFifthSeries_eq_inv_fifth_add_shift hu, add_comm 1 u]
   rw [hshift2, hshift3, hshift4, hshift5]
-  have hdenom : 0 < 1 + u ^ 2 * trigammaSeries (1 + u) := by positivity
+  have hdenom : 0 < 1 + u ^ 2 * trigammaSeries (1 + u) := by have h0 : 0 ≤ u ^ 2 * trigammaSeries (1 + u) := by { positivity }; linarith
   field_simp [hu_ne, ne_of_gt hdenom]
   ring
 
@@ -860,27 +860,27 @@ theorem phiSecondRemDerivNum_le_on_small {u : ℝ} (hu : 0 < u) (hu5 : u ≤ 1 /
   · have hq := phiSecondRemDerivNum_le_qUpper (uLo := 0) (uHi := 1 / 15)
       (by norm_num) (le_of_lt (by simpa using hu)) (by simpa using h1)
     have hrat : (qPhiSecondRemDerivNumUpper 0 (1 / 15) : ℝ) ≤ 58 / 5 := by
-      have hq : qPhiSecondRemDerivNumUpper 0 (1 / 15) ≤ 58 / 5 := by native_decide; have hr := Rat.cast_le (K := ℝ).mpr hq; push_cast at hr; exact hr
+      have hq : qPhiSecondRemDerivNumUpper 0 (1 / 15) ≤ 58 / 5 := by { native_decide }; have hr := Rat.cast_le (K := ℝ).mpr hq; push_cast at hr; exact hr
     exact le_trans hq hrat
   · push_neg at h1
     by_cases h2 : u ≤ 2 / 15
     · have hq := phiSecondRemDerivNum_le_qUpper (uLo := 1 / 15) (uHi := 2 / 15)
         (by norm_num) (le_of_lt (by simpa using h1)) (by simpa using h2)
       have hrat : (qPhiSecondRemDerivNumUpper (1 / 15) (2 / 15) : ℝ) ≤ 58 / 5 := by
-        have hq : qPhiSecondRemDerivNumUpper (1 / 15) (2 / 15) ≤ 58 / 5 := by native_decide; have hr := Rat.cast_le (K := ℝ).mpr hq; push_cast at hr; exact hr
+        have hq : qPhiSecondRemDerivNumUpper (1 / 15) (2 / 15) ≤ 58 / 5 := by { native_decide }; have hr := Rat.cast_le (K := ℝ).mpr hq; push_cast at hr; exact hr
       exact le_trans hq hrat
     · push_neg at h2
       by_cases h3 : u ≤ 1 / 6
       · have hq := phiSecondRemDerivNum_le_qUpper (uLo := 2 / 15) (uHi := 1 / 6)
           (by norm_num) (le_of_lt (by simpa using h2)) (by simpa using h3)
         have hrat : (qPhiSecondRemDerivNumUpper (2 / 15) (1 / 6) : ℝ) ≤ 58 / 5 := by
-          have hq : qPhiSecondRemDerivNumUpper (2 / 15) (1 / 6) ≤ 58 / 5 := by native_decide; have hr := Rat.cast_le (K := ℝ).mpr hq; push_cast at hr; exact hr
+          have hq : qPhiSecondRemDerivNumUpper (2 / 15) (1 / 6) ≤ 58 / 5 := by { native_decide }; have hr := Rat.cast_le (K := ℝ).mpr hq; push_cast at hr; exact hr
         exact le_trans hq hrat
       · push_neg at h3
         have hq := phiSecondRemDerivNum_le_qUpper (uLo := 1 / 6) (uHi := 1 / 5)
           (by norm_num) (le_of_lt (by simpa using h3)) (by simpa using hu5)
         have hrat : (qPhiSecondRemDerivNumUpper (1 / 6) (1 / 5) : ℝ) ≤ 58 / 5 := by
-          have hq : qPhiSecondRemDerivNumUpper (1 / 6) (1 / 5) ≤ 58 / 5 := by native_decide; have hr := Rat.cast_le (K := ℝ).mpr hq; push_cast at hr; exact hr
+          have hq : qPhiSecondRemDerivNumUpper (1 / 6) (1 / 5) ≤ 58 / 5 := by { native_decide }; have hr := Rat.cast_le (K := ℝ).mpr hq; push_cast at hr; exact hr
         exact le_trans hq hrat
 
 /-- Lipschitz upper bound `phiSecondSeriesModel u₂ - phiSecondSeriesModel u₁ ≤ (63 / 5) * (u₂ - u₁)`
@@ -914,7 +914,7 @@ theorem phiSecondSeriesModel_sub_le_on_small {u₁ u₂ : ℝ}
         have hnum := phiSecondRemDerivNum_le_on_small hpos hu_le5
         have hS2_pos : 0 < trigammaSeries (1 + u) := trigammaSeries_pos (by linarith)
         have hden_ge1 : (1 : ℝ) ≤ (1 + u ^ 2 * trigammaSeries (1 + u)) ^ 5 := by
-          have : (1 : ℝ) ≤ 1 + u ^ 2 * trigammaSeries (1 + u) := by positivity
+          have : (1 : ℝ) ≤ 1 + u ^ 2 * trigammaSeries (1 + u) := by have h0 : 0 ≤ u ^ 2 * trigammaSeries (1 + u) := by { positivity }; linarith
           exact one_le_pow₀ this
         have hdiv : phiSecondRemDerivNum u / (1 + u ^ 2 * trigammaSeries (1 + u)) ^ 5 ≤ 58 / 5 := by
           rw [div_le_iff₀ (by positivity)]
@@ -1030,7 +1030,7 @@ theorem phi_trapezoid_error_lower_bound {x b : ℝ}
       2 * (phiSeriesModel (x + b) - phiSeriesModel x) -
         b * (phiPrimeSeriesModel (x + b) + phiPrimeSeriesModel x) := by
   let Ψ : ℝ → ℝ := fun t =>
-    phiMidpointPairingAux x b t - (21 / 20 : ℝ) * (b - 2 * t) ^ 3
+    phiMidpointPairingAux x b t + (21 / 20 : ℝ) * (b - 2 * t) ^ 3
   have hanti : AntitoneOn Ψ (Set.Icc 0 (b / 2)) := by
     apply antitoneOn_of_deriv_nonpos (convex_Icc 0 (b / 2))
     · intro t ht
@@ -1041,7 +1041,7 @@ theorem phi_trapezoid_error_lower_bound {x b : ℝ}
         have hlin : HasDerivAt (fun s : ℝ => b - 2 * s) (-2) t := by
           simpa using (hasDerivAt_const t b).sub ((hasDerivAt_id t).const_mul 2)
         simpa using (hlin.pow 3).const_mul (21 / 20 : ℝ)
-      exact ((hasDerivAt_phiMidpointPairingAux hxt hxbt).sub hcube).continuousAt.continuousWithinAt
+      exact ((hasDerivAt_phiMidpointPairingAux hxt hxbt).add hcube).continuousAt.continuousWithinAt
     · intro t ht
       rw [interior_Icc] at ht
       have hxt : 0 < x + t := by linarith [ht.1]
@@ -1051,7 +1051,7 @@ theorem phi_trapezoid_error_lower_bound {x b : ℝ}
         have hlin : HasDerivAt (fun s : ℝ => b - 2 * s) (-2) t := by
           simpa using (hasDerivAt_const t b).sub ((hasDerivAt_id t).const_mul 2)
         simpa using (hlin.pow 3).const_mul (21 / 20 : ℝ)
-      exact ((hasDerivAt_phiMidpointPairingAux hxt hxbt).sub hcube).differentiableAt.differentiableWithinAt
+      exact ((hasDerivAt_phiMidpointPairingAux hxt hxbt).add hcube).differentiableAt.differentiableWithinAt
     · intro t ht
       rw [interior_Icc] at ht
       have hxt : 0 < x + t := by linarith [ht.1]
@@ -1061,15 +1061,14 @@ theorem phi_trapezoid_error_lower_bound {x b : ℝ}
         have hlin : HasDerivAt (fun s : ℝ => b - 2 * s) (-2) t := by
           simpa using (hasDerivAt_const t b).sub ((hasDerivAt_id t).const_mul 2)
         simpa using (hlin.pow 3).const_mul (21 / 20 : ℝ)
-      have hd := (hasDerivAt_phiMidpointPairingAux hxt hxbt).sub hcube
+      have hd := (hasDerivAt_phiMidpointPairingAux hxt hxbt).add hcube
       rw [hd.deriv]
       have hlip := phiSecondSeriesModel_sub_le_on_small hxt
         (by linarith [ht.2] : x + t ≤ x + b - t)
         (by linarith [ht.1] : x + b - t ≤ 1 / 5)
       have hw : 0 ≤ (b - 2 * t) / 2 := by linarith [ht.2]
       have hmul := mul_le_mul_of_nonneg_left hlip hw
-      have hsign : -((b - 2 * t) / 2) * (phiSecondSeriesModel (x + t) - phiSecondSeriesModel (x + b - t)) = (b - 2 * t) / 2 * (phiSecondSeriesModel (x + b - t) - phiSecondSeriesModel (x + t)) := by ring
-      have hrhs : (b - 2 * t) / 2 * (63 / 5 * (x + b - t - (x + t))) = -(21 / 20 * (3 * (b - 2 * t) ^ 2 * (-2))) := by ring
+      have hrhs : (b - 2 * t) / 2 * ((63 / 5 : ℝ) * (x + b - t - (x + t))) + (21 / 20 : ℝ) * (3 * (b - 2 * t) ^ 2 * (-2)) = 0 := by ring
       linarith
   have hcmp := hanti ⟨le_refl 0, by linarith⟩ ⟨by linarith, le_refl (b / 2)⟩ (by linarith)
   have hhalf : Ψ (b / 2) = 0 := by
@@ -1080,7 +1079,7 @@ theorem phi_trapezoid_error_lower_bound {x b : ℝ}
   have hzero :
       2 * Ψ 0 =
         2 * (phiSeriesModel (x + b) - phiSeriesModel x) -
-          b * (phiPrimeSeriesModel (x + b) + phiPrimeSeriesModel x) -
+          b * (phiPrimeSeriesModel (x + b) + phiPrimeSeriesModel x) +
           (21 / 10 : ℝ) * b ^ 3 := by
     dsimp [Ψ, phiMidpointPairingAux]
     ring
@@ -1142,14 +1141,14 @@ theorem b4Q_mul_phiPrime_lower_on_smallSquare {x b : ℝ}
     have hsound := qB4QLower_sound (bLo := 0) (bHi := 1 / 10)
       (by norm_num) hb (le_of_lt (by simpa using hb)) (by simpa using hb10)
     have hrat : (7 / 5 : ℝ) ≤ (qB4QLower 0 (1 / 10) : ℝ) := by
-      have hq : exact_mod_cast (by native_decide : (7 / 5 : ℚ) ≤ qB4QLower 0 (1 / 10)) := by native_decide
+      have hq : (7 / 5 : ℚ) ≤ qB4QLower 0 (1 / 10) := by { native_decide }; have hr := Rat.cast_le (K := ℝ).mpr hq; push_cast at hr; exact hr
     exact le_trans hrat hsound
   have hphip : (38 / 25 : ℝ) ≤ phiPrimeSeriesModel (x + b) := by
     have hanti := phiPrimeSeriesModel_le_of_le_positive (by linarith : 0 < x + b)
       (by linarith : x + b ≤ (1 / 5 : ℝ))
     have h02 := (qPhiPrime30_bounds (by norm_num : (0 : ℚ) < 1 / 5)).1
     have hrat : (38 / 25 : ℝ) ≤ (qPhiPrimeLower30 (1 / 5) : ℝ) := by
-      have hq : exact_mod_cast (by native_decide : (38 / 25 : ℚ) ≤ qPhiPrimeLower30 (1 / 5)) := by native_decide
+      have hq : (38 / 25 : ℚ) ≤ qPhiPrimeLower30 (1 / 5) := by { native_decide }; have hr := Rat.cast_le (K := ℝ).mpr hq; push_cast at hr; exact hr
     exact le_trans hrat (le_trans (by simpa using h02) hanti)
   have : (266 / 125 : ℝ) = (7 / 5 : ℝ) * (38 / 25 : ℝ) := by norm_num
   rw [this]
