@@ -1,3 +1,4 @@
+import BetaCurvature.BoundaryIdentity
 import CurvatureFormalization.FiniteExteriorSquare
 import CurvatureFormalization.LorentzianEmbeddingDerivatives
 import CurvatureFormalization.SmoothDirichletThirdVariationV18
@@ -142,6 +143,7 @@ theorem end_to_end_boundaryT_lt_delta_seriesModel
     unfold additiveIncrement; ring
   have hadd_symm : b + a = a + b := by ring
   unfold auxiliaryIOnSeriesModel reciprocalTrigammaAuxiliaryI at hI_ab hI_ba
+  rw [sq] at hI_ab hI_ba
   rw [hδ_symm, hadd_symm] at hI_ba
   unfold BetaCurvature.boundaryT₁ BetaCurvature.boundaryT₂
   constructor
