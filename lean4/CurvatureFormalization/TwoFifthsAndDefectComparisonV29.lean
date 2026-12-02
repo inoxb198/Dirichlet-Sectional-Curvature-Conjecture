@@ -77,29 +77,25 @@ theorem qSeriesFLower_le_fSeriesModel {x : ℚ} (hx : 0 < x) :
     (qSeriesFLower x 10 : ℝ) ≤ fSeriesModel (x : ℝ) := by
   have hxR : (0 : ℝ) < (x : ℝ) := by exact_mod_cast hx
   have h := (series_model_EM_enclosure_on_interval hxR (le_refl _) (le_refl _) 10 10 (by norm_num) (by norm_num)).2.2.2.2.1
-  rw [← cast_qSeriesFLower x 10] at h
-  exact h
+  rw [cast_qSeriesFLower]; simpa [seriesFLower] using h
 
 theorem fSeriesModel_le_qSeriesFUpper {x : ℚ} (hx : 0 < x) :
     fSeriesModel (x : ℝ) ≤ (qSeriesFUpper x 10 : ℝ) := by
   have hxR : (0 : ℝ) < (x : ℝ) := by exact_mod_cast hx
   have h := (series_model_EM_enclosure_on_interval hxR (le_refl _) (le_refl _) 10 10 (by norm_num) (by norm_num)).2.2.2.2.2.1
-  rw [← cast_qSeriesFUpper x 10] at h
-  exact h
+  rw [cast_qSeriesFUpper]; simpa [seriesFUpper] using h
 
 theorem qSeriesPhiLower_le_phiSeriesModel {x : ℚ} (hx : 0 < x) :
     (qSeriesPhiLower x 10 10 : ℝ) ≤ phiSeriesModel (x : ℝ) := by
   have hxR : (0 : ℝ) < (x : ℝ) := by exact_mod_cast hx
   have h := (series_model_EM_enclosure_on_interval hxR (le_refl _) (le_refl _) 10 10 (by norm_num) (by norm_num)).2.2.2.2.2.2.1
-  rw [← cast_qSeriesPhiLower x 10 10] at h
-  exact h
+  rw [cast_qSeriesPhiLower]; simpa [seriesPhiLower] using h
 
 theorem phiSeriesModel_le_qSeriesPhiUpper {x : ℚ} (hx : 0 < x) :
     phiSeriesModel (x : ℝ) ≤ (qSeriesPhiUpper x 10 10 : ℝ) := by
   have hxR : (0 : ℝ) < (x : ℝ) := by exact_mod_cast hx
   have h := (series_model_EM_enclosure_on_interval hxR (le_refl _) (le_refl _) 10 10 (by norm_num) (by norm_num)).2.2.2.2.2.2.2
-  rw [← cast_qSeriesPhiUpper x 10 10] at h
-  exact h
+  rw [cast_qSeriesPhiUpper]; simpa [seriesPhiUpper] using h
 
 /-! ### Part 3: Global Comparison `φ(x) < (12/5)(x - f(x))` on `(0, ∞)` -/
 
@@ -120,8 +116,8 @@ theorem phiSeriesModel_lt_twelve_fifths_sub_f {x : ℝ} (hx : 0 < x) :
     nlinarith
   · push_neg at hsmall
     by_cases hmid : x ≤ 100
-    · obtain ⟨a, b, hp, hax, hxb⟩ := exists_of_checkContiguous1D phiHLeavesV29_valid
-        (by norm_num; linarith) (by norm_num; linarith)
+    · obtain ⟨a, b, hp, hax, hxb⟩ := exists_of_checkContiguous1D (x := x) phiHLeavesV29_valid
+        (by push_cast; linarith) (by push_cast; linarith)
       simp only [phiHLeafCheck, decide_eq_true_eq] at hp
       rcases hp with ⟨ha_pos, hb_pos, hineq⟩
       have hineqR : (qSeriesPhiUpper b 10 10 : ℝ) <
@@ -338,10 +334,9 @@ theorem additiveIncrement_gt_two_fifths_phi_mul (x y : ℝ) (hx : 0 < x) (hy : 0
         phiSeriesModel_le_of_le_positive hu (lt_trans hu hc.1) (le_of_lt hc.1)
       have hh_diff : h (u + v) - h u ≤ v * (1 - phiSeriesModel u) := by
         have h1 : (h (u + v) - h u) / v = 1 - phiSeriesModel c := by
-          have : u + v - u = v := by ring
-          rw [← this]; exact hslope.symm
+          simpa [add_sub_cancel_left] using hslope.symm
         have h2 : (h (u + v) - h u) / v ≤ 1 - phiSeriesModel u := by linarith
-        exact (div_le_iff₀ hv).mp h2
+        linarith [(div_le_iff₀ hv).mp h2]
       have hdelta_ge : (v - fSeriesModel v) - v * (1 - phiSeriesModel u) ≤ additiveIncrement fSeriesModel u v := by
         unfold additiveIncrement; dsimp [h] at hh_diff; linarith
       have hh_v : (5 / 12 : ℝ) * phiSeriesModel v < v - fSeriesModel v := by
@@ -360,7 +355,9 @@ theorem additiveIncrement_gt_two_fifths_phi_mul (x y : ℝ) (hx : 0 < x) (hy : 0
           have h1 : (9 / 100 : ℝ) < phiSeriesModel 10 / 10 := by linarith
           have h2 : (9 / 100 : ℝ) * v < phiSeriesModel v := (lt_div_iff₀ hv).mp (lt_of_lt_of_le h1 hdiv)
           have h3 : 12 * v / u ^ 2 ≤ (12 / 10000 : ℝ) * v := by
-            rw [div_le_iff₀ (sq_pos_of_pos hu)]; nlinarith
+            rw [div_le_iff₀ (sq_pos_of_pos hu)]
+            have hu2 : (10000 : ℝ) ≤ u ^ 2 := by nlinarith
+            nlinarith
           linarith
         · push_neg at hv10
           have hphiv_ge : (9 / 10 : ℝ) < phiSeriesModel v :=
@@ -370,8 +367,8 @@ theorem additiveIncrement_gt_two_fifths_phi_mul (x y : ℝ) (hx : 0 < x) (hy : 0
           linarith
       have hphiv_pos : 0 < phiSeriesModel v := phiSeriesModel_pos hv
       have hstep : v * (1 - phiSeriesModel u) ≤ v / (5 * u ^ 2) := by
-        have := mul_le_mul_of_nonneg_left hone_sub (le_of_lt hv)
-        simpa [mul_one_div] using this
+        calc v * (1 - phiSeriesModel u) ≤ v * (1 / (5 * u ^ 2)) := mul_le_mul_of_nonneg_left hone_sub (le_of_lt hv)
+          _ = v / (5 * u ^ 2) := by ring
       have hgap : (1 / 60 : ℝ) * phiSeriesModel v - v / (5 * u ^ 2) > 0 := by
         have : v / (5 * u ^ 2) = (12 * v / u ^ 2) / 60 := by ring
         linarith

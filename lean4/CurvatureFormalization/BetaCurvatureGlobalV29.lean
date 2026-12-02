@@ -18,6 +18,8 @@ without requiring `r''(x) > 0`, using:
 
 open BetaCurvature
 
+set_option maxHeartbeats 1500000
+
 namespace CurvatureFormalization
 
 noncomputable section
@@ -448,9 +450,8 @@ private theorem betaGap_pos_small_a {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (ha001
     (by linarith : b < a + b) hcont hderiv
   have hr_diff : rSeriesModel (a + b) - rSeriesModel b = a * rPrimeSeriesModel ξ := by
     have h1 : (rSeriesModel (a + b) - rSeriesModel b) / a = rPrimeSeriesModel ξ := by
-      have : a + b - b = a := by ring
-      rw [← this]; exact hslope.symm
-    exact (div_eq_iff (ne_of_gt ha)).mp h1
+      simpa [add_sub_cancel_right] using hslope.symm
+    linarith [(div_eq_iff (ne_of_gt ha)).mp h1]
   have hH_ub : rSeriesModel (a + b) - rSeriesModel a - rSeriesModel b < a * (rPrimeSeriesModel ξ - 1 / 2) := by
     have hra := rSeriesModel_gt_half_mul ha
     linarith
@@ -510,8 +511,8 @@ private theorem betaGap_pos_small_a {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (ha001
     · push_neg at hb001
       by_cases hb35 : b ≤ 35 / 100
       · -- b ∈ [1/100, 35/100]: 5-leaf 1D replay
-        obtain ⟨bl, bh, hp, hblb, hbbh⟩ := exists_of_checkContiguous1D betaSmallStripLeavesV29_valid
-          (by norm_num; linarith) (by norm_num; linarith)
+        obtain ⟨bl, bh, hp, hblb, hbbh⟩ := exists_of_checkContiguous1D (x := b) betaSmallStripLeavesV29_valid
+          (by push_cast; linarith) (by push_cast; linarith)
         simp only [betaSmallStripCheck, decide_eq_true_eq] at hp
         rcases hp with ⟨hbl_pos, hbh_pos, hah_lt, hS_pos⟩
         have hblR : (0 : ℝ) < (bl : ℝ) := by exact_mod_cast hbl_pos
@@ -995,8 +996,8 @@ private theorem betaGap_pos_mixed_tail {a b : ℝ} (ha : 1000 ≤ a) (hb1 : 1 / 
   have hb_pos : 0 < b := by linarith
   rw [betaGapNumerator_eq_G ha_pos hb_pos]
   -- 1. G_inf(b) > 1/25000 from 86-leaf cover
-  obtain ⟨bl, bh, hp, hblb, hbbh⟩ := exists_of_checkContiguous1D betaGInfLeavesV29_valid
-    (by norm_num; linarith) (by norm_num; linarith)
+  obtain ⟨bl, bh, hp, hblb, hbbh⟩ := exists_of_checkContiguous1D (x := b) betaGInfLeavesV29_valid
+    (by push_cast; linarith) (by push_cast; linarith)
   simp only [betaGInfLeafCheck, decide_eq_true_eq] at hp
   rcases hp with ⟨hblp, hbhp, hBl_pos, hGinf_q⟩
   have hblR : (0 : ℝ) < (bl : ℝ) := by exact_mod_cast hblp

@@ -4,6 +4,8 @@ import CurvatureFormalization.TwoFifthsDataV29
 # Exact-Rational Cover Data for the 2D Beta Curvature Bound (`K_Beta > -1/2`)
 -/
 
+set_option maxHeartbeats 2000000
+
 namespace CurvatureFormalization
 
 /-- 5-leaf 1D rational cover of `[1/100, 35/100]` for the small-shape Beta strip. -/

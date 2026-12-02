@@ -1,6 +1,7 @@
 import CurvatureFormalizationEndToEnd
 import CurvatureFormalization.Boundary
 import BetaCurvature.IncrementLemmas
+import CurvatureFormalization.Spectral
 
 /-!
 # End-to-End Dirichlet Sectional Curvature Lower Bound (`K > -1/2`)
@@ -30,6 +31,8 @@ v23/v28 theorems:
 
 open BetaCurvature
 open scoped Matrix
+
+set_option maxHeartbeats 1500000
 
 namespace CurvatureFormalization
 
@@ -118,8 +121,7 @@ theorem fSeriesModel_sum_lt {ι : Type*} [DecidableEq ι]
   let t := s.erase a
   have ht_ne : t.Nonempty := by
     have hcard : 1 ≤ t.card := by
-      have := Finset.card_erase_of_mem ha
-      omega
+      dsimp [t]; rw [Finset.card_erase_of_mem ha]; omega
     exact Finset.card_pos.mp hcard
   have ha_pos : 0 < alpha a := halpha a ha
   have ht_pos : ∀ i ∈ t, 0 < alpha i := fun i hi => halpha i (Finset.mem_of_mem_erase hi)
@@ -171,7 +173,7 @@ def dirichletCurvatureTensor {ι : Type*} [Fintype ι] [DecidableEq ι]
     (i j k l : ι) : ℝ :=
   let hA := dirichletDefect_pos hcard alpha halpha
   let hsum : 0 < ∑ m, alpha m :=
-    Finset.sum_pos (fun m _ => halpha m) (Finset.card_pos.mp (by omega))
+    Finset.sum_pos (fun m _ => halpha m) (Finset.card_pos.mp (by rw [Finset.card_univ]; omega))
   let P := dirichletGraphGaussWeingartenPathData_seriesModel alpha (dirichletDefect alpha)
     hA rfl halpha hsum
   let D := P.toVectorData
@@ -205,7 +207,7 @@ theorem dirichletCurvatureQuad_eq_secondForm_minor {ι : Type*} [Fintype ι] [De
   let A := dirichletDefect alpha
   have hA : 0 < A := dirichletDefect_pos hcard alpha halpha
   have hsum : 0 < ∑ m, alpha m :=
-    Finset.sum_pos (fun m _ => halpha m) (Finset.card_pos.mp (by omega))
+    Finset.sum_pos (fun m _ => halpha m) (Finset.card_pos.mp (by rw [Finset.card_univ]; omega))
   let B := dirichletGraphSecondForm fSeriesModel phiSeriesModel alpha A
   have hgauss := end_to_end_dirichlet_graph_coordinate_gauss_seriesModel alpha A hA rfl halpha hsum
   unfold dirichletCurvatureQuad dirichletCurvatureTensor
@@ -220,7 +222,6 @@ theorem dirichletCurvatureQuad_eq_secondForm_minor {ι : Type*} [Fintype ι] [De
     have hg := hgauss i j k l
     dsimp only at hg ⊢
     rw [hg]
-    dsimp [B]
     ring
   simp_rw [hrew, Finset.sum_sub_distrib]
   have hsymm : ∀ a b, B a b = B b a := by
@@ -280,7 +281,7 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
   let delta : ι → ℝ := fun i => ds - d i
   let p : ι → ℝ := fun i => Real.sqrt (fSeriesModel (alpha i) * delta i)
   have hA : 0 < A := dirichletDefect_pos hcard alpha halpha
-  have hS : 0 < S := Finset.sum_pos (fun m _ => halpha m) (Finset.card_pos.mp (by omega))
+  have hS : 0 < S := Finset.sum_pos (fun m _ => halpha m) (Finset.card_pos.mp (by rw [Finset.card_univ]; omega))
   have hF : 0 < F := fSeriesModel_pos hS
   have hfCoord : ∀ i, 0 < fSeriesModel (alpha i) := fun i => fSeriesModel_pos (halpha i)
   have hsum_u2 : ∑ m, u m ^ 2 = ∑ m, fSeriesModel (alpha m) := by
@@ -324,7 +325,7 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
     dsimp [γ]
     rw [hFA]
     field_simp [ne_of_gt hrootA, hdenFA, hA_ne]
-    nlinarith [hsqA, hsqF]
+    rw [← hsqA]; ring
   have hγβ_id : γ - β - γ * β * (F - A) = 0 := by
     have hsqA : Real.sqrt A ^ 2 = A := Real.sq_sqrt (le_of_lt hA)
     have hsqF : Real.sqrt F ^ 2 = F := Real.sq_sqrt (le_of_lt hF)
@@ -367,7 +368,7 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
           β * u j * (kroneckerDelta i k * u k) +
           γ * u i * (u k * kroneckerDelta k j) -
           γ * β * u i * u j * u k ^ 2 := fun k => by ring
-      simp_rw [h1, Finset.sum_sub_distrib, Finset.sum_add_distrib]
+      simp_rw [h1, Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_sub_distrib]
       have hd1 : (∑ k, kroneckerDelta i k * kroneckerDelta k j) = kroneckerDelta i j := by
         simp [kroneckerDelta]
       have hd2 : (∑ k, β * u j * (kroneckerDelta i k * u k)) = β * u j * u i := by
@@ -400,7 +401,7 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
           (u j / (A + ∑ m, u m ^ 2)) * (kroneckerDelta i k * u k) +
           γ * u i * (u k * kroneckerDelta k j) -
           (γ * u i * u j / (A + ∑ m, u m ^ 2)) * u k ^ 2 := fun k => by ring
-      simp_rw [h1, Finset.sum_sub_distrib, Finset.sum_add_distrib]
+      simp_rw [h1, Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_sub_distrib]
       have hd1 : (∑ k, kroneckerDelta i k * kroneckerDelta k j) = kroneckerDelta i j := by
         simp [kroneckerDelta]
       have hd2 : (∑ k, (u j / (A + ∑ m, u m ^ 2)) * (kroneckerDelta i k * u k)) =
@@ -419,7 +420,7 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
           γ * u j * (kroneckerDelta i k * u k) -
           (u i / (A + ∑ m, u m ^ 2)) * (u k * kroneckerDelta k j) -
           (γ * u i * u j / (A + ∑ m, u m ^ 2)) * u k ^ 2 := fun k => by ring
-      simp_rw [h1, Finset.sum_sub_distrib, Finset.sum_add_distrib]
+      simp_rw [h1, Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_sub_distrib]
       have hd1 : (∑ k, kroneckerDelta i k * kroneckerDelta k j) = kroneckerDelta i j := by
         simp [kroneckerDelta]
       have hd2 : (∑ k, γ * u j * (kroneckerDelta i k * u k)) = γ * u j * u i := by
@@ -462,8 +463,8 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
     simpa [U, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial] using h
   have hSmat_spec : Smat = U * Matrix.diagonal lam * Uᵀ := by
     have h := hSmat_herm.spectral_theorem
-    simpa [U, lam, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose,
-      Matrix.conjTranspose_eq_transpose_of_trivial, Function.comp] using h
+    change Smat = U * Matrix.diagonal (RCLike.ofReal ∘ lam) * star U at h
+    simpa [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial, Function.comp] using h
   have hSmat_U : Smat * U = U * Matrix.diagonal lam := by
     calc Smat * U = (U * Matrix.diagonal lam * Uᵀ) * U := by rw [hSmat_spec]
       _ = U * Matrix.diagonal lam * (Uᵀ * U) := Matrix.mul_assoc _ _ _
@@ -489,6 +490,7 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
     have hGB' : (∑ k, lorentzianGramInverseEntry A u i k * lorentzianSecondFundamentalEntry F ds d u k j) =
         lorentzianShapeOperatorEntry A d u delta i j := by
       simpa [delta] using hGB
+    simp only [Matrix.of_apply]
     rw [hGB']
     have hpeq : ∀ m, u m * Real.sqrt (delta m) = p m := by
       intro m
@@ -527,11 +529,13 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
     have hCwk : ∀ i, ∑ r, C i r * wk r = lam k * wk i := by
       intro i
       have h := congrFun (congrFun hC_W i) k
-      simpa [Matrix.mul_apply, Matrix.mul_diagonal, wk, mul_comm] using h
+      rw [Matrix.mul_apply, Matrix.mul_diagonal] at h
+      dsimp [wk]; linarith
     have hCwm : ∀ j, ∑ s, C j s * wm s = lam m * wm j := by
       intro j
       have h := congrFun (congrFun hC_W j) m
-      simpa [Matrix.mul_apply, Matrix.mul_diagonal, wm, mul_comm] using h
+      rw [Matrix.mul_apply, Matrix.mul_diagonal] at h
+      dsimp [wm]; linarith
     have hX_ne : ∃ i j, skewExteriorCoordinate X i j ≠ 0 := by
       by_contra hzero
       push_neg at hzero
@@ -912,15 +916,17 @@ theorem second_tail_transfer_of_two_fifths
   have hA0_lb : (2 / 5 : ℝ) * phiSeriesModel a * phiSeriesModel b < A0 := hTwoFifths a b ha hb
   have hE_ub : E < (1 / 10 : ℝ) * phiSeriesModel a * phiSeriesModel b := by
     have hAeq : A = A0 + E := by dsimp [E]; ring
+    have hAct : 2 * A < phiSeriesModel a * phiSeriesModel b := hActive
     linarith
   have hE0_ge_at : additiveIncrement fSeriesModel a t ≤ E0 :=
-    additiveIncrement_mono_left ha (by linarith : a ≤ u) ht
+    additiveIncrement_mono_left ha (by dsimp [u]; linarith : a ≤ u) ht
   have hE0_lb : (2 / 5 : ℝ) * phiSeriesModel a * phiSeriesModel t < E0 :=
     lt_of_lt_of_le (hTwoFifths a t ha ht) hE0_ge_at
   have hphia : 0 < phiSeriesModel a := phiSeriesModel_pos ha
   have hphib : 0 < phiSeriesModel b := phiSeriesModel_pos hb
   have hphis : 0 < phiSeriesModel s := phiSeriesModel_pos hs
   have hphit_lt : phiSeriesModel t < (1 / 4 : ℝ) * phiSeriesModel b := by
+    have hlt : (2 / 5 : ℝ) * phiSeriesModel a * phiSeriesModel t < (1 / 10 : ℝ) * phiSeriesModel a * phiSeriesModel b := by linarith
     nlinarith
   have hphib_le_s : phiSeriesModel b ≤ phiSeriesModel s :=
     phiSeriesModel_le_of_le_positive hb hs (by dsimp [s, u]; linarith)
@@ -1064,10 +1070,14 @@ theorem exteriorGapFullContraction_div_four_eq_schurForm
         (∑ i ∈ s, d i * (∑ j, p j * X i j) ^ 2) := by
     rw [hsplit_univ (fun i => d i * (∑ j, p j * X i j) ^ 2)]
     have hr1 : (∑ j, p j * X i₁ j) = p i₂ * X i₁ i₂ + ∑ j ∈ s, p j * X i₁ j := by
-      rw [hsplit_univ (fun j => p j * X i₁ j), skewExteriorCoordinate_diag x i₁]; ring
+      rw [hsplit_univ (fun j => p j * X i₁ j)]
+      have h11 : X i₁ i₁ = 0 := skewExteriorCoordinate_diag x i₁
+      rw [h11]; ring
     have hr2 : (∑ j, p j * X i₂ j) = -(p i₁ * X i₁ i₂ + ∑ j ∈ s, p j * (-X i₂ j)) := by
-      rw [hsplit_univ (fun j => p j * X i₂ j), skewExteriorCoordinate_diag x i₂,
-        skewExteriorCoordinate_swap x i₁ i₂]
+      rw [hsplit_univ (fun j => p j * X i₂ j)]
+      have h22 : X i₂ i₂ = 0 := skewExteriorCoordinate_diag x i₂
+      have h21 : X i₂ i₁ = -X i₁ i₂ := skewExteriorCoordinate_swap x i₁ i₂
+      rw [h22, h21]
       have hneg : (∑ j ∈ s, p j * (-X i₂ j)) = -(∑ j ∈ s, p j * X i₂ j) := by
         rw [← Finset.sum_neg_distrib]
         refine Finset.sum_congr rfl fun j _ => by ring
@@ -1100,7 +1110,7 @@ theorem dirichlet_exterior_gap_pos_of_scalar_bounds
   let d : ι → ℝ := fun i => phiSeriesModel (alpha i)
   let p : ι → ℝ := fun i => Real.sqrt (fSeriesModel (alpha i) * (ds - d i))
   have hA : 0 < A := dirichletDefect_pos hcard alpha halpha
-  have hS : 0 < S := Finset.sum_pos (fun m _ => halpha m) (Finset.card_pos.mp (by omega))
+  have hS : 0 < S := Finset.sum_pos (fun m _ => halpha m) (Finset.card_pos.mp (by rw [Finset.card_univ]; omega))
   have hd_pos : ∀ i, 0 < d i := fun i => phiSeriesModel_pos (halpha i)
   have hdelta_pos : ∀ i, 0 < ds - d i := by
     intro i
@@ -1120,7 +1130,7 @@ theorem dirichlet_exterior_gap_pos_of_scalar_bounds
     intro i
     exact Real.sq_sqrt (mul_nonneg (le_of_lt (fSeriesModel_pos (halpha i))) (le_of_lt (hdelta_pos i)))
   -- Pick top two indices i₁ ≠ i₂ maximizing α
-  obtain ⟨i₁, _, hi₁_max⟩ := Finset.exists_max_image Finset.univ alpha (Finset.card_pos.mp (by omega))
+  obtain ⟨i₁, _, hi₁_max⟩ := Finset.exists_max_image Finset.univ alpha (Finset.card_pos.mp (by rw [Finset.card_univ]; omega))
   have herase1_ne : (Finset.univ.erase i₁).Nonempty := by
     have : 1 ≤ (Finset.univ.erase i₁).card := by
       rw [Finset.card_erase_of_mem (Finset.mem_univ i₁), Finset.card_univ]; omega
@@ -1145,20 +1155,24 @@ theorem dirichlet_exterior_gap_pos_of_scalar_bounds
       have h1 := (Finset.add_sum_erase Finset.univ (fun k => fSeriesModel (alpha k)) (Finset.mem_univ i₁)).symm
       have h2 := (Finset.add_sum_erase (Finset.univ.erase i₁) (fun k => fSeriesModel (alpha k)) hi₂_mem).symm
       dsimp [A, dirichletDefect, additiveIncrement]
-      rw [hS_eq, h1, h2, show (Finset.univ.erase i₁).erase i₂ = ∅ from hs_empty]; simp [a, b]; ring
+      have hS_eq' : ∑ i, alpha i = a + b := hS_eq
+      rw [hS_eq', h1, h2, show (Finset.univ.erase i₁).erase i₂ = ∅ from hs_empty]; simp [a, b]; ring
     have hX12_ne : skewExteriorCoordinate x i₁ i₂ ≠ 0 := by
       obtain ⟨i₀, j₀, hij₀⟩ := hx
       have hmem : ∀ k : ι, k = i₁ ∨ k = i₂ := by
         intro k
-        by_contra hnot
-        push_neg at hnot
-        have hk : k ∈ s := Finset.mem_erase.mpr ⟨hnot.2, Finset.mem_erase.mpr ⟨hnot.1, Finset.mem_univ k⟩⟩
-        rw [hs_empty] at hk; exact Finset.not_mem_empty k hk
-      rcases hmem i₀ with rfl | rfl <;> rcases hmem j₀ with rfl | rfl
-      · exact (hij₀ (skewExteriorCoordinate_diag x i₁)).elim
-      · exact hij₀
-      · intro h0; apply hij₀; rw [skewExteriorCoordinate_swap, h0]; ring
-      · exact (hij₀ (skewExteriorCoordinate_diag x i₂)).elim
+        by_cases hk1 : k = i₁
+        · exact Or.inl hk1
+        · by_cases hk2 : k = i₂
+          · exact Or.inr hk2
+          · exfalso
+            have hk : k ∈ s := Finset.mem_erase.mpr ⟨hk2, Finset.mem_erase.mpr ⟨hk1, Finset.mem_univ k⟩⟩
+            rw [hs_empty] at hk; exact Finset.not_mem_empty k hk
+      rcases hmem i₀ with hi₀ | hi₀ <;> rcases hmem j₀ with hj₀ | hj₀
+      · rw [hi₀, hj₀] at hij₀; exact (hij₀ (skewExteriorCoordinate_diag x i₁)).elim
+      · rw [hi₀, hj₀] at hij₀; exact hij₀
+      · rw [hi₀, hj₀] at hij₀; intro h0; apply hij₀; rw [skewExteriorCoordinate_swap, h0]; ring
+      · rw [hi₀, hj₀] at hij₀; exact (hij₀ (skewExteriorCoordinate_diag x i₂)).elim
     have hform_eq :
         exteriorPairSchurForm s A (d i₁) (d i₂) (p i₁) (p i₂) (skewExteriorCoordinate x i₁ i₂)
           d p (fun j => skewExteriorCoordinate x i₁ j) (fun j => -skewExteriorCoordinate x i₂ j)
@@ -1180,7 +1194,7 @@ theorem dirichlet_exterior_gap_pos_of_scalar_bounds
       have hd2 : d i₂ = phiSeriesModel b := rfl
       rw [hd1, hd2]
       field_simp [hA_ne]
-      nlinarith [hp1, hp2]
+      rw [mul_pow, mul_pow, hp1, hp2]; ring
     rw [show (Finset.univ.erase i₁).erase i₂ = s from rfl, hform_eq]
     have hL0_pos : 0 < BetaCurvature.boundaryScalar A (phiSeriesModel a) (phiSeriesModel b)
         (fSeriesModel a) (fSeriesModel b) (phiSeriesModel (a + b)) := by
@@ -1286,10 +1300,10 @@ theorem dirichlet_exterior_gap_pos_of_scalar_bounds
           (fun j hj => hη₁ j hj)
           (fun j _ => le_of_lt (fSeriesModel_pos (halpha j)))
           (fun j _ => le_of_lt (hdelta_pos j))
-          (fun j _ => by linarith [hd_pos j])
+          (fun j _ => by dsimp; linarith [hd_pos j])
           (le_of_lt (phiSeriesModel_pos hS))
           hq_le
-          (fun j _ => le_of_eq (hp_sq j))
+          (fun j _ => hp_sq j)
       have hQ2 : exteriorTailQ s (exteriorTailWeight A (d i₂) d) p ≤ ds * fSeriesModel t / (2 * A - d i₂ * d i₃) := by
         apply exterior_tail_Q_upper_bound s A (d i₂) (d i₃) ds (fSeriesModel t) d (fun j => fSeriesModel (alpha j)) (fun j => ds - d j) p
           hD2 (le_of_lt (hd_pos i₂))
@@ -1297,10 +1311,10 @@ theorem dirichlet_exterior_gap_pos_of_scalar_bounds
           (fun j hj => hη₂ j hj)
           (fun j _ => le_of_lt (fSeriesModel_pos (halpha j)))
           (fun j _ => le_of_lt (hdelta_pos j))
-          (fun j _ => by linarith [hd_pos j])
+          (fun j _ => by dsimp; linarith [hd_pos j])
           (le_of_lt (phiSeriesModel_pos hS))
           hq_le
-          (fun j _ => le_of_eq (hp_sq j))
+          (fun j _ => hp_sq j)
       have hL_pos : 0 < exteriorAggregateCornerGap A (d i₁) (d i₂) (d i₃) ds (fSeriesModel a) (fSeriesModel b) (fSeriesModel t) := by
         unfold exteriorAggregateCornerGap
         have ht1 : 0 < (d i₁ * fSeriesModel b * (ds - d i₂) * (2 * A - d i₁ * d i₃)) /
@@ -1333,31 +1347,31 @@ theorem dirichlet_exterior_gap_pos_of_scalar_bounds
             · right; right; right
               push_neg at h1 h2 h3
               have hi₀s : i₀ ∈ s := by
-                by_contra hni
-                have hmem : i₀ = i₁ ∨ i₀ = i₂ := by
-                  by_contra hn; push_neg at hn
-                  exact hni (Finset.mem_erase.mpr ⟨hn.2, Finset.mem_erase.mpr ⟨hn.1, Finset.mem_univ i₀⟩⟩)
-                rcases hmem with rfl | rfl
-                · by_cases hj1 : j₀ = i₁
-                  · subst hj1; exact hij₀ (skewExteriorCoordinate_diag x i₁)
+                by_cases hi1 : i₀ = i₁
+                · exfalso; rw [hi1] at hij₀
+                  by_cases hj1 : j₀ = i₁
+                  · rw [hj1] at hij₀; exact hij₀ (skewExteriorCoordinate_diag x i₁)
                   · by_cases hj2 : j₀ = i₂
-                    · subst hj2; exact hij₀ h1
+                    · rw [hj2] at hij₀; exact hij₀ h1
                     · exact hij₀ (h2 j₀ (Finset.mem_erase.mpr ⟨hj2, Finset.mem_erase.mpr ⟨hj1, Finset.mem_univ j₀⟩⟩))
-                · by_cases hj1 : j₀ = i₁
-                  · subst hj1; exact hij₀ (by rw [skewExteriorCoordinate_swap, h1]; ring)
-                  · by_cases hj2 : j₀ = i₂
-                    · subst hj2; exact hij₀ (skewExteriorCoordinate_diag x i₂)
-                    · have := h3 j₀ (Finset.mem_erase.mpr ⟨hj2, Finset.mem_erase.mpr ⟨hj1, Finset.mem_univ j₀⟩⟩)
-                      exact hij₀ (by linarith)
+                · by_cases hi2 : i₀ = i₂
+                  · exfalso; rw [hi2] at hij₀
+                    by_cases hj1 : j₀ = i₁
+                    · rw [hj1] at hij₀; exact hij₀ (by rw [skewExteriorCoordinate_swap, h1]; ring)
+                    · by_cases hj2 : j₀ = i₂
+                      · rw [hj2] at hij₀; exact hij₀ (skewExteriorCoordinate_diag x i₂)
+                      · have := h3 j₀ (Finset.mem_erase.mpr ⟨hj2, Finset.mem_erase.mpr ⟨hj1, Finset.mem_univ j₀⟩⟩)
+                        exact hij₀ (by linarith)
+                  · exact Finset.mem_erase.mpr ⟨hi2, Finset.mem_erase.mpr ⟨hi1, Finset.mem_univ i₀⟩⟩
               have hj₀s : j₀ ∈ s := by
-                by_contra hnj
-                have hmem : j₀ = i₁ ∨ j₀ = i₂ := by
-                  by_contra hn; push_neg at hn
-                  exact hnj (Finset.mem_erase.mpr ⟨hn.2, Finset.mem_erase.mpr ⟨hn.1, Finset.mem_univ j₀⟩⟩)
-                rcases hmem with rfl | rfl
-                · exact hij₀ (by rw [skewExteriorCoordinate_swap, h2 i₀ hi₀s]; ring)
-                · have := h3 i₀ hi₀s
-                  exact hij₀ (by rw [skewExteriorCoordinate_swap]; linarith)
+                by_cases hj1 : j₀ = i₁
+                · exfalso; rw [hj1] at hij₀
+                  exact hij₀ (by rw [skewExteriorCoordinate_swap, h2 i₀ hi₀s]; ring)
+                · by_cases hj2 : j₀ = i₂
+                  · exfalso; rw [hj2] at hij₀
+                    have := h3 i₀ hi₀s
+                    exact hij₀ (by rw [skewExteriorCoordinate_swap]; linarith)
+                  · exact Finset.mem_erase.mpr ⟨hj2, Finset.mem_erase.mpr ⟨hj1, Finset.mem_univ j₀⟩⟩
               have hterm : 0 < (2 * A - d i₀ * d j₀) * skewExteriorCoordinate x i₀ j₀ ^ 2 :=
                 mul_pos (hbare_ss i₀ hi₀s j₀ hj₀s) (sq_pos_of_ne_zero hij₀)
               have hle1 : (2 * A - d i₀ * d j₀) * skewExteriorCoordinate x i₀ j₀ ^ 2 ≤
@@ -1384,8 +1398,8 @@ theorem dirichlet_exterior_gap_pos_of_scalar_bounds
     -- Subcase 2b: Active region 2A < d₁ d₂
     · push_neg at hInactive
       have htb : t < b := by
-        by_contra hge
-        push_neg at hge
+        by_contra hnot
+        have hge : b ≤ t := le_of_not_gt hnot
         have hA_ge : fSeriesModel (a + b + b) - fSeriesModel a - fSeriesModel b - fSeriesModel b ≤ A := by
           have h1 : additiveIncrement fSeriesModel (a + b) b ≤ additiveIncrement fSeriesModel (a + b) t :=
             additiveIncrement_mono_right (add_pos ha hb) hb hge
@@ -1430,8 +1444,8 @@ theorem dirichlet_exterior_gap_pos_of_scalar_bounds
         ha hb hc ht hba hct htb hq_le hActive' hTwoFifths
       let Y1 : ℝ := (phiSeriesModel a * phiSeriesModel (a + b + t) * fSeriesModel t) / (2 * A - phiSeriesModel a * phiSeriesModel c)
       let Y2 : ℝ := (phiSeriesModel b * phiSeriesModel (a + b + t) * fSeriesModel t) / (2 * A - phiSeriesModel b * phiSeriesModel c)
-      have hY1_nn : 0 ≤ Y1 := div_nonneg (by positivity) (le_of_lt hD1)
-      have hY2_nn : 0 ≤ Y2 := div_nonneg (by positivity) (le_of_lt hD2)
+      have hY1_nn : 0 ≤ Y1 := div_nonneg (mul_nonneg (mul_nonneg (le_of_lt (phiSeriesModel_pos ha)) (le_of_lt (phiSeriesModel_pos (add_pos (add_pos ha hb) ht)))) (le_of_lt (fSeriesModel_pos ht))) (le_of_lt hD1)
+      have hY2_nn : 0 ≤ Y2 := div_nonneg (mul_nonneg (mul_nonneg (le_of_lt (phiSeriesModel_pos hb)) (le_of_lt (phiSeriesModel_pos (add_pos (add_pos ha hb) ht)))) (le_of_lt (fSeriesModel_pos ht))) (le_of_lt hD2)
       have hAY1 : A0 * Y1 ≤ E ^ 2 :=
         transfer_ratio_bound hD1 (le_of_lt (by simpa [A0, E, hA_eq] using hY1_bridge))
       have hAY2 : A0 * Y2 ≤ E ^ 2 :=
@@ -1458,14 +1472,14 @@ theorem dirichlet_exterior_gap_pos_of_scalar_bounds
         have hden1 : A * (2 * A - phiSeriesModel a * phiSeriesModel c) + phiSeriesModel a * phiSeriesModel (a + b + t) * fSeriesModel t ≠ 0 :=
           ne_of_gt (add_pos (mul_pos hA hD1) (mul_pos (mul_pos (phiSeriesModel_pos ha) (phiSeriesModel_pos (add_pos (add_pos ha hb) ht))) (fSeriesModel_pos ht)))
         have hden2 : A + phiSeriesModel a * phiSeriesModel (a + b + t) * fSeriesModel t / (2 * A - phiSeriesModel a * phiSeriesModel c) ≠ 0 :=
-          ne_of_gt (add_pos hA hY1_nn)
+          ne_of_gt (add_pos_of_pos_of_nonneg hA hY1_nn)
         exact simplify_schur_tail_term (ne_of_gt hD1) hden1 hden2
       have hT2_eq : T2 = (phiSeriesModel b * fSeriesModel a) * (phiSeriesModel (a + b + t) - phiSeriesModel a) / (A + Y2) := by
         dsimp [T2, Y2]
         have hden1 : A * (2 * A - phiSeriesModel b * phiSeriesModel c) + phiSeriesModel b * phiSeriesModel (a + b + t) * fSeriesModel t ≠ 0 :=
           ne_of_gt (add_pos (mul_pos hA hD2) (mul_pos (mul_pos (phiSeriesModel_pos hb) (phiSeriesModel_pos (add_pos (add_pos ha hb) ht))) (fSeriesModel_pos ht)))
         have hden2 : A + phiSeriesModel b * phiSeriesModel (a + b + t) * fSeriesModel t / (2 * A - phiSeriesModel b * phiSeriesModel c) ≠ 0 :=
-          ne_of_gt (add_pos hA hY2_nn)
+          ne_of_gt (add_pos_of_pos_of_nonneg hA hY2_nn)
         exact simplify_schur_tail_term (ne_of_gt hD2) hden1 hden2
       have hT1_lb : T10 * A0 / (A0 + E + Y1) ≤ T1 :=
         transfer_term_lower_bound_of_monotone_numerator hA0_pos (le_of_lt hE_pos) hY1_nn
@@ -1515,10 +1529,10 @@ theorem dirichlet_exterior_gap_pos_of_scalar_bounds
           (fun j hj => hη₁ j hj)
           (fun j _ => le_of_lt (fSeriesModel_pos (halpha j)))
           (fun j _ => le_of_lt (hdelta_pos j))
-          (fun j _ => by linarith [hd_pos j])
+          (fun j _ => by dsimp; linarith [hd_pos j])
           (le_of_lt (phiSeriesModel_pos hS))
           hq_le
-          (fun j _ => le_of_eq (hp_sq j))
+          (fun j _ => hp_sq j)
       have hQ2 : exteriorTailQ s (exteriorTailWeight A (d i₂) d) p ≤ ds * fSeriesModel t / (2 * A - d i₂ * d i₃) := by
         apply exterior_tail_Q_upper_bound s A (d i₂) (d i₃) ds (fSeriesModel t) d (fun j => fSeriesModel (alpha j)) (fun j => ds - d j) p
           hD2 (le_of_lt (hd_pos i₂))
@@ -1526,10 +1540,10 @@ theorem dirichlet_exterior_gap_pos_of_scalar_bounds
           (fun j hj => hη₂ j hj)
           (fun j _ => le_of_lt (fSeriesModel_pos (halpha j)))
           (fun j _ => le_of_lt (hdelta_pos j))
-          (fun j _ => by linarith [hd_pos j])
+          (fun j _ => by dsimp; linarith [hd_pos j])
           (le_of_lt (phiSeriesModel_pos hS))
           hq_le
-          (fun j _ => le_of_eq (hp_sq j))
+          (fun j _ => hp_sq j)
       have hsupp : skewExteriorCoordinate x i₁ i₂ ≠ 0 ∨
           (∃ i ∈ s, skewExteriorCoordinate x i₁ i ≠ 0) ∨
           (∃ i ∈ s, -skewExteriorCoordinate x i₂ i ≠ 0) ∨
@@ -1545,31 +1559,31 @@ theorem dirichlet_exterior_gap_pos_of_scalar_bounds
             · right; right; right
               push_neg at h1 h2 h3
               have hi₀s : i₀ ∈ s := by
-                by_contra hni
-                have hmem : i₀ = i₁ ∨ i₀ = i₂ := by
-                  by_contra hn; push_neg at hn
-                  exact hni (Finset.mem_erase.mpr ⟨hn.2, Finset.mem_erase.mpr ⟨hn.1, Finset.mem_univ i₀⟩⟩)
-                rcases hmem with rfl | rfl
-                · by_cases hj1 : j₀ = i₁
-                  · subst hj1; exact hij₀ (skewExteriorCoordinate_diag x i₁)
+                by_cases hi1 : i₀ = i₁
+                · exfalso; rw [hi1] at hij₀
+                  by_cases hj1 : j₀ = i₁
+                  · rw [hj1] at hij₀; exact hij₀ (skewExteriorCoordinate_diag x i₁)
                   · by_cases hj2 : j₀ = i₂
-                    · subst hj2; exact hij₀ h1
+                    · rw [hj2] at hij₀; exact hij₀ h1
                     · exact hij₀ (h2 j₀ (Finset.mem_erase.mpr ⟨hj2, Finset.mem_erase.mpr ⟨hj1, Finset.mem_univ j₀⟩⟩))
-                · by_cases hj1 : j₀ = i₁
-                  · subst hj1; exact hij₀ (by rw [skewExteriorCoordinate_swap, h1]; ring)
-                  · by_cases hj2 : j₀ = i₂
-                    · subst hj2; exact hij₀ (skewExteriorCoordinate_diag x i₂)
-                    · have := h3 j₀ (Finset.mem_erase.mpr ⟨hj2, Finset.mem_erase.mpr ⟨hj1, Finset.mem_univ j₀⟩⟩)
-                      exact hij₀ (by linarith)
+                · by_cases hi2 : i₀ = i₂
+                  · exfalso; rw [hi2] at hij₀
+                    by_cases hj1 : j₀ = i₁
+                    · rw [hj1] at hij₀; exact hij₀ (by rw [skewExteriorCoordinate_swap, h1]; ring)
+                    · by_cases hj2 : j₀ = i₂
+                      · rw [hj2] at hij₀; exact hij₀ (skewExteriorCoordinate_diag x i₂)
+                      · have := h3 j₀ (Finset.mem_erase.mpr ⟨hj2, Finset.mem_erase.mpr ⟨hj1, Finset.mem_univ j₀⟩⟩)
+                        exact hij₀ (by linarith)
+                  · exact Finset.mem_erase.mpr ⟨hi2, Finset.mem_erase.mpr ⟨hi1, Finset.mem_univ i₀⟩⟩
               have hj₀s : j₀ ∈ s := by
-                by_contra hnj
-                have hmem : j₀ = i₁ ∨ j₀ = i₂ := by
-                  by_contra hn; push_neg at hn
-                  exact hnj (Finset.mem_erase.mpr ⟨hn.2, Finset.mem_erase.mpr ⟨hn.1, Finset.mem_univ j₀⟩⟩)
-                rcases hmem with rfl | rfl
-                · exact hij₀ (by rw [skewExteriorCoordinate_swap, h2 i₀ hi₀s]; ring)
-                · have := h3 i₀ hi₀s
-                  exact hij₀ (by rw [skewExteriorCoordinate_swap]; linarith)
+                by_cases hj1 : j₀ = i₁
+                · exfalso; rw [hj1] at hij₀
+                  exact hij₀ (by rw [skewExteriorCoordinate_swap, h2 i₀ hi₀s]; ring)
+                · by_cases hj2 : j₀ = i₂
+                  · exfalso; rw [hj2] at hij₀
+                    have := h3 i₀ hi₀s
+                    exact hij₀ (by rw [skewExteriorCoordinate_swap]; linarith)
+                  · exact Finset.mem_erase.mpr ⟨hj2, Finset.mem_erase.mpr ⟨hj1, Finset.mem_univ j₀⟩⟩
               have hterm : 0 < (2 * A - d i₀ * d j₀) * skewExteriorCoordinate x i₀ j₀ ^ 2 :=
                 mul_pos (hbare_ss i₀ hi₀s j₀ hj₀s) (sq_pos_of_ne_zero hij₀)
               have hle1 : (2 * A - d i₀ * d j₀) * skewExteriorCoordinate x i₀ j₀ ^ 2 ≤
