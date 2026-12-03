@@ -1502,7 +1502,7 @@ private theorem betaGap_pos_large_large {a b : ℝ} (ha : 10 ≤ a) (hb : 10 ≤
     have hmul := mul_le_mul_of_nonneg_left hsum1
       (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (abs_nonneg (additiveIncrement fSeriesModel a b - D0)))
     have h17 : 2 * (17 / (200 * a ^ 3)) = 17 / (100 * a ^ 3) := by ring
-    linarith only [hmul, hΔ_err, h17]
+    exact le_trans hmul (by rw [mul_one, ← h17]; exact mul_le_mul_of_nonneg_left hΔ_err (by norm_num))
   have he2 : |(phiSeriesModel a * phiSeriesModel b * phiSeriesModel s - P0) * (rSeriesModel s - rSeriesModel a - rSeriesModel b)| ≤ 33 / (512 * a ^ 4) := by
     rw [abs_mul, abs_of_pos hH_pos]
     have hmul := mul_le_mul_of_nonneg_left (le_of_lt hH_lt) (abs_nonneg _)
