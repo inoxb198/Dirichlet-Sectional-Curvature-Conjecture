@@ -860,7 +860,7 @@ private theorem large_quotient_bounds {x : ℝ} (hx : 10 ≤ x) :
   have hU_pos : 0 < U := by dsimp [U]; positivity
   have hPm_pos : 0 < Pm := by dsimp [Pm, U]; nlinarith [pow_le_pow_left₀ (le_of_lt hz_pos) hz_le 4]
   have hVm_pos : 0 < Vm := by dsimp [Vm]; nlinarith [pow_le_pow_left₀ (le_of_lt hz_pos) hz_le 4]
-  have hVp_pos : 0 < Vp := by dsimp only [Vp]; linarith only [hVm_pos, pow_pos hz_pos 6]
+  have hVp_pos : 0 < Vp := by dsimp only [Vp]; exact add_pos hVm_pos (by positivity)
   have hz2 : z ^ 2 ≤ 1 / 100 := by nlinarith
   have hz3 : z ^ 3 ≤ 1 / 1000 := by nlinarith
   have hz4 : z ^ 4 ≤ 1 / 10000 := by nlinarith
@@ -893,7 +893,7 @@ private theorem large_quotient_bounds {x : ℝ} (hx : 10 ≤ x) :
           exact mul_nonneg (le_of_lt hxpos) this
         exact mul_le_mul_of_nonneg_left hS2_hi hnn
       have hxz : x * (Fa - z ^ 4 / 25) * (z * U) = (Fa - z ^ 4 / 25) * U := by
-        dsimp only [z]; field_simp [ne_of_gt hxpos]
+        dsimp only [z]; field_simp [ne_of_gt hxpos]; ring
       exact le_trans hmul (by rw [hxz]; exact hf_lo)
     have h2 : fSeriesModel x ≤ x * (Fa + z ^ 4 / 25) := by
       unfold fSeriesModel reciprocalTrigammaSeries
@@ -904,7 +904,7 @@ private theorem large_quotient_bounds {x : ℝ} (hx : 10 ≤ x) :
           exact mul_nonneg (le_of_lt hxpos) this
         exact mul_le_mul_of_nonneg_left hS2_lo hnn
       have hxz : x * (Fa + z ^ 4 / 25) * (z * Pm) = (Fa + z ^ 4 / 25) * Pm := by
-        dsimp only [z]; field_simp [ne_of_gt hxpos]
+        dsimp only [z]; field_simp [ne_of_gt hxpos]; ring
       exact le_trans hf_hi (by rw [← hxz]; exact hmul)
     have heq1 : x * (Fa - z ^ 4 / 25) = (x - 1 / 2 + 1 / (12 * x) + 1 / (24 * x ^ 2)) - 1 / (25 * x ^ 3) := by
       dsimp [Fa, z]; field_simp [ne_of_gt hxpos]; ring
@@ -1004,19 +1004,21 @@ private theorem large_quotient_bounds {x : ℝ} (hx : 10 ≤ x) :
 /-- `x - r(x) < 1/2` for all `x > 0`. -/
 private theorem sub_rSeriesModel_lt_half {x : ℝ} (hx : 0 < x) :
     x - rSeriesModel x < 1 / 2 := by
-  let M : ℝ := max x 10 + 1
-  have hM10 : 10 ≤ M := by dsimp [M]; linarith [le_max_right x 10]
-  have hxM : x ≤ M := by dsimp [M]; linarith [le_max_left x 10]
-  have hmono := sub_rSeriesModel_monotone hx hxM
-  have hr := (large_quotient_bounds hM10).2.1
-  rw [abs_le] at hr
-  have hMpos : 0 < M := by linarith
-  have htail : 1 / (20 * M ^ 3) < 1 / (6 * M) + 1 / (12 * M ^ 2) := by
-    have : 1 / (20 * M ^ 3) < 1 / (6 * M) := by
-      rw [div_lt_div_iff₀ (by positivity) (by positivity)]
-      nlinarith [pow_pos hMpos 2]
-    linarith [div_pos one_pos (by positivity : 0 < 12 * M ^ 2)]
-  linarith only [hmono, hr.1, htail]
+  have haux : ∀ M : ℝ, 10 ≤ M → x ≤ M → x - rSeriesModel x < 1 / 2 := by
+    intro M hM10 hxM
+    have hmono := sub_rSeriesModel_monotone hx hxM
+    have hr := (large_quotient_bounds hM10).2.1
+    rw [abs_le] at hr
+    have hMpos : 0 < M := by linarith only [hM10]
+    have htail : 1 / (20 * M ^ 3) < 1 / (6 * M) + 1 / (12 * M ^ 2) := by
+      have : 1 / (20 * M ^ 3) < 1 / (6 * M) := by
+        rw [div_lt_div_iff₀ (by positivity) (by positivity)]
+        have hM2 : (100 : ℝ) ≤ M ^ 2 := by nlinarith only [hM10]
+        have hpow : M ^ 3 = M * M ^ 2 := by ring
+        nlinarith only [hMpos, hM2, hpow]
+      linarith only [this, div_pos one_pos (by positivity : 0 < 12 * M ^ 2)]
+    linarith only [hmono, hr.1, htail]
+  exact haux (max x 10 + 1) (by linarith [le_max_right x 10]) (by linarith [le_max_left x 10])
 
 /-- `x - f(x) < 1/2` for all `x > 0`. -/
 private theorem sub_fSeriesModel_lt_half_all {x : ℝ} (hx : 0 < x) :
@@ -1228,7 +1230,7 @@ private theorem betaGap_pos_mixed_tail {a b : ℝ} (ha : 1000 ≤ a) (hb1 : 1 / 
       have h1 : -(167 / (100 * a ^ 2)) ≤ δr := (abs_le.mp hδr_abs).1
       have h2 : 0 ≤ b - rSeriesModel b := by linarith [hC_pos]
       have h3 : 167 / (100 * a ^ 2) < 1 / 2 := by
-        rw [div_lt_iff₀ (by positivity)]; nlinarith
+        rw [div_lt_iff₀ (by positivity)]; nlinarith only [ha]
       dsimp [δr] at h1; linarith
     · exact hH_lt
   have hdiff_id : (2 * (additiveIncrement fSeriesModel a b) ^ 2 -
@@ -1259,9 +1261,9 @@ private theorem betaGap_pos_mixed_tail {a b : ℝ} (ha : 1000 ≤ a) (hb1 : 1 / 
   have h4 : 168 / (100 * a ^ 2) + 1 / (5 * a ^ 2) + 167 / (100 * a ^ 2) < 1 / 25000 := by
     have : 168 / (100 * a ^ 2) + 1 / (5 * a ^ 2) + 167 / (100 * a ^ 2) = 355 / (100 * a ^ 2) := by ring
     rw [this, div_lt_div_iff₀ (by positivity) (by norm_num)]
-    nlinarith
+    nlinarith only [ha]
   rw [abs_le] at h1 h2 h3
-  linarith
+  linarith only [hGinf, hdiff_id, h1.1, h2.2, h3.2, h4]
 
 /-! ### Part 8: Regime 5 — Both Large (`a ≥ 10, b ≥ 10`) -/
 
@@ -1325,20 +1327,21 @@ private theorem betaGap_pos_large_large {a b : ℝ} (ha : 10 ≤ a) (hb : 10 ≤
         mul_le_mul_of_nonneg_left (le_of_lt hps.2) (mul_nonneg (le_of_lt hpa.1) (le_of_lt hpb.1))
       linarith
     have h1 : 1 / (12 * a ^ 2) ≤ 1 - φ0 a := by dsimp only [φ0]; linarith only [div_pos one_pos (by positivity : 0 < 12 * a ^ 3)]
-    linarith only [hP0_le, h1]
+    exact le_trans h1 (sub_le_sub_left hP0_le 1)
   have hG0_lb : (19 / 450 : ℝ) / a ^ 2 ≤ G0 := by
     let δ : ℝ := C / 6 + J / 12
     have hG0_eq : G0 = H0 * (1 - P0) + δ ^ 2 / 2 := by dsimp [G0, D0, H0, δ]; ring
     rw [hG0_eq]
     have hδ_ge : 1 / (12 * a) ≤ δ := by
       dsimp only [δ]
-      have h1 : (1 / (2 * a)) / 6 = 1 / (12 * a) := by ring
-      linarith only [hC_ge, hJ_pos, h1]
+      calc 1 / (12 * a) = (1 / (2 * a)) / 6 := by ring
+        _ ≤ C / 6 := div_le_div_of_nonneg_right hC_ge (by norm_num)
+        _ ≤ C / 6 + J / 12 := le_add_of_nonneg_right (div_nonneg (le_of_lt hJ_pos) (by norm_num))
     have hδ2 : 1 / (288 * a ^ 2) ≤ δ ^ 2 / 2 := by
       have hsq : (1 / (12 * a)) ^ 2 ≤ δ ^ 2 := pow_le_pow_left₀ (by positivity) hδ_ge 2
       have heq : (1 / (12 * a)) ^ 2 / 2 = 1 / (288 * a ^ 2) := by ring
       linarith only [hsq, heq]
-    have hH0_nn : 0 ≤ H0 := by linarith only [hH0_ge]
+    have hH0_nn : 0 ≤ H0 := le_trans (by norm_num) hH0_ge
     have hH1P : (465 / 1000 : ℝ) * (1 / (12 * a ^ 2)) ≤ H0 * (1 - P0) :=
       mul_le_mul hH0_ge h1_sub_P0 (by positivity) hH0_nn
     have hsum : (465 / 1000 : ℝ) * (1 / (12 * a ^ 2)) + 1 / (288 * a ^ 2) = (19 / 450 : ℝ) / a ^ 2 := by ring
@@ -1440,7 +1443,9 @@ private theorem betaGap_pos_large_large {a b : ℝ} (ha : 10 ≤ a) (hb : 10 ≤
     have h1 := sub_fSeriesModel_lt_half_all hb_pos
     have h2 := sub_fSeriesModel_monotone ha_pos (by linarith only [hb_pos] : a ≤ a + b)
     linarith only [h1, h2]
-  have hD0_lt : D0 < 1 / 2 := by dsimp only [D0]; linarith only [hC_pos, hJ_pos]
+  have hD0_lt : D0 < 1 / 2 := by
+    dsimp only [D0]; rw [sub_sub]
+    exact sub_lt_self _ (add_pos (div_pos hC_pos (by norm_num)) (div_pos hJ_pos (by norm_num)))
   have hD_pos : 0 < additiveIncrement fSeriesModel a b := fSeriesModel_superadditive ha_pos hb_pos
   have hD0_pos : 0 < D0 := by
     dsimp only [D0]; dsimp only [H0] at hH0_ge; linarith only [hH0_ge]
@@ -1473,7 +1478,9 @@ private theorem betaGap_pos_large_large {a b : ℝ} (ha : 10 ≤ a) (hb : 10 ≤
     dsimp only [G0]; ring
   have he1 : |2 * (additiveIncrement fSeriesModel a b - D0) * (additiveIncrement fSeriesModel a b + D0)| ≤ 17 / (100 * a ^ 3) := by
     rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_of_pos (add_pos hD_pos hD0_pos)]
-    have hmul := mul_le_mul_of_nonneg_left (show additiveIncrement fSeriesModel a b + D0 ≤ 1 by linarith only [hD_lt, hD0_lt])
+    have hsum1 : additiveIncrement fSeriesModel a b + D0 ≤ 1 := by
+      have h := add_lt_add hD_lt hD0_lt; norm_num at h; exact le_of_lt h
+    have hmul := mul_le_mul_of_nonneg_left hsum1
       (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (abs_nonneg _))
     have h17 : 2 * (17 / (200 * a ^ 3)) = 17 / (100 * a ^ 3) := by ring
     linarith only [hmul, hΔ_err, h17]
@@ -1503,8 +1510,29 @@ private theorem betaGap_pos_large_large {a b : ℝ} (ha : 10 ≤ a) (hb : 10 ≤
     have heq : 221 / (8000 * a ^ 2) + 33 / (51200 * a ^ 2) = (221 / 8000 + 33 / 51200) / a ^ 2 := by ring
     linarith only [h1, h2, h4, heq]
   rw [abs_le] at he1 he2 he3
-  dsimp only [s] at hG_diff
-  linarith only [hG0_lb, hG_diff, he1.1, he2.2, he3.2, hmargin]
+  dsimp only [s] at hG_diff he2 he3
+  have hstep : G0 - (17 / (100 * a ^ 3) + 17 / (160 * a ^ 3) + 33 / (512 * a ^ 4)) ≤
+      2 * (additiveIncrement fSeriesModel a b) ^ 2 -
+        (phiSeriesModel a * phiSeriesModel b * phiSeriesModel (a + b)) *
+          (rSeriesModel (a + b) - rSeriesModel a - rSeriesModel b) := by
+    have heq : 2 * (additiveIncrement fSeriesModel a b) ^ 2 -
+        (phiSeriesModel a * phiSeriesModel b * phiSeriesModel (a + b)) *
+          (rSeriesModel (a + b) - rSeriesModel a - rSeriesModel b) =
+        G0 + 2 * (additiveIncrement fSeriesModel a b - D0) * (additiveIncrement fSeriesModel a b + D0) -
+        (phiSeriesModel a * phiSeriesModel b * phiSeriesModel (a + b) - P0) *
+          (rSeriesModel (a + b) - rSeriesModel a - rSeriesModel b) -
+        P0 * (rSeriesModel (a + b) - rSeriesModel a - rSeriesModel b - H0) := by
+      rw [← hG_diff]; ring
+    rw [heq]
+    have h1 : G0 - 17 / (100 * a ^ 3) ≤
+        G0 + 2 * (additiveIncrement fSeriesModel a b - D0) * (additiveIncrement fSeriesModel a b + D0) := by
+      rw [sub_eq_add_neg]; exact add_le_add_left he1.1 G0
+    have h2 := sub_le_sub h1 he2.2
+    have h3 := sub_le_sub h2 he3.2
+    have hring : G0 - (17 / (100 * a ^ 3) + 17 / (160 * a ^ 3) + 33 / (512 * a ^ 4)) =
+        G0 - 17 / (100 * a ^ 3) - 33 / (512 * a ^ 4) - 17 / (160 * a ^ 3) := by ring
+    rw [hring]; exact h3
+  exact lt_of_lt_of_le (sub_pos.mpr (lt_of_lt_of_le hmargin hG0_lb)) hstep
 
 /-! ### Part 9: Unconditional Global Theorem `betaGapNumerator_pos_all` -/
 
