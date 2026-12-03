@@ -1505,13 +1505,15 @@ private theorem betaGap_pos_large_large {a b : ℝ} (ha : 10 ≤ a) (hb : 10 ≤
     exact le_trans hmul (by rw [mul_one, ← h17]; exact mul_le_mul_of_nonneg_left hΔ_err (by norm_num))
   have he2 : |(phiSeriesModel a * phiSeriesModel b * phiSeriesModel s - P0) * (rSeriesModel s - rSeriesModel a - rSeriesModel b)| ≤ 33 / (512 * a ^ 4) := by
     rw [abs_mul, abs_of_pos hH_pos]
-    have hmul := mul_le_mul_of_nonneg_left (le_of_lt hH_lt) (abs_nonneg _)
+    have hmul := mul_le_mul_of_nonneg_left (le_of_lt hH_lt)
+      (abs_nonneg (phiSeriesModel a * phiSeriesModel b * phiSeriesModel s - P0))
     have h33 : 33 / (256 * a ^ 4) * (1 / 2) = 33 / (512 * a ^ 4) := by ring
-    linarith only [hmul, hP_err, h33]
+    exact le_trans hmul (by rw [← h33]; exact mul_le_mul_of_nonneg_right hP_err (by norm_num))
   have he3 : |P0 * ((rSeriesModel s - rSeriesModel a - rSeriesModel b) - H0)| ≤ 17 / (160 * a ^ 3) := by
     rw [abs_mul, abs_of_pos hP0_pos]
-    have hmul := mul_le_mul_of_nonneg_right (le_of_lt hP0_lt) (abs_nonneg _)
-    linarith only [hmul, hH_err]
+    have hmul := mul_le_mul_of_nonneg_right (le_of_lt hP0_lt)
+      (abs_nonneg ((rSeriesModel s - rSeriesModel a - rSeriesModel b) - H0))
+    exact le_trans hmul (by rw [one_mul]; exact hH_err)
   have hmargin : 17 / (100 * a ^ 3) + 17 / (160 * a ^ 3) + 33 / (512 * a ^ 4) < (19 / 450 : ℝ) / a ^ 2 := by
     have h1 : 17 / (100 * a ^ 3) + 17 / (160 * a ^ 3) ≤ 221 / (8000 * a ^ 2) := by
       have : 17 / (100 * a ^ 3) + 17 / (160 * a ^ 3) = 221 / (800 * a ^ 3) := by ring
