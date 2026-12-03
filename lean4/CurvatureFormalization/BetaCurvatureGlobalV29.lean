@@ -838,10 +838,16 @@ private theorem large_quotient_bounds {x : ℝ} (hx : 10 ≤ x) :
   have hS2_hi : trigammaSeries x ≤ z * U := by
     have h1 : squareEMMain x + squareEMBound x ≤ z * U := by
       dsimp [z, U, squareEMMain, squareEMBound]
-      have : 1 / (42 * x ^ 7) ≤ 1 / (30 * x ^ 5) := by
+      have h42 : 1 / (42 * x ^ 7) ≤ 1 / (30 * x ^ 5) := by
         rw [div_le_div_iff₀ (by positivity) (by positivity)]
-        nlinarith [pow_pos hxpos 5]
-      linarith
+        have hx2 : (1 : ℝ) ≤ x ^ 2 := by nlinarith only [hx]
+        have hx5 : 0 < x ^ 5 := pow_pos hxpos 5
+        have hpow : x ^ 7 = x ^ 5 * x ^ 2 := by ring
+        nlinarith only [hx2, hx5, hpow]
+      have heq : 1 / x * (1 + 1 / x / 2 + (1 / x) ^ 2 / 6) =
+          1 / x + 1 / (2 * x ^ 2) + 1 / (6 * x ^ 3) := by
+        field_simp [ne_of_gt hxpos]; ring
+      linarith only [h42, heq]
     exact le_trans hS2_em.2 h1
   have hS3_lo : z ^ 2 * Vm ≤ 2 * reciprocalCubeSeries x := by
     have : z ^ 2 * Vm = 2 * cubeEMMain x := by
@@ -854,7 +860,7 @@ private theorem large_quotient_bounds {x : ℝ} (hx : 10 ≤ x) :
   have hU_pos : 0 < U := by dsimp [U]; positivity
   have hPm_pos : 0 < Pm := by dsimp [Pm, U]; nlinarith [pow_le_pow_left₀ (le_of_lt hz_pos) hz_le 4]
   have hVm_pos : 0 < Vm := by dsimp [Vm]; nlinarith [pow_le_pow_left₀ (le_of_lt hz_pos) hz_le 4]
-  have hVp_pos : 0 < Vp := by dsimp [Vp]; linarith [pow_pos hz_pos 6]
+  have hVp_pos : 0 < Vp := by dsimp only [Vp]; linarith only [hVm_pos, pow_pos hz_pos 6]
   have hz2 : z ^ 2 ≤ 1 / 100 := by nlinarith
   have hz3 : z ^ 3 ≤ 1 / 1000 := by nlinarith
   have hz4 : z ^ 4 ≤ 1 / 10000 := by nlinarith
@@ -880,31 +886,31 @@ private theorem large_quotient_bounds {x : ℝ} (hx : 10 ≤ x) :
   have hf_abs : |fSeriesModel x - (x - 1 / 2 + 1 / (12 * x) + 1 / (24 * x ^ 2))| ≤ 1 / (25 * x ^ 3) := by
     have h1 : x * (Fa - z ^ 4 / 25) ≤ fSeriesModel x := by
       unfold fSeriesModel reciprocalTrigammaSeries
-      rw [le_div_iff₀ (trigammaSeries_pos hxpos)]
+      rw [← one_div, le_div_iff₀ (trigammaSeries_pos hxpos)]
       have hmul : x * (Fa - z ^ 4 / 25) * trigammaSeries x ≤ x * (Fa - z ^ 4 / 25) * (z * U) := by
         have hnn : 0 ≤ x * (Fa - z ^ 4 / 25) := by
-          have : 0 ≤ Fa - z ^ 4 / 25 := by dsimp [Fa]; nlinarith
+          have : 0 ≤ Fa - z ^ 4 / 25 := by dsimp only [Fa]; nlinarith only [hz_pos, hz_le, hz2, hz3, hz4]
           exact mul_nonneg (le_of_lt hxpos) this
         exact mul_le_mul_of_nonneg_left hS2_hi hnn
       have hxz : x * (Fa - z ^ 4 / 25) * (z * U) = (Fa - z ^ 4 / 25) * U := by
-        dsimp [z]; field_simp [ne_of_gt hxpos]
-      linarith
+        dsimp only [z]; field_simp [ne_of_gt hxpos]
+      exact le_trans hmul (by rw [hxz]; exact hf_lo)
     have h2 : fSeriesModel x ≤ x * (Fa + z ^ 4 / 25) := by
       unfold fSeriesModel reciprocalTrigammaSeries
-      rw [div_le_iff₀ (trigammaSeries_pos hxpos)]
+      rw [← one_div, div_le_iff₀ (trigammaSeries_pos hxpos)]
       have hmul : x * (Fa + z ^ 4 / 25) * (z * Pm) ≤ x * (Fa + z ^ 4 / 25) * trigammaSeries x := by
         have hnn : 0 ≤ x * (Fa + z ^ 4 / 25) := by
-          have : 0 ≤ Fa + z ^ 4 / 25 := by dsimp [Fa]; nlinarith
+          have : 0 ≤ Fa + z ^ 4 / 25 := by dsimp only [Fa]; nlinarith only [hz_pos, hz_le, hz2, hz3, hz4]
           exact mul_nonneg (le_of_lt hxpos) this
         exact mul_le_mul_of_nonneg_left hS2_lo hnn
       have hxz : x * (Fa + z ^ 4 / 25) * (z * Pm) = (Fa + z ^ 4 / 25) * Pm := by
-        dsimp [z]; field_simp [ne_of_gt hxpos]
-      linarith
+        dsimp only [z]; field_simp [ne_of_gt hxpos]
+      exact le_trans hf_hi (by rw [← hxz]; exact hmul)
     have heq1 : x * (Fa - z ^ 4 / 25) = (x - 1 / 2 + 1 / (12 * x) + 1 / (24 * x ^ 2)) - 1 / (25 * x ^ 3) := by
       dsimp [Fa, z]; field_simp [ne_of_gt hxpos]; ring
     have heq2 : x * (Fa + z ^ 4 / 25) = (x - 1 / 2 + 1 / (12 * x) + 1 / (24 * x ^ 2)) + 1 / (25 * x ^ 3) := by
       dsimp [Fa, z]; field_simp [ne_of_gt hxpos]; ring
-    rw [abs_le]; constructor <;> linarith
+    rw [abs_le]; constructor <;> linarith only [h1, h2, heq1, heq2]
   -- 2. r bounds
   have hr_lo : (Ra - z ^ 4 / 20) * Vp ≤ Pm := by
     have h : Pm - (Ra - z ^ 4 / 20) * Vp =
@@ -929,29 +935,29 @@ private theorem large_quotient_bounds {x : ℝ} (hx : 10 ≤ x) :
       unfold rSeriesModel
       rw [le_div_iff₀ (mul_pos (by norm_num) (reciprocalCubeSeries_pos_model hxpos))]
       have hnn : 0 ≤ x * (Ra - z ^ 4 / 20) := by
-        have : 0 ≤ Ra - z ^ 4 / 20 := by dsimp [Ra]; nlinarith
+        have : 0 ≤ Ra - z ^ 4 / 20 := by dsimp only [Ra]; nlinarith only [hz_pos, hz_le, hz2, hz3, hz4]
         exact mul_nonneg (le_of_lt hxpos) this
       have hmul := mul_le_mul_of_nonneg_left hS3_hi hnn
       have hxz : x * (Ra - z ^ 4 / 20) * (z ^ 2 * Vp) = z * ((Ra - z ^ 4 / 20) * Vp) := by
-        dsimp [z]; field_simp [ne_of_gt hxpos]; ring
+        dsimp only [z]; field_simp [ne_of_gt hxpos]; ring
       have h2 := mul_le_mul_of_nonneg_left hr_lo (le_of_lt hz_pos)
-      linarith
+      exact le_trans hmul (by rw [hxz]; exact le_trans h2 hS2_lo)
     have h2 : rSeriesModel x ≤ x * (Ra + z ^ 4 / 20) := by
       unfold rSeriesModel
       rw [div_le_iff₀ (mul_pos (by norm_num) (reciprocalCubeSeries_pos_model hxpos))]
       have hnn : 0 ≤ x * (Ra + z ^ 4 / 20) := by
-        have : 0 ≤ Ra + z ^ 4 / 20 := by dsimp [Ra]; nlinarith
+        have : 0 ≤ Ra + z ^ 4 / 20 := by dsimp only [Ra]; nlinarith only [hz_pos, hz_le, hz2, hz3, hz4]
         exact mul_nonneg (le_of_lt hxpos) this
       have hmul := mul_le_mul_of_nonneg_left hS3_lo hnn
       have hxz : x * (Ra + z ^ 4 / 20) * (z ^ 2 * Vm) = z * ((Ra + z ^ 4 / 20) * Vm) := by
-        dsimp [z]; field_simp [ne_of_gt hxpos]; ring
+        dsimp only [z]; field_simp [ne_of_gt hxpos]; ring
       have h3 := mul_le_mul_of_nonneg_left hr_hi (le_of_lt hz_pos)
-      linarith
+      exact le_trans hS2_hi (le_trans h3 (by rw [← hxz]; exact hmul))
     have heq1 : x * (Ra - z ^ 4 / 20) = (x - 1 / 2 + 1 / (6 * x) + 1 / (12 * x ^ 2)) - 1 / (20 * x ^ 3) := by
       dsimp [Ra, z]; field_simp [ne_of_gt hxpos]; ring
     have heq2 : x * (Ra + z ^ 4 / 20) = (x - 1 / 2 + 1 / (6 * x) + 1 / (12 * x ^ 2)) + 1 / (20 * x ^ 3) := by
       dsimp [Ra, z]; field_simp [ne_of_gt hxpos]; ring
-    rw [abs_le]; constructor <;> linarith
+    rw [abs_le]; constructor <;> linarith only [h1, h2, heq1, heq2]
   -- 3. φ bounds
   have hp_lo : (Qa - z ^ 4 / 16) * U ^ 2 ≤ Vm := by
     have h : Vm - (Qa - z ^ 4 / 16) * U ^ 2 = z ^ 5 * (3 * z ^ 3 + 22 * z ^ 2 + 91 * z + 216) / 1728 := by
@@ -971,28 +977,28 @@ private theorem large_quotient_bounds {x : ℝ} (hx : 10 ≤ x) :
     have h1 : Qa - z ^ 4 / 16 ≤ phiSeriesModel x := by
       unfold phiSeriesModel
       rw [le_div_iff₀ (sq_pos_of_pos (trigammaSeries_pos hxpos))]
-      have hnn : 0 ≤ Qa - z ^ 4 / 16 := by dsimp [Qa]; nlinarith
+      have hnn : 0 ≤ Qa - z ^ 4 / 16 := by dsimp only [Qa]; nlinarith only [hz_pos, hz_le, hz2, hz3, hz4]
       have hsq : trigammaSeries x ^ 2 ≤ (z * U) ^ 2 :=
         pow_le_pow_left₀ (le_of_lt (trigammaSeries_pos hxpos)) hS2_hi 2
       have hmul := mul_le_mul_of_nonneg_left hsq hnn
       have h2 := mul_le_mul_of_nonneg_left hp_lo (sq_nonneg z)
       have heq : (Qa - z ^ 4 / 16) * (z * U) ^ 2 = z ^ 2 * ((Qa - z ^ 4 / 16) * U ^ 2) := by ring
-      linarith
+      exact le_trans hmul (by rw [heq]; exact le_trans h2 hS3_lo)
     have h2 : phiSeriesModel x ≤ Qa + z ^ 4 / 16 := by
       unfold phiSeriesModel
       rw [div_le_iff₀ (sq_pos_of_pos (trigammaSeries_pos hxpos))]
-      have hnn : 0 ≤ Qa + z ^ 4 / 16 := by dsimp [Qa]; nlinarith
+      have hnn : 0 ≤ Qa + z ^ 4 / 16 := by dsimp only [Qa]; nlinarith only [hz_pos, hz_le, hz2, hz3, hz4]
       have hsq : (z * Pm) ^ 2 ≤ trigammaSeries x ^ 2 :=
         pow_le_pow_left₀ (mul_nonneg (le_of_lt hz_pos) (le_of_lt hPm_pos)) hS2_lo 2
       have hmul := mul_le_mul_of_nonneg_left hsq hnn
       have h3 := mul_le_mul_of_nonneg_left hp_hi (sq_nonneg z)
       have heq : (Qa + z ^ 4 / 16) * (z * Pm) ^ 2 = z ^ 2 * ((Qa + z ^ 4 / 16) * Pm ^ 2) := by ring
-      linarith
+      exact le_trans hS3_hi (le_trans h3 (by rw [← heq]; exact hmul))
     have heq1 : Qa - z ^ 4 / 16 = (1 - 1 / (12 * x ^ 2) - 1 / (12 * x ^ 3)) - 1 / (16 * x ^ 4) := by
       dsimp [Qa, z]; field_simp [ne_of_gt hxpos]; ring
     have heq2 : Qa + z ^ 4 / 16 = (1 - 1 / (12 * x ^ 2) - 1 / (12 * x ^ 3)) + 1 / (16 * x ^ 4) := by
       dsimp [Qa, z]; field_simp [ne_of_gt hxpos]; ring
-    rw [abs_le]; constructor <;> linarith
+    rw [abs_le]; constructor <;> linarith only [h1, h2, heq1, heq2]
   exact ⟨hf_abs, hr_abs, hp_abs⟩
 
 /-- `x - r(x) < 1/2` for all `x > 0`. -/
@@ -1010,7 +1016,7 @@ private theorem sub_rSeriesModel_lt_half {x : ℝ} (hx : 0 < x) :
       rw [div_lt_div_iff₀ (by positivity) (by positivity)]
       nlinarith [pow_pos hMpos 2]
     linarith [div_pos one_pos (by positivity : 0 < 12 * M ^ 2)]
-  linarith [hr.1]
+  linarith only [hmono, hr.1, htail]
 
 /-- `x - f(x) < 1/2` for all `x > 0`. -/
 private theorem sub_fSeriesModel_lt_half_all {x : ℝ} (hx : 0 < x) :
@@ -1172,8 +1178,8 @@ private theorem betaGap_pos_mixed_tail {a b : ℝ} (ha : 1000 ≤ a) (hb1 : 1 / 
   have hP_diff : |phiSeriesModel a * phiSeriesModel b * phiSeriesModel (a + b) - phiSeriesModel b| ≤ 2 / (5 * a ^ 2) := by
     have h1a : 1 - phiSeriesModel a ≤ 1 / (5 * a ^ 2) := one_sub_phiSeriesModel_le_inv_five_sq (by linarith)
     have h1s : 1 - phiSeriesModel (a + b) ≤ 1 / (5 * a ^ 2) :=
-      le_trans (one_sub_phiSeriesModel_le_inv_five_sq (by linarith)) (by
-        rw [div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith)
+      le_trans (one_sub_phiSeriesModel_le_inv_five_sq (by linarith only [ha, hb1])) (by
+        rw [div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith only [ha_pos, hb_pos])
     have hpa1 := phiSeriesModel_lt_one ha_pos
     have hpb1 := phiSeriesModel_lt_one hb_pos
     have hps1 := phiSeriesModel_lt_one (add_pos ha_pos hb_pos)
@@ -1181,22 +1187,28 @@ private theorem betaGap_pos_mixed_tail {a b : ℝ} (ha : 1000 ≤ a) (hb1 : 1 / 
     have hpb0 := phiSeriesModel_pos hb_pos
     have hps0 := phiSeriesModel_pos (add_pos ha_pos hb_pos)
     have hle0 : phiSeriesModel a * phiSeriesModel b * phiSeriesModel (a + b) ≤ phiSeriesModel b := by
-      have h1 : phiSeriesModel a * phiSeriesModel b ≤ phiSeriesModel b := by nlinarith
+      have h1 : phiSeriesModel a * phiSeriesModel b ≤ phiSeriesModel b := by nlinarith only [hpa1, hpb0]
       have h2 : phiSeriesModel a * phiSeriesModel b * phiSeriesModel (a + b) ≤
           phiSeriesModel a * phiSeriesModel b * 1 :=
         mul_le_mul_of_nonneg_left (le_of_lt hps1) (mul_nonneg (le_of_lt hpa0) (le_of_lt hpb0))
-      linarith
+      linarith only [h1, h2]
     have hge : phiSeriesModel b - phiSeriesModel a * phiSeriesModel b * phiSeriesModel (a + b) ≤
         (1 - phiSeriesModel a) + (1 - phiSeriesModel (a + b)) := by
       have hprod : 1 - phiSeriesModel a * phiSeriesModel (a + b) ≤
-          (1 - phiSeriesModel a) + (1 - phiSeriesModel (a + b)) := by nlinarith
+          (1 - phiSeriesModel a) + (1 - phiSeriesModel (a + b)) := by nlinarith only [hpa1, hps1]
+      have hpa_ps : phiSeriesModel a * phiSeriesModel (a + b) ≤ 1 := by
+        have h1 : phiSeriesModel a * phiSeriesModel (a + b) ≤ phiSeriesModel a * 1 :=
+          mul_le_mul_of_nonneg_left (le_of_lt hps1) (le_of_lt hpa0)
+        linarith only [h1, hpa1]
       have hmul : phiSeriesModel b * (1 - phiSeriesModel a * phiSeriesModel (a + b)) ≤
           1 * (1 - phiSeriesModel a * phiSeriesModel (a + b)) :=
-        mul_le_mul_of_nonneg_right (le_of_lt hpb1) (by nlinarith)
-      linarith
+        mul_le_mul_of_nonneg_right (le_of_lt hpb1) (by linarith only [hpa_ps])
+      have hring : phiSeriesModel b - phiSeriesModel a * phiSeriesModel b * phiSeriesModel (a + b) =
+          phiSeriesModel b * (1 - phiSeriesModel a * phiSeriesModel (a + b)) := by ring
+      linarith only [hprod, hmul, hring]
     have h25 : 1 / (5 * a ^ 2) + 1 / (5 * a ^ 2) = 2 / (5 * a ^ 2) := by ring
     have hpos25 : 0 ≤ 2 / (5 * a ^ 2) := by positivity
-    rw [abs_le]; constructor <;> linarith
+    rw [abs_le]; constructor <;> linarith only [hle0, hge, h1a, h1s, h25, hpos25]
   -- Combine |G - G_inf| ≤ 2|δf|(Δ + B) + |P - φ(b)| |H| + φ(b) |δr| < 4 / a² ≤ 4/1000000 < 1/25000
   have hD_lt : additiveIncrement fSeriesModel a b < 1 / 2 := by
     unfold additiveIncrement
@@ -1312,25 +1324,25 @@ private theorem betaGap_pos_large_large {a b : ℝ} (ha : 10 ≤ a) (hb : 10 ≤
       have h2 : φ0 a * φ0 b * φ0 s ≤ φ0 a * φ0 b * 1 :=
         mul_le_mul_of_nonneg_left (le_of_lt hps.2) (mul_nonneg (le_of_lt hpa.1) (le_of_lt hpb.1))
       linarith
-    have h1 : 1 / (12 * a ^ 2) ≤ 1 - φ0 a := by dsimp [φ0]; linarith [div_pos one_pos (by positivity : 0 < 12 * a ^ 3)]
-    linarith
+    have h1 : 1 / (12 * a ^ 2) ≤ 1 - φ0 a := by dsimp only [φ0]; linarith only [div_pos one_pos (by positivity : 0 < 12 * a ^ 3)]
+    linarith only [hP0_le, h1]
   have hG0_lb : (19 / 450 : ℝ) / a ^ 2 ≤ G0 := by
     let δ : ℝ := C / 6 + J / 12
     have hG0_eq : G0 = H0 * (1 - P0) + δ ^ 2 / 2 := by dsimp [G0, D0, H0, δ]; ring
     rw [hG0_eq]
     have hδ_ge : 1 / (12 * a) ≤ δ := by
-      dsimp [δ]
+      dsimp only [δ]
       have h1 : (1 / (2 * a)) / 6 = 1 / (12 * a) := by ring
-      linarith
+      linarith only [hC_ge, hJ_pos, h1]
     have hδ2 : 1 / (288 * a ^ 2) ≤ δ ^ 2 / 2 := by
-      have : (1 / (12 * a)) ^ 2 ≤ δ ^ 2 := pow_le_pow_left₀ (by positivity) hδ_ge 2
+      have hsq : (1 / (12 * a)) ^ 2 ≤ δ ^ 2 := pow_le_pow_left₀ (by positivity) hδ_ge 2
       have heq : (1 / (12 * a)) ^ 2 / 2 = 1 / (288 * a ^ 2) := by ring
-      linarith
-    have hH0_nn : 0 ≤ H0 := by linarith [hH0_ge]
+      linarith only [hsq, heq]
+    have hH0_nn : 0 ≤ H0 := by linarith only [hH0_ge]
     have hH1P : (465 / 1000 : ℝ) * (1 / (12 * a ^ 2)) ≤ H0 * (1 - P0) :=
       mul_le_mul hH0_ge h1_sub_P0 (by positivity) hH0_nn
     have hsum : (465 / 1000 : ℝ) * (1 / (12 * a ^ 2)) + 1 / (288 * a ^ 2) = (19 / 450 : ℝ) / a ^ 2 := by ring
-    linarith
+    linarith only [hδ2, hH1P, hsum]
   -- Error bounds from large_quotient_bounds
   have hqa := large_quotient_bounds ha
   have hqb := large_quotient_bounds hb
@@ -1380,6 +1392,9 @@ private theorem betaGap_pos_large_large {a b : ℝ} (ha : 10 ≤ a) (hb : 10 ≤
         φ0 a * (phiSeriesModel b - φ0 b) * phiSeriesModel s +
         φ0 a * φ0 b * (phiSeriesModel s - φ0 s) := by dsimp [P0]; ring
     rw [hident]
+    have h1' : |phiSeriesModel a - φ0 a| ≤ 1 / (16 * a ^ 4) := h1
+    have h2' : |phiSeriesModel b - φ0 b| ≤ 1 / (16 * b ^ 4) := h2
+    have h3' : |phiSeriesModel s - φ0 s| ≤ 1 / (16 * s ^ 4) := h3
     have ht1 : |(phiSeriesModel a - φ0 a) * phiSeriesModel b * phiSeriesModel s| ≤ 1 / (16 * a ^ 4) := by
       rw [abs_mul, abs_mul, abs_of_pos (phiSeriesModel_pos hb_pos), abs_of_pos (phiSeriesModel_pos hs_pos)]
       have hm1 : |phiSeriesModel a - φ0 a| * phiSeriesModel b ≤ |phiSeriesModel a - φ0 a| * 1 :=
@@ -1388,92 +1403,108 @@ private theorem betaGap_pos_large_large {a b : ℝ} (ha : 10 ≤ a) (hb : 10 ≤
           (|phiSeriesModel a - φ0 a| * phiSeriesModel b) * 1 :=
         mul_le_mul_of_nonneg_left (le_of_lt (phiSeriesModel_lt_one hs_pos))
           (mul_nonneg (abs_nonneg _) (le_of_lt (phiSeriesModel_pos hb_pos)))
-      linarith
+      exact le_trans hm2 (by rw [mul_one]; exact le_trans hm1 (by rw [mul_one]; exact h1'))
     have ht2 : |φ0 a * (phiSeriesModel b - φ0 b) * phiSeriesModel s| ≤ 1 / (16 * a ^ 4) := by
       rw [abs_mul, abs_mul, abs_of_pos hpa.1, abs_of_pos (phiSeriesModel_pos hs_pos)]
       have ha4_le_b4 : a ^ 4 ≤ b ^ 4 := pow_le_pow_left₀ (le_of_lt ha_pos) hab 4
       have hb4 : 1 / (16 * b ^ 4) ≤ 1 / (16 * a ^ 4) := by
-        rw [div_le_div_iff₀ (by positivity) (by positivity)]; linarith
+        rw [div_le_div_iff₀ (by positivity) (by positivity)]; linarith only [ha4_le_b4]
       have hm1 : φ0 a * |phiSeriesModel b - φ0 b| ≤ 1 * |phiSeriesModel b - φ0 b| :=
         mul_le_mul_of_nonneg_right (le_of_lt hpa.2) (abs_nonneg _)
       have hm2 : φ0 a * |phiSeriesModel b - φ0 b| * phiSeriesModel s ≤
           (φ0 a * |phiSeriesModel b - φ0 b|) * 1 :=
         mul_le_mul_of_nonneg_left (le_of_lt (phiSeriesModel_lt_one hs_pos))
           (mul_nonneg (le_of_lt hpa.1) (abs_nonneg _))
-      linarith
+      exact le_trans hm2 (by rw [mul_one]; exact le_trans hm1 (by rw [one_mul]; exact le_trans h2' hb4))
     have ht3 : |φ0 a * φ0 b * (phiSeriesModel s - φ0 s)| ≤ 1 / (256 * a ^ 4) := by
       rw [abs_mul, abs_mul, abs_of_pos hpa.1, abs_of_pos hpb.1]
       have h16a4 : 16 * a ^ 4 ≤ s ^ 4 := by
-        have h := pow_le_pow_left₀ (by positivity) (by dsimp [s]; linarith : 2 * a ≤ s) 4
+        have h := pow_le_pow_left₀ (by positivity) (by dsimp only [s]; linarith only [hab] : 2 * a ≤ s) 4
         have h2a4 : (2 * a) ^ 4 = 16 * a ^ 4 := by ring
-        linarith
+        linarith only [h, h2a4]
       have hs4 : 1 / (16 * s ^ 4) ≤ 1 / (256 * a ^ 4) := by
-        rw [div_le_div_iff₀ (by positivity) (by positivity)]; linarith
-      have hprod1 : φ0 a * φ0 b ≤ 1 := by nlinarith
+        rw [div_le_div_iff₀ (by positivity) (by positivity)]; linarith only [h16a4]
+      have hprod1 : φ0 a * φ0 b ≤ 1 := by nlinarith only [hpa.1, hpa.2, hpb.1, hpb.2]
       have hm1 : φ0 a * φ0 b * |phiSeriesModel s - φ0 s| ≤ 1 * |phiSeriesModel s - φ0 s| :=
         mul_le_mul_of_nonneg_right hprod1 (abs_nonneg _)
-      linarith
+      exact le_trans hm1 (by rw [one_mul]; exact le_trans h3' hs4)
     have htri := abs_add_le ((phiSeriesModel a - φ0 a) * phiSeriesModel b * phiSeriesModel s +
         φ0 a * (phiSeriesModel b - φ0 b) * phiSeriesModel s) (φ0 a * φ0 b * (phiSeriesModel s - φ0 s))
     have htri2 := abs_add_le ((phiSeriesModel a - φ0 a) * phiSeriesModel b * phiSeriesModel s)
         (φ0 a * (phiSeriesModel b - φ0 b) * phiSeriesModel s)
     have h33 : 1 / (16 * a ^ 4) + 1 / (16 * a ^ 4) + 1 / (256 * a ^ 4) = 33 / (256 * a ^ 4) := by ring
-    linarith
+    linarith only [ht1, ht2, ht3, htri, htri2, h33]
   -- Bound |G - G0| ≤ 221/(800 a³) + 33/(512 a⁴)
   have hD_lt : additiveIncrement fSeriesModel a b < 1 / 2 := by
-    unfold additiveIncrement; linarith [sub_fSeriesModel_lt_half_all hb_pos, sub_fSeriesModel_monotone ha_pos (by linarith : a ≤ a + b)]
-  have hD0_lt : D0 < 1 / 2 := by dsimp [D0]; linarith
+    unfold additiveIncrement
+    have h1 := sub_fSeriesModel_lt_half_all hb_pos
+    have h2 := sub_fSeriesModel_monotone ha_pos (by linarith only [hb_pos] : a ≤ a + b)
+    linarith only [h1, h2]
+  have hD0_lt : D0 < 1 / 2 := by dsimp only [D0]; linarith only [hC_pos, hJ_pos]
   have hD_pos : 0 < additiveIncrement fSeriesModel a b := fSeriesModel_superadditive ha_pos hb_pos
-  have hD0_pos : 0 < D0 := by dsimp [D0]; linarith [hH0_ge]
+  have hD0_pos : 0 < D0 := by
+    dsimp only [D0]; dsimp only [H0] at hH0_ge; linarith only [hH0_ge]
   have hH_lt : rSeriesModel s - rSeriesModel a - rSeriesModel b < 1 / 2 := by
-    linarith [sub_rSeriesModel_lt_half hb_pos, sub_rSeriesModel_monotone ha_pos (by linarith : a ≤ a + b)]
+    have h1 := sub_rSeriesModel_lt_half hb_pos
+    have h2 := sub_rSeriesModel_monotone ha_pos (by linarith only [hb_pos] : a ≤ a + b)
+    dsimp only [s]; linarith only [h1, h2]
   have hH_pos : 0 < rSeriesModel s - rSeriesModel a - rSeriesModel b := by
     have h1 := (abs_le.mp hH_err).1
     have h2 : 17 / (160 * a ^ 3) < 465 / 1000 := by
-      rw [div_lt_iff₀ (by positivity)]; nlinarith [pow_pos ha_pos 2]
-    linarith
+      rw [div_lt_iff₀ (by positivity)]
+      have ha3 : (1000 : ℝ) ≤ a ^ 3 := by
+        have h := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 10) ha 3
+        linarith only [h]
+      linarith only [ha3]
+    linarith only [h1, h2, hH0_ge]
   have hP0_pos : 0 < P0 := by
-    dsimp [P0]; exact mul_pos (mul_pos (hφ0_bounds a ha).1 (hφ0_bounds b hb).1) (hφ0_bounds s (by dsimp [s]; linarith)).1
+    dsimp only [P0]; exact mul_pos (mul_pos (hφ0_bounds a ha).1 (hφ0_bounds b hb).1) (hφ0_bounds s (by dsimp only [s]; linarith only [ha, hb])).1
   have hP0_lt : P0 < 1 := by
-    dsimp [P0]; have hpa := hφ0_bounds a ha; have hpb := hφ0_bounds b hb; have hps := hφ0_bounds s (by dsimp [s]; linarith)
-    have h1 : φ0 a * φ0 b < 1 := by nlinarith
+    dsimp only [P0]; have hpa := hφ0_bounds a ha; have hpb := hφ0_bounds b hb; have hps := hφ0_bounds s (by dsimp only [s]; linarith only [ha, hb])
+    have h1 : φ0 a * φ0 b < 1 := by nlinarith only [hpa.1, hpa.2, hpb.1, hpb.2]
     have h2 : φ0 a * φ0 b * φ0 s < φ0 a * φ0 b * 1 :=
       mul_lt_mul_of_pos_left hps.2 (mul_pos hpa.1 hpb.1)
-    linarith
+    linarith only [h1, h2]
   have hG_diff : (2 * (additiveIncrement fSeriesModel a b) ^ 2 -
       (phiSeriesModel a * phiSeriesModel b * phiSeriesModel s) * (rSeriesModel s - rSeriesModel a - rSeriesModel b)) - G0 =
       2 * (additiveIncrement fSeriesModel a b - D0) * (additiveIncrement fSeriesModel a b + D0) -
       (phiSeriesModel a * phiSeriesModel b * phiSeriesModel s - P0) * (rSeriesModel s - rSeriesModel a - rSeriesModel b) -
       P0 * ((rSeriesModel s - rSeriesModel a - rSeriesModel b) - H0) := by
-    dsimp [G0]; ring
+    dsimp only [G0]; ring
   have he1 : |2 * (additiveIncrement fSeriesModel a b - D0) * (additiveIncrement fSeriesModel a b + D0)| ≤ 17 / (100 * a ^ 3) := by
     rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_of_pos (add_pos hD_pos hD0_pos)]
-    have hmul := mul_le_mul_of_nonneg_left (show additiveIncrement fSeriesModel a b + D0 ≤ 1 by linarith)
+    have hmul := mul_le_mul_of_nonneg_left (show additiveIncrement fSeriesModel a b + D0 ≤ 1 by linarith only [hD_lt, hD0_lt])
       (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (abs_nonneg _))
     have h17 : 2 * (17 / (200 * a ^ 3)) = 17 / (100 * a ^ 3) := by ring
-    linarith
+    linarith only [hmul, hΔ_err, h17]
   have he2 : |(phiSeriesModel a * phiSeriesModel b * phiSeriesModel s - P0) * (rSeriesModel s - rSeriesModel a - rSeriesModel b)| ≤ 33 / (512 * a ^ 4) := by
     rw [abs_mul, abs_of_pos hH_pos]
     have hmul := mul_le_mul_of_nonneg_left (le_of_lt hH_lt) (abs_nonneg _)
     have h33 : 33 / (256 * a ^ 4) * (1 / 2) = 33 / (512 * a ^ 4) := by ring
-    linarith
+    linarith only [hmul, hP_err, h33]
   have he3 : |P0 * ((rSeriesModel s - rSeriesModel a - rSeriesModel b) - H0)| ≤ 17 / (160 * a ^ 3) := by
     rw [abs_mul, abs_of_pos hP0_pos]
     have hmul := mul_le_mul_of_nonneg_right (le_of_lt hP0_lt) (abs_nonneg _)
-    linarith
+    linarith only [hmul, hH_err]
   have hmargin : 17 / (100 * a ^ 3) + 17 / (160 * a ^ 3) + 33 / (512 * a ^ 4) < (19 / 450 : ℝ) / a ^ 2 := by
     have h1 : 17 / (100 * a ^ 3) + 17 / (160 * a ^ 3) ≤ 221 / (8000 * a ^ 2) := by
       have : 17 / (100 * a ^ 3) + 17 / (160 * a ^ 3) = 221 / (800 * a ^ 3) := by ring
-      rw [this, div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith [pow_pos ha_pos 2]
+      rw [this, div_le_div_iff₀ (by positivity) (by positivity)]
+      have hpow : a ^ 3 = a ^ 2 * a := by ring
+      nlinarith only [ha, pow_pos ha_pos 2, hpow]
     have h2 : 33 / (512 * a ^ 4) ≤ 33 / (51200 * a ^ 2) := by
-      rw [div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith [pow_pos ha_pos 2]
+      rw [div_le_div_iff₀ (by positivity) (by positivity)]
+      have ha2 : (100 : ℝ) ≤ a ^ 2 := by nlinarith only [ha]
+      have hpow : a ^ 4 = a ^ 2 * a ^ 2 := by ring
+      nlinarith only [ha2, pow_pos ha_pos 2, hpow]
     have h3 : (221 / 8000 : ℝ) + 33 / 51200 < 19 / 450 := by norm_num
     have h4 : (221 / 8000 + 33 / 51200) / a ^ 2 < (19 / 450) / a ^ 2 :=
       div_lt_div_of_pos_right h3 (sq_pos_of_pos ha_pos)
     have heq : 221 / (8000 * a ^ 2) + 33 / (51200 * a ^ 2) = (221 / 8000 + 33 / 51200) / a ^ 2 := by ring
-    linarith
+    linarith only [h1, h2, h4, heq]
   rw [abs_le] at he1 he2 he3
-  linarith
+  dsimp only [s] at hG_diff
+  linarith only [hG0_lb, hG_diff, he1.1, he2.2, he3.2, hmargin]
 
 /-! ### Part 9: Unconditional Global Theorem `betaGapNumerator_pos_all` -/
 
