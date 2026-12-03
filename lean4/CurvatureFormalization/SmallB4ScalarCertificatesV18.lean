@@ -21,6 +21,7 @@ leaf facts over `RationalBoxCutCover`.
 namespace CurvatureFormalization
 
 open BetaCurvature
+open _root_.ArchiveCertificateData
 
 /-- `P = φ(a)` in the cancellation-free `I/b⁴` normalization. -/
 noncomputable def b4P (a : ℝ) : ℝ := phiSeriesModel a
@@ -53,8 +54,7 @@ theorem auxiliaryIOnSeriesModel_div_b4_identity {a b : ℝ} (hb : b ≠ 0) :
         b4P a * b * b4Q b * b4L a b +
         (b4K a b - b4F b) ^ 2 +
         b4P a * b4F b * b * b4Omega b := by
-  unfold auxiliaryIOnSeriesModel reciprocalTrigammaAuxiliaryI
-    additiveIncrement b4P b4F b4Q b4Omega b4K b4L b4V
+  simp only [auxiliaryIOnSeriesModel, reciprocalTrigammaAuxiliaryI, additiveIncrement, b4P, b4F, b4Q, b4Omega, b4K, b4L, b4V]
   field_simp [hb]
   ring
 
@@ -108,12 +108,27 @@ theorem SmallB4ScalarLeaf.positive
   let l₀ : ℝ := cert.lLower
   let s₀ : ℝ := cert.squareLower
   let c₀ : ℝ := cert.correctionLower
-  have hp₀ : 0 < p₀ := by exact_mod_cast cert.pLower_pos
-  have hq₀ : 0 ≤ q₀ := by exact_mod_cast cert.qLower_nonneg
-  have hv₀ : 0 ≤ v₀ := by exact_mod_cast cert.vLower_nonneg
-  have hb₀ : 0 ≤ b₀ := by exact_mod_cast cert.bLower_nonneg
-  have hl₀ : 0 ≤ l₀ := by exact_mod_cast cert.lLower_nonneg
+  have hp₀ : 0 < p₀ := by
+    show (0 : ℝ) < ((cert.pLower : ℚ) : ℝ)
+    exact_mod_cast cert.pLower_pos
+  have hq₀ : 0 ≤ q₀ := by
+    show (0 : ℝ) ≤ ((cert.qLower : ℚ) : ℝ)
+    exact_mod_cast cert.qLower_nonneg
+  have hv₀ : 0 ≤ v₀ := by
+    show (0 : ℝ) ≤ ((cert.vLower : ℚ) : ℝ)
+    exact_mod_cast cert.vLower_nonneg
+  have hb₀ : 0 ≤ b₀ := by
+    show (0 : ℝ) ≤ ((cert.bLower : ℚ) : ℝ)
+    exact_mod_cast cert.bLower_nonneg
+  have hl₀ : 0 ≤ l₀ := by
+    show (0 : ℝ) ≤ ((cert.lLower : ℚ) : ℝ)
+    exact_mod_cast cert.lLower_nonneg
   have hmargin : 0 < p₀ ^ 2 * q₀ + p₀ * v₀ + p₀ * b₀ * q₀ * l₀ + s₀ + c₀ := by
+    show (0 : ℝ) < ((cert.pLower : ℚ) : ℝ) ^ 2 * ((cert.qLower : ℚ) : ℝ) +
+      ((cert.pLower : ℚ) : ℝ) * ((cert.vLower : ℚ) : ℝ) +
+      ((cert.pLower : ℚ) : ℝ) * ((cert.bLower : ℚ) : ℝ) *
+        ((cert.qLower : ℚ) : ℝ) * ((cert.lLower : ℚ) : ℝ) +
+      ((cert.squareLower : ℚ) : ℝ) + ((cert.correctionLower : ℚ) : ℝ)
     exact_mod_cast cert.corner_margin_pos
   have hp : p₀ ≤ b4P a := cert.p_lower_bound a b hab hb
   have hq : q₀ ≤ b4Q b := cert.q_lower_bound a b hab hb
@@ -195,7 +210,7 @@ theorem positive_at_of_small_b4_scaled_leaves
     {a b : ℝ} (hcovered : RationalBoxCutCover.CoversPoint tree a b)
     (hb : 0 < b) :
     0 < auxiliaryIOnSeriesModel a b := by
-  induction tree generalizing hcert hcovered with
+  induction tree with
   | leaf xl xh yl yh =>
       rcases hcert with ⟨cert⟩
       rcases hcovered with ⟨hxl, hxh, hyl, hyh⟩
@@ -203,13 +218,13 @@ theorem positive_at_of_small_b4_scaled_leaves
   | @splitXAt xLo xHi yLo yHi cut left right ihLeft ihRight =>
       rcases hcert with ⟨hleft, hright⟩
       rcases hcovered with hleftCover | hrightCover
-      · exact ihLeft hleft hleftCover hb
-      · exact ihRight hright hrightCover hb
+      · exact ihLeft hleft hleftCover
+      · exact ihRight hright hrightCover
   | @splitYAt xLo xHi yLo yHi cut lower upper ihLower ihUpper =>
       rcases hcert with ⟨hlower, hupper⟩
       rcases hcovered with hlowerCover | hupperCover
-      · exact ihLower hlower hlowerCover hb
-      · exact ihUpper hupper hupperCover hb
+      · exact ihLower hlower hlowerCover
+      · exact ihUpper hupper hupperCover
 
 end ArchiveCertificateData.RationalBoxCutCover
 
@@ -222,8 +237,8 @@ theorem auxiliaryI_positive_on_b4_corrected_from_leaf_certificates
       b ≤ (1 : ℝ) / 20 → 0 < auxiliaryIOnSeriesModel a b := by
   intro a b haLo haHi hb hbHi
   have hcovered := ArchiveCertificateData.auxiliaryIB4CorrectedCover_covers_root
-    a b (by exact_mod_cast haLo) (by exact_mod_cast haHi)
-      (by linarith : (0 : ℝ) ≤ b) (by exact_mod_cast hbHi)
+    a b (by norm_num; exact haLo) haHi
+      (by linarith : (0 : ℝ) ≤ b) (by norm_num; exact hbHi)
   exact ArchiveCertificateData.RationalBoxCutCover.positive_at_of_small_b4_scaled_leaves
     ArchiveCertificateData.auxiliaryIB4CorrectedCover hcert hcovered hb
 
@@ -238,8 +253,8 @@ theorem auxiliaryI_positive_on_b4_pairing_from_leaf_certificates
   intro a b haLo haHi hbLo hbHi
   have hb : 0 < b := by linarith
   have hcovered := ArchiveCertificateData.auxiliaryIB4PairingCover_covers_root
-    a b (by exact_mod_cast haLo) (by exact_mod_cast haHi)
-      (by exact_mod_cast hbLo) (by exact_mod_cast hbHi)
+    a b (by norm_num; exact haLo) haHi
+      (by norm_num; exact hbLo) (by norm_num; exact hbHi)
   exact ArchiveCertificateData.RationalBoxCutCover.positive_at_of_small_b4_scaled_leaves
     ArchiveCertificateData.auxiliaryIB4PairingCover hcert hcovered hb
 

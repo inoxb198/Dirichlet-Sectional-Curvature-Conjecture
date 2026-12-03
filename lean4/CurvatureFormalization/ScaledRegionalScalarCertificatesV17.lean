@@ -16,6 +16,7 @@ fields; region coverage is not silently treated as a positivity proof.
 namespace CurvatureFormalization
 
 open BetaCurvature
+open ArchiveCertificateData
 
 /-- Algebraic cancellation-free normalization used by the small-a certificate. -/
 theorem auxiliaryIOnSeriesModel_div_a_sq_identity {a b : ℝ} (ha : a ≠ 0) :
@@ -58,9 +59,16 @@ theorem SmallAScaledScalarLeaf.positive
   let v : ℝ := cert.phiRatioUpper
   let F : ℝ := cert.fUpper
   let W : ℝ := cert.gapRatioUpper
-  have hu : 0 < u := by exact_mod_cast cert.deltaRatioLower_pos
-  have hv : 0 ≤ v := by exact_mod_cast cert.phiRatioUpper_nonneg
+  have hu : 0 < u := by
+    show (0 : ℝ) < ((cert.deltaRatioLower : ℚ) : ℝ)
+    exact_mod_cast cert.deltaRatioLower_pos
+  have hv : 0 ≤ v := by
+    show (0 : ℝ) ≤ ((cert.phiRatioUpper : ℚ) : ℝ)
+    exact_mod_cast cert.phiRatioUpper_nonneg
   have hmargin : 0 < u ^ 2 - v * F * max W 0 := by
+    show (0 : ℝ) < ((cert.deltaRatioLower : ℚ) : ℝ) ^ 2 -
+      ((cert.phiRatioUpper : ℚ) : ℝ) * ((cert.fUpper : ℚ) : ℝ) *
+        max ((cert.gapRatioUpper : ℚ) : ℝ) 0
     exact_mod_cast cert.corner_margin_pos
   have hdeltaLower : u ≤ additiveIncrement fSeriesModel a b / a := by
     exact cert.deltaRatio_lower_bound a b hab ha
@@ -136,7 +144,7 @@ theorem positive_at_of_small_a_scaled_leaves
     {a b : ℝ} (hcovered : RationalBoxBisection.CoversPoint tree a b)
     (ha : 0 < a) (hb : 0 < b) :
     0 < auxiliaryIOnSeriesModel a b := by
-  induction tree generalizing hcert hcovered with
+  induction tree with
   | leaf xl xu yl yu =>
       rcases hcert with ⟨cert⟩
       rcases hcovered with ⟨haLo, haHi, hbLo, hbHi⟩
@@ -144,13 +152,13 @@ theorem positive_at_of_small_a_scaled_leaves
   | @splitX xLo xHi yLo yHi left right ihLeft ihRight =>
       rcases hcert with ⟨hleft, hright⟩
       rcases hcovered with hleftCover | hrightCover
-      · exact ihLeft hleft hleftCover ha hb
-      · exact ihRight hright hrightCover ha hb
+      · exact ihLeft hleft hleftCover
+      · exact ihRight hright hrightCover
   | @splitY xLo xHi yLo yHi lower upper ihLower ihUpper =>
       rcases hcert with ⟨hlower, hupper⟩
       rcases hcovered with hlowerCover | hupperCover
-      · exact ihLower hlower hlowerCover ha hb
-      · exact ihUpper hupper hupperCover ha hb
+      · exact ihLower hlower hlowerCover
+      · exact ihUpper hupper hupperCover
 
 end ArchiveCertificateData.RationalBoxBisection
 
@@ -162,10 +170,10 @@ theorem auxiliaryI_positive_on_smallA01_from_scaled_leaves
       (1 : ℝ) / 10 ≤ b → b ≤ 1 → 0 < auxiliaryIOnSeriesModel a b := by
   intro a b ha haHi hb hbHi
   have hcovered := ArchiveCertificateData.auxiliaryISmallA01To1Cover_covers_root
-    a b (by linarith : (0 : ℝ) ≤ a) (by exact_mod_cast haHi)
-      (by exact_mod_cast hb) (by exact_mod_cast hbHi)
+    a b (by linarith : (0 : ℝ) ≤ a) (by norm_num; exact haHi)
+      (by norm_num; exact hb) hbHi
   exact ArchiveCertificateData.RationalBoxBisection.positive_at_of_small_a_scaled_leaves
-    ArchiveCertificateData.auxiliaryISmallA01To1Cover hcert hcovered ha hb
+    ArchiveCertificateData.auxiliaryISmallA01To1Cover hcert hcovered ha (by linarith)
 
 /-- The second archived small-a tree is connected to the scaled leaf theorem. -/
 theorem auxiliaryI_positive_on_smallA1To10_from_scaled_leaves
@@ -175,10 +183,10 @@ theorem auxiliaryI_positive_on_smallA1To10_from_scaled_leaves
       1 ≤ b → b ≤ 10 → 0 < auxiliaryIOnSeriesModel a b := by
   intro a b ha haHi hb hbHi
   have hcovered := ArchiveCertificateData.auxiliaryISmallA1To10Cover_covers_root
-    a b (by linarith : (0 : ℝ) ≤ a) (by exact_mod_cast haHi)
-      (by exact_mod_cast hb) (by exact_mod_cast hbHi)
+    a b (by linarith : (0 : ℝ) ≤ a) (by norm_num; exact haHi)
+      hb hbHi
   exact ArchiveCertificateData.RationalBoxBisection.positive_at_of_small_a_scaled_leaves
-    ArchiveCertificateData.auxiliaryISmallA1To10Cover hcert hcovered ha hb
+    ArchiveCertificateData.auxiliaryISmallA1To10Cover hcert hcovered ha (by linarith)
 
 /-- The third archived small-a tree is connected to the scaled leaf theorem. -/
 theorem auxiliaryI_positive_on_smallA10To100_from_scaled_leaves
@@ -188,9 +196,9 @@ theorem auxiliaryI_positive_on_smallA10To100_from_scaled_leaves
       10 ≤ b → b ≤ 100 → 0 < auxiliaryIOnSeriesModel a b := by
   intro a b ha haHi hb hbHi
   have hcovered := ArchiveCertificateData.auxiliaryISmallA10To100Cover_covers_root
-    a b (by linarith : (0 : ℝ) ≤ a) (by exact_mod_cast haHi)
-      (by exact_mod_cast hb) (by exact_mod_cast hbHi)
+    a b (by linarith : (0 : ℝ) ≤ a) (by norm_num; exact haHi)
+      hb hbHi
   exact ArchiveCertificateData.RationalBoxBisection.positive_at_of_small_a_scaled_leaves
-    ArchiveCertificateData.auxiliaryISmallA10To100Cover hcert hcovered ha hb
+    ArchiveCertificateData.auxiliaryISmallA10To100Cover hcert hcovered ha (by linarith)
 
 end CurvatureFormalization

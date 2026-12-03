@@ -3,6 +3,9 @@ import CurvatureFormalization.PhiSecondConcavityAudit
 /-! Generated exact-rational data for the archived compact `phi'' < 0` certificate.
 Regenerate with `python audit/generate_lean_phi_second_concavity_data.py`. -/
 
+set_option maxRecDepth 200000
+set_option maxHeartbeats 0
+
 namespace CurvatureFormalization
 
 def phiSecondCornerRowsChunk000 : List PhiSecondCornerRecord := [

@@ -1,4 +1,5 @@
 import CurvatureFormalization.SmallAScaledDataV23
+import CurvatureFormalization.DirectIScalarEndpointReplay
 
 /-! Kernel-checkable replay of all 10,567 small-`a` leaves across the three archived covers.
 Regenerate with `python3 audit/generate_lean_small_a_replay_v23.py`. -/

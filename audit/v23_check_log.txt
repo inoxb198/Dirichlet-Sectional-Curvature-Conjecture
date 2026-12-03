@@ -1,0 +1,11 @@
+v23 verification log
+====================
+1. python3 certificates/audit_scripts/audit_v23_connection_derivatives.py
+   PASS v23 connection and second-form path derivative regression: 4 configurations
+2. python3 audit/generate_lean_small_a_replay_v23.py
+   Generated lean4/CurvatureFormalization/SmallAScaledDataV23.lean (10,567 records)
+   Generated lean4/CurvatureFormalization/SmallAScaledEndpointReplayV23.lean
+3. python3 audit/generate_lean_small_b4_replay_v23.py
+   Generated lean4/CurvatureFormalization/SmallB4EndpointReplayV23.lean (29 records)
+4. python3 lean4/scripts/check_lean_hygiene.py
+   Lean hygiene scan passed: 61 source files; no sorry/admit/axiom tokens.

@@ -10,6 +10,9 @@ the separate positive-margin arithmetic.  The analytic soundness of the endpoint
 formulas comes from `SeriesModel` and `SharpTailEnclosures`.
 -/
 
+set_option maxRecDepth 200000
+set_option maxHeartbeats 0
+
 namespace CurvatureFormalization
 
 /-- Split a list into 64-row blocks; if all blocks and the residual tail satisfy

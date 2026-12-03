@@ -43,7 +43,7 @@ theorem reciprocalSqrtGraphPath_hasDerivAt
     simpa using hcomp.sqrt (ne_of_gt hposPath)
   have hrootNonzero : Real.sqrt (f x) ≠ 0 :=
     ne_of_gt (Real.sqrt_pos.2 hx)
-  have hinv := hroot.inv
+  have hinv := hroot.inv (by simpa using hrootNonzero)
   have hraw : HasDerivAt
       (fun t : ℝ => 1 / Real.sqrt (f (t * v + x)))
       (-((phi x * v) / (2 * Real.sqrt (f x))) /
@@ -53,8 +53,9 @@ theorem reciprocalSqrtGraphPath_hasDerivAt
       -((phi x * v) / (2 * Real.sqrt (f x))) /
           (Real.sqrt (f x)) ^ 2 = dirichletGraphChiDD f phi x * v := by
     dsimp [dirichletGraphChiDD]
+    rw [show (Real.sqrt (f x)) ^ 3 = (Real.sqrt (f x)) ^ 2 * Real.sqrt (f x) by ring, Real.sq_sqrt (le_of_lt hx)]
     field_simp [hrootNonzero]
-    ring
+    left; ring
   simpa [hformula] using hraw
 
 /-- The actual tangent-frame path along the `i`-th coordinate curve, with the
@@ -90,8 +91,8 @@ theorem dirichletGraphTangentPath_hasDerivAt
     (hf : ∀ x : ℝ, 0 < f x → HasDerivAt f (phi x) x) :
     (∀ j, HasDerivAt
       (fun t : ℝ => (dirichletGraphTangentPath f alpha i k t).1 j)
-      (dirichletLorentzianSecondVariation (dirichletGraphChiDD f phi)
-        alpha (coordinateBasisVector k) (coordinateBasisVector i)).1 j 0) ∧
+      ((dirichletLorentzianSecondVariation (dirichletGraphChiDD f phi)
+        alpha (coordinateBasisVector k) (coordinateBasisVector i)).1 j) 0) ∧
     HasDerivAt
       (fun t : ℝ => (dirichletGraphTangentPath f alpha i k t).2)
       (dirichletLorentzianSecondVariation (dirichletGraphChiDD f phi)
@@ -134,9 +135,9 @@ theorem dirichletGraphFirstFrameDerivativePath_hasDerivAt
     (∀ m, HasDerivAt
       (fun t : ℝ => (dirichletGraphFirstFrameDerivativePath
         chiDD alpha i j k t).1 m)
-      (dirichletLorentzianThirdVariation chiDDD alpha
+      ((dirichletLorentzianThirdVariation chiDDD alpha
         (coordinateBasisVector j) (coordinateBasisVector k)
-        (coordinateBasisVector i)).1 m 0) ∧
+        (coordinateBasisVector i)).1 m) 0) ∧
     HasDerivAt
       (fun t : ℝ => (dirichletGraphFirstFrameDerivativePath
         chiDD alpha i j k t).2)
@@ -149,7 +150,7 @@ theorem dirichletGraphFirstFrameDerivativePath_hasDerivAt
       dirichlet_second_variation_path_spatial_hasDerivAt
         chiDD chiDDD hchiDD alpha (coordinateBasisVector j)
         (coordinateBasisVector k) (coordinateBasisVector i) m
-  · simpa [dirichletGraphFirstFrameDerivativePath] using
+  · simpa [dirichletGraphFirstFrameDerivativePath, dirichletLorentzianThirdVariation, coordinateBasisVector_sum_eq_one] using
       dirichlet_second_variation_path_time_hasDerivAt
         chiDD chiDDD hchiDD alpha (coordinateBasisVector j)
         (coordinateBasisVector k) (coordinateBasisVector i)
@@ -165,9 +166,9 @@ theorem dirichletGraphTangentPath_seriesModel_hasDerivAt
     (∀ j, HasDerivAt
       (fun t : ℝ =>
         (dirichletGraphTangentPath BetaCurvature.fSeriesModel alpha i k t).1 j)
-      (dirichletLorentzianSecondVariation
+      ((dirichletLorentzianSecondVariation
         (dirichletGraphChiDD BetaCurvature.fSeriesModel BetaCurvature.phiSeriesModel)
-        alpha (coordinateBasisVector k) (coordinateBasisVector i)).1 j 0) ∧
+        alpha (coordinateBasisVector k) (coordinateBasisVector i)).1 j) 0) ∧
     HasDerivAt
       (fun t : ℝ =>
         (dirichletGraphTangentPath BetaCurvature.fSeriesModel alpha i k t).2)
@@ -176,9 +177,9 @@ theorem dirichletGraphTangentPath_seriesModel_hasDerivAt
         alpha (coordinateBasisVector k) (coordinateBasisVector i)).2 0 := by
   have htangent : ∀ j, HasDerivAt
       (fun t : ℝ => (dirichletGraphTangentPath BetaCurvature.fSeriesModel alpha i k t).1 j)
-      (dirichletLorentzianSecondVariation
+      ((dirichletLorentzianSecondVariation
         (dirichletGraphChiDD BetaCurvature.fSeriesModel BetaCurvature.phiSeriesModel)
-        alpha (coordinateBasisVector k) (coordinateBasisVector i)).1 j 0 := by
+        alpha (coordinateBasisVector k) (coordinateBasisVector i)).1 j) 0 := by
     intro j
     have hscalar := reciprocalSqrtGraphPath_hasDerivAt
       BetaCurvature.fSeriesModel BetaCurvature.phiSeriesModel

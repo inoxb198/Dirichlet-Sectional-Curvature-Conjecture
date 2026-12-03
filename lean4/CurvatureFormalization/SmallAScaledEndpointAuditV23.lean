@@ -14,14 +14,13 @@ bridges in `PhiSecondConcavityGlobalV23`.
 
 namespace CurvatureFormalization
 
-noncomputable section
-
 open BetaCurvature
 
 theorem cast_qS4EMUpperAt (x : ℚ) (N : ℕ) :
     ((qS4EMUpperAt x N : ℚ) : ℝ) =
       BetaCurvature.fourthSeriesEMUpperAt (x : ℝ) N := by
   simp [qS4EMUpperAt, BetaCurvature.fourthSeriesEMUpperAt,
+    BetaCurvature.fourthSeriesEMLowerAt,
     cast_qS4EMLowerAt, cast_qS4EMBound]
 
 /-- Exact rational lower endpoint enclosure for `φ'(x)`. -/
@@ -108,7 +107,7 @@ theorem smallAScaledInputCheck_spec_rows (rows : List SmallAScaledRecord) :
   simp [List.all_eq_true, smallAScaledInputOK, SmallAScaledRecord.inputOK]
 
 /-- Construct a proof-carrying `SmallAScaledScalarLeaf` from a verified `SmallAScaledRecord`. -/
-def smallAScaledLeafOfRecord (r : SmallAScaledRecord) (h : SmallAScaledRecord.Valid r) :
+noncomputable def smallAScaledLeafOfRecord (r : SmallAScaledRecord) (h : SmallAScaledRecord.Valid r) :
     SmallAScaledScalarLeaf r.box := by
   rcases h with ⟨hxLoNonneg, hxLt, hyLoPos, hyLe, hdPos, hpNonneg, hfNonneg,
     hmargin, hppLe2, hdBound, hpBound, hfBound, hgBound⟩
@@ -230,6 +229,7 @@ def smallAScaledLeafOfRecord (r : SmallAScaledRecord) (h : SmallAScaledRecord.Va
         have hcomm : ((r.box.yLo + r.box.xLo : ℚ) : ℝ) = (r.box.xLo : ℝ) + (r.box.yLo : ℝ) := by
           push_cast; ring
         rw [hcomm] at hphiAtSum
+        rw [hcomm]
         linarith
       have hdivBound :
           (phiSeriesModel ((r.box.xLo : ℝ) + (r.box.yLo : ℝ)) -
@@ -277,7 +277,5 @@ theorem allLeavesHaveSmallAScaledScalarLeaf_of_verified_rows
   obtain ⟨r, hrMem, rfl⟩ := List.mem_map.mp hbox
   have hrValid := (smallAScaledInputCheck_spec_rows rows).mp hvalid r hrMem
   exact ⟨smallAScaledLeafOfRecord r hrValid⟩
-
-end
 
 end CurvatureFormalization

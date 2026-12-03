@@ -120,6 +120,7 @@ structure SeriesScalarPositivityLeaf (box : RationalBox) where
   gap_corner_bound :
     seriesBoxGapUpper box N₂ N₃ ≤ (gapUpper : ℝ)
 
+set_option maxHeartbeats 1000000 in
 /--
 Soundness of the scalar leaf.  The proof derives the actual interval bounds for
 `f` and `φ`, then uses the rational corner margin to prove the target
@@ -263,11 +264,10 @@ theorem series_model_positive_on_series_cover
   have hconverted : AllLeavesSatisfy tree
       (fun leaf => ∀ a b : ℝ, InRationalBox leaf a b →
         0 < auxiliaryIOnSeriesModel a b) := by
-    apply AllLeavesSatisfy_mono tree
-    · intro leaf hleaf
-      rcases hleaf with ⟨cert⟩
-      exact cert.positive
-    · exact hcert
+    refine AllLeavesSatisfy_mono tree ?_ hcert
+    intro leaf hleaf
+    rcases hleaf with ⟨cert⟩
+    exact cert.positive
   exact positive_on_split_cover tree auxiliaryIOnSeriesModel hconverted
 
 end

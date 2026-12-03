@@ -88,7 +88,8 @@ theorem dirichletGraphDefectPath_hasDerivAt
       (fun t : ℝ => f (t * coordinateBasisVector i j + alpha j))
       (phi (alpha j) * coordinateBasisVector i j) 0 := by
     intro j
-    have houter := hf (alpha j) (halpha j)
+    have houter : HasDerivAt f (phi (alpha j)) (0 * coordinateBasisVector i j + alpha j) := by
+      simpa using hf (alpha j) (halpha j)
     have hcomp := houter.comp 0 (hcoord j)
     simpa using hcomp
   have hsumRaw : HasDerivAt
@@ -118,7 +119,9 @@ theorem dirichletGraphDefectPath_hasDerivAt
   have haggregate : HasDerivAt
       (fun t : ℝ => f (t + ∑ j, alpha j))
       (phi (∑ j, alpha j)) 0 := by
-    have hcomp := (hf (∑ j, alpha j) hsum).comp 0 hlinear
+    have houter : HasDerivAt f (phi (∑ j, alpha j)) (0 + ∑ j, alpha j) := by
+      simpa using hf (∑ j, alpha j) hsum
+    have hcomp := houter.comp 0 hlinear
     simpa using hcomp
   change HasDerivAt
     (fun t : ℝ => f (t + ∑ j, alpha j) -
@@ -221,7 +224,9 @@ theorem dirichletGraphNormalPath_spatial_hasDerivAt
         (coordinateBasisVector i j) 0 := by
       simpa using (hasDerivAt_id (0 : ℝ)).mul_const (coordinateBasisVector i j)
     have hline := hmul.add_const (alpha j)
-    have hcomp := (hf (alpha j) (halpha j)).comp 0 hline
+    have houter : HasDerivAt f (phi (alpha j)) (0 * coordinateBasisVector i j + alpha j) := by
+      simpa using hf (alpha j) (halpha j)
+    have hcomp := houter.comp 0 hline
     simpa using hcomp
   have hrootNumerator : HasDerivAt
       (fun t : ℝ => Real.sqrt (f (t * coordinateBasisVector i j + alpha j)))
@@ -273,14 +278,16 @@ theorem dirichletGraphNormalPath_time_hasDerivAt
   have haggregate : HasDerivAt
       (fun t : ℝ => f (t + ∑ k, alpha k))
       (phi (∑ k, alpha k)) 0 := by
-    simpa using (hf (∑ k, alpha k) halphaSum).comp 0 hlinear
+    have houter : HasDerivAt f (phi (∑ k, alpha k)) (0 + ∑ k, alpha k) := by
+      simpa using hf (∑ k, alpha k) halphaSum
+    simpa using houter.comp 0 hlinear
   have hrootNumerator : HasDerivAt
       (fun t : ℝ => Real.sqrt (f (t + ∑ k, alpha k)))
       (phi (∑ k, alpha k) /
         (2 * Real.sqrt (f (∑ k, alpha k)))) 0 := by
     have hpositivePath : 0 < f (0 + ∑ k, alpha k) := by
       simpa using hsum
-    exact haggregate.sqrt (ne_of_gt hpositivePath)
+    simpa using haggregate.sqrt (ne_of_gt hpositivePath)
   have hdenNonzero :
       Real.sqrt (dirichletGraphDefectPath f alpha i 0) ≠ 0 := by
     rw [hApathValue]

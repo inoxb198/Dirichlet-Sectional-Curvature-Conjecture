@@ -37,7 +37,7 @@ theorem positive {lo hi : ℚ} (tree : PhiPrimeMarginCover lo hi)
     (hlo : 0 < (lo : ℝ)) (hord : (lo : ℝ) ≤ (hi : ℝ)) :
     ∀ x : ℝ, (lo : ℝ) ≤ x → x ≤ (hi : ℝ) → 0 < phiPrimeSeriesModel x := by
   induction tree with
-  | leaf hmargin =>
+  | @leaf lo hi hmargin =>
       intro x hxlo hxhi
       exact phiPrimeSeriesModel_pos_of_EM_margin
         (x₀ := (lo : ℝ)) (x := x) (x₁ := (hi : ℝ))
@@ -57,6 +57,45 @@ theorem positive {lo hi : ℚ} (tree : PhiPrimeMarginCover lo hi)
 
 end PhiPrimeMarginCover
 
+
+private def qRecipPowPartialPP (x : ℚ) (m N : ℕ) : ℚ :=
+  ∑ k ∈ Finset.range N, 1 / (x + (k : ℚ)) ^ m
+
+private def qS2EMMainPP (x : ℚ) : ℚ :=
+  1 / x + 1 / (2 * x ^ 2) + 1 / (6 * x ^ 3) - 1 / (30 * x ^ 5)
+private def qS2EMBoundPP (x : ℚ) : ℚ := 1 / (42 * x ^ 7)
+private def qS3EMMainPP (x : ℚ) : ℚ :=
+  1 / (2 * x ^ 2) + 1 / (2 * x ^ 3) + 1 / (4 * x ^ 4) - 1 / (12 * x ^ 6)
+private def qS4EMMainPP (x : ℚ) : ℚ :=
+  1 / (3 * x ^ 3) + 1 / (2 * x ^ 4) + 1 / (3 * x ^ 5) - 1 / (6 * x ^ 7)
+private def qS4EMBoundPP (x : ℚ) : ℚ := 2 / (9 * x ^ 9)
+
+private def qS2EMUpperPP (x : ℚ) (N : ℕ) : ℚ :=
+  qRecipPowPartialPP x 2 N + qS2EMMainPP (x + (N : ℚ)) + qS2EMBoundPP (x + (N : ℚ))
+private def qS3EMLowerPP (x : ℚ) (N : ℕ) : ℚ :=
+  qRecipPowPartialPP x 3 N + qS3EMMainPP (x + (N : ℚ))
+private def qS4EMUpperPP (x : ℚ) (N : ℕ) : ℚ :=
+  qRecipPowPartialPP x 4 N + qS4EMMainPP (x + (N : ℚ)) + qS4EMBoundPP (x + (N : ℚ))
+
+private def qPhiPrimeNumEMLower (lo hi : ℚ) : ℚ :=
+  8 * (qS3EMLowerPP hi 20) ^ 2 - 6 * qS2EMUpperPP lo 20 * qS4EMUpperPP lo 20
+
+private theorem cast_qPhiPrimeNumEMLower (lo hi : ℚ) :
+    ((qPhiPrimeNumEMLower lo hi : ℚ) : ℝ) =
+      phiPrimeNumeratorEMLower (lo : ℝ) (hi : ℝ) 20 20 20 := by
+  simp [qPhiPrimeNumEMLower, phiPrimeNumeratorEMLower,
+    qS2EMUpperPP, qS3EMLowerPP, qS4EMUpperPP, qRecipPowPartialPP,
+    qS2EMMainPP, qS2EMBoundPP, qS3EMMainPP, qS4EMMainPP, qS4EMBoundPP,
+    squareSeriesEMUpperAt, squareSeriesPartial, reciprocalSquareTerm, squareEMMain, squareEMBound,
+    cubeSeriesEMLowerAt, cubeSeriesPartial, reciprocalCubeTerm, cubeEMMain,
+    fourthSeriesEMUpperAt, fourthSeriesPartial, reciprocalFourthTerm, fourthEMMain, fourthEMBound]
+
+private theorem phiPrimeNumEMLower_pos_of_q {lo hi : ℚ}
+    (h : 0 < qPhiPrimeNumEMLower lo hi) :
+    0 < phiPrimeNumeratorEMLower (lo : ℝ) (hi : ℝ) 20 20 20 := by
+  rw [← cast_qPhiPrimeNumEMLower]
+  exact_mod_cast h
+
 /-- The audited 271-leaf compact cover of `[1/20,2]`. -/
 def phiPrimeCompactCover : PhiPrimeMarginCover (1 / 20 : ℚ) 2 :=
 PhiPrimeMarginCover.split
@@ -69,854 +108,282 @@ PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
                 (PhiPrimeMarginCover.split
                   (PhiPrimeMarginCover.split
-                    (PhiPrimeMarginCover.leaf (by
-                      norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                        squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                        squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                        reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                    (PhiPrimeMarginCover.leaf (by
-                      norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                        squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                        squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                        reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                    (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                    (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
                   (PhiPrimeMarginCover.split
-                    (PhiPrimeMarginCover.leaf (by
-                      norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                        squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                        squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                        reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                    (PhiPrimeMarginCover.leaf (by
-                      norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                        squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                        squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                        reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                    (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                    (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
                 (PhiPrimeMarginCover.split
                   (PhiPrimeMarginCover.split
-                    (PhiPrimeMarginCover.leaf (by
-                      norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                        squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                        squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                        reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                    (PhiPrimeMarginCover.leaf (by
-                      norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                        squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                        squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                        reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                    (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                    (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
                   (PhiPrimeMarginCover.split
-                    (PhiPrimeMarginCover.leaf (by
-                      norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                        squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                        squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                        reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                    (PhiPrimeMarginCover.leaf (by
-                      norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                        squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                        squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                        reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))))
+                    (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                    (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))))
               (PhiPrimeMarginCover.split
                 (PhiPrimeMarginCover.split
                   (PhiPrimeMarginCover.split
-                    (PhiPrimeMarginCover.leaf (by
-                      norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                        squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                        squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                        reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                    (PhiPrimeMarginCover.leaf (by
-                      norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                        squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                        squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                        reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                    (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                    (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
                   (PhiPrimeMarginCover.split
-                    (PhiPrimeMarginCover.leaf (by
-                      norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                        squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                        squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                        reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                    (PhiPrimeMarginCover.leaf (by
-                      norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                        squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                        squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                        reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                    (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                    (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
                 (PhiPrimeMarginCover.split
                   (PhiPrimeMarginCover.split
-                    (PhiPrimeMarginCover.leaf (by
-                      norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                        squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                        squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                        reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                    (PhiPrimeMarginCover.leaf (by
-                      norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                        squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                        squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                        reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                    (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                    (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
                   (PhiPrimeMarginCover.split
-                    (PhiPrimeMarginCover.leaf (by
-                      norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                        squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                        squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                        reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                    (PhiPrimeMarginCover.leaf (by
-                      norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                        squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                        squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                        reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))))
+                    (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                    (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
                 (PhiPrimeMarginCover.split
-                  (PhiPrimeMarginCover.leaf (by
-                    norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                      squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                      squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                      reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                  (PhiPrimeMarginCover.leaf (by
-                    norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                      squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                      squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                      reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                  (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                  (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
                 (PhiPrimeMarginCover.split
-                  (PhiPrimeMarginCover.leaf (by
-                    norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                      squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                      squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                      reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                  (PhiPrimeMarginCover.leaf (by
-                    norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                      squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                      squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                      reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                  (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                  (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
               (PhiPrimeMarginCover.split
                 (PhiPrimeMarginCover.split
-                  (PhiPrimeMarginCover.leaf (by
-                    norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                      squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                      squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                      reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                  (PhiPrimeMarginCover.leaf (by
-                    norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                      squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                      squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                      reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                  (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                  (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
                 (PhiPrimeMarginCover.split
-                  (PhiPrimeMarginCover.leaf (by
-                    norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                      squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                      squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                      reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                  (PhiPrimeMarginCover.leaf (by
-                    norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                      squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                      squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                      reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))))
+                  (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                  (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))))
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
                 (PhiPrimeMarginCover.split
-                  (PhiPrimeMarginCover.leaf (by
-                    norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                      squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                      squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                      reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                  (PhiPrimeMarginCover.leaf (by
-                    norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                      squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                      squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                      reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                  (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                  (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
                 (PhiPrimeMarginCover.split
-                  (PhiPrimeMarginCover.leaf (by
-                    norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                      squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                      squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                      reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                  (PhiPrimeMarginCover.leaf (by
-                    norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                      squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                      squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                      reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                  (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                  (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
               (PhiPrimeMarginCover.split
                 (PhiPrimeMarginCover.split
-                  (PhiPrimeMarginCover.leaf (by
-                    norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                      squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                      squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                      reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                  (PhiPrimeMarginCover.leaf (by
-                    norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                      squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                      squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                      reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                  (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                  (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
                 (PhiPrimeMarginCover.split
-                  (PhiPrimeMarginCover.leaf (by
-                    norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                      squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                      squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                      reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                  (PhiPrimeMarginCover.leaf (by
-                    norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                      squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                      squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                      reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))))
+                  (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                  (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
                 (PhiPrimeMarginCover.split
-                  (PhiPrimeMarginCover.leaf (by
-                    norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                      squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                      squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                      reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                  (PhiPrimeMarginCover.leaf (by
-                    norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                      squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                      squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                      reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                  (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                  (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
                 (PhiPrimeMarginCover.split
-                  (PhiPrimeMarginCover.leaf (by
-                    norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                      squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                      squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                      reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                  (PhiPrimeMarginCover.leaf (by
-                    norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                      squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                      squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                      reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                  (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                  (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
               (PhiPrimeMarginCover.split
                 (PhiPrimeMarginCover.split
-                  (PhiPrimeMarginCover.leaf (by
-                    norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                      squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                      squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                      reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                  (PhiPrimeMarginCover.leaf (by
-                    norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                      squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                      squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                      reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                  (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                  (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
                 (PhiPrimeMarginCover.split
-                  (PhiPrimeMarginCover.leaf (by
-                    norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                      squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                      squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                      reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                  (PhiPrimeMarginCover.leaf (by
-                    norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                      squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                      squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                      reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))))))
+                  (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                  (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))))))
         (PhiPrimeMarginCover.split
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
                 (PhiPrimeMarginCover.split
-                  (PhiPrimeMarginCover.leaf (by
-                    norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                      squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                      squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                      reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                  (PhiPrimeMarginCover.leaf (by
-                    norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                      squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                      squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                      reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                  (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                  (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))))
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))))))
       (PhiPrimeMarginCover.split
         (PhiPrimeMarginCover.split
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))))
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))))
         (PhiPrimeMarginCover.split
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))))
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))))))
     (PhiPrimeMarginCover.split
       (PhiPrimeMarginCover.split
         (PhiPrimeMarginCover.split
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))))
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))))
         (PhiPrimeMarginCover.split
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
-              (PhiPrimeMarginCover.leaf (by
-                norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                  squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                  squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                  reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
+              (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
             (PhiPrimeMarginCover.split
-              (PhiPrimeMarginCover.leaf (by
-                norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                  squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                  squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                  reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-              (PhiPrimeMarginCover.leaf (by
-                norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                  squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                  squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                  reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+              (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+              (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
-              (PhiPrimeMarginCover.leaf (by
-                norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                  squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                  squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                  reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-              (PhiPrimeMarginCover.leaf (by
-                norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                  squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                  squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                  reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+              (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+              (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
             (PhiPrimeMarginCover.split
-              (PhiPrimeMarginCover.leaf (by
-                norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                  squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                  squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                  reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-              (PhiPrimeMarginCover.leaf (by
-                norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                  squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                  squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                  reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))))
+              (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+              (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))))
       (PhiPrimeMarginCover.split
         (PhiPrimeMarginCover.split
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
-              (PhiPrimeMarginCover.leaf (by
-                norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                  squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                  squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                  reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-              (PhiPrimeMarginCover.leaf (by
-                norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                  squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                  squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                  reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+              (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+              (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
             (PhiPrimeMarginCover.split
-              (PhiPrimeMarginCover.leaf (by
-                norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                  squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                  squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                  reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
+              (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))))
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))))
         (PhiPrimeMarginCover.split
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))))
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))))))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))))))))
   (PhiPrimeMarginCover.split
     (PhiPrimeMarginCover.split
       (PhiPrimeMarginCover.split
@@ -924,766 +391,254 @@ PhiPrimeMarginCover.split
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))))
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))))
         (PhiPrimeMarginCover.split
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))))
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))))))
       (PhiPrimeMarginCover.split
         (PhiPrimeMarginCover.split
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))))
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))))
         (PhiPrimeMarginCover.split
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))))
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))))))
     (PhiPrimeMarginCover.split
       (PhiPrimeMarginCover.split
         (PhiPrimeMarginCover.split
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))))
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))))
         (PhiPrimeMarginCover.split
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))))
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))))))
       (PhiPrimeMarginCover.split
         (PhiPrimeMarginCover.split
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))))
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))))
         (PhiPrimeMarginCover.split
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))))
           (PhiPrimeMarginCover.split
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))))
             (PhiPrimeMarginCover.split
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))
               (PhiPrimeMarginCover.split
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm]))
-                (PhiPrimeMarginCover.leaf (by
-                  norm_num [phiPrimeNumeratorEMLower, cubeSeriesEMLowerAt, cubeSeriesPartial,
-                    squareSeriesEMUpperAt, squareSeriesPartial, fourthSeriesEMUpperAt, fourthSeriesPartial,
-                    squareEMMain, squareEMBound, cubeEMMain, cubeEMBound, fourthEMMain, fourthEMBound,
-                    reciprocalSquareTerm, reciprocalCubeTerm, reciprocalFourthTerm])))))))))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide)))
+                (PhiPrimeMarginCover.leaf (phiPrimeNumEMLower_pos_of_q (by native_decide))))))))))
 
 /-- Strict positivity of `φ'` throughout the certified compact interval. -/
 theorem phiPrimeSeriesModel_pos_compact {x : ℝ}

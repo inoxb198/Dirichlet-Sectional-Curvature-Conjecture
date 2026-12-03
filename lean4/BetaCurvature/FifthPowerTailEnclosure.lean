@@ -187,7 +187,11 @@ theorem reciprocalFifthSeries_eq_partial_add_tail
     (∑ k ∈ Finset.range N, reciprocalFifthTerm x k) +
         ∑' k : ℕ, reciprocalFifthTerm x (N + k) = reciprocalFifthSeries x := by
   unfold reciprocalFifthSeries
-  simpa [Nat.add_comm] using (summable_reciprocalFifthTerm hx).sum_add_tsum_nat_add N
+  have h := (summable_reciprocalFifthTerm hx).sum_add_tsum_nat_add N
+  have e : ∀ k : ℕ, reciprocalFifthTerm x (k + N) = reciprocalFifthTerm x (N + k) :=
+    fun k => by rw [Nat.add_comm]
+  simp only [e] at h
+  exact h
 
 /-- Each finite partial sum is bounded above by the positive fifth-power series. -/
 theorem reciprocalFifth_partial_le_series

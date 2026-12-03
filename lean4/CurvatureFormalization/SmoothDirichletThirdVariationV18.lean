@@ -15,6 +15,8 @@ step requires proving the tangent/normal coefficients from the Gram inverse.
 
 namespace CurvatureFormalization
 
+noncomputable section
+
 /-- The `i`-th standard coordinate vector. -/
 def coordinateBasisVector {ι : Type*} [DecidableEq ι] (i : ι) : ι → ℝ :=
   fun j => if j = i then 1 else 0
@@ -39,8 +41,8 @@ theorem dirichlet_coordinate_frame_path_hasDerivAt
     (alpha w : ι → ℝ) (i : ι) :
     (∀ k, HasDerivAt
       (fun t : ℝ => (dirichletLorentzianCoordinateFramePath chiD alpha i w t).1 k)
-      (dirichletLorentzianSecondVariation chiDD alpha
-        (coordinateBasisVector i) w).1 k 0) ∧
+      ((dirichletLorentzianSecondVariation chiDD alpha
+        (coordinateBasisVector i) w).1 k) 0) ∧
     HasDerivAt
       (fun t : ℝ => (dirichletLorentzianCoordinateFramePath chiD alpha i w t).2)
       (dirichletLorentzianSecondVariation chiDD alpha
@@ -162,5 +164,7 @@ theorem dirichletLorentzianThirdVariation_swap_wu
   · funext i
     simp [dirichletLorentzianThirdVariation, mul_assoc, mul_left_comm, mul_comm]
   · simp [dirichletLorentzianThirdVariation, mul_assoc, mul_left_comm, mul_comm]
+
+end
 
 end CurvatureFormalization

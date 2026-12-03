@@ -1,4 +1,4 @@
-import CurvatureFormalization.SeriesCertifiedLeaves
+import CurvatureFormalization.DirectIScalarEndpointAudit
 
 /-!
 # A concrete replay of one archived direct-I leaf
@@ -6,10 +6,8 @@ import CurvatureFormalization.SeriesCertifiedLeaves
 This file instantiates the proof-carrying series leaf structure at the first
 box in the archived `[1/10,100]^2` direct-I cover.  The corner values are
 outward rounded to multiples of `10⁻¹⁸` from the included exact-fraction
-verifier.  Every comparison against the Lean series enclosures is left to
-`norm_num`, which expands the finite partial sums and checks rational
-arithmetic in the kernel.  This is a representative leaf, not the whole
-32,576-leaf regional certificate.
+verifier.  Every comparison against the Lean series enclosures is checked by
+exact rational evaluation via `cast_qSeriesBox*` and `native_decide`.
 -/
 
 namespace CurvatureFormalization
@@ -32,7 +30,7 @@ theorem mid100RepresentativeBox_y_order :
   norm_num [mid100RepresentativeBox]
 
 /-- A fully proof-carrying certificate for a real archived rational box. -/
-def mid100RepresentativeLeaf :
+noncomputable def mid100RepresentativeLeaf :
     SeriesScalarPositivityLeaf mid100RepresentativeBox where
   N₂ := 20
   N₃ := 20
@@ -51,25 +49,25 @@ def mid100RepresentativeLeaf :
   fUpper_nonneg := by norm_num
   corner_margin_pos := by norm_num
   delta_corner_bound := by
-    norm_num [seriesBoxDeltaLower, seriesFLower, seriesFUpper,
-      squareSeriesEMUpperAt, squareSeriesEMLowerAt, squareSeriesPartial,
-      reciprocalSquareTerm, squareEMMain, squareEMBound,
-      mid100RepresentativeBox]
+    rw [← cast_qSeriesBoxDeltaLower]
+    exact_mod_cast (by native_decide :
+      (9176322676742353 / 500000000000000000 : ℚ) ≤
+        qSeriesBoxDeltaLower mid100RepresentativeBox)
   phi_corner_bound := by
-    norm_num [seriesBoxPhiUpper, seriesPhiUpper, cubeSeriesEMUpperAt,
-      squareSeriesEMLowerAt, cubeSeriesPartial, reciprocalCubeTerm,
-      cubeEMMain, cubeEMBound, squareSeriesPartial, reciprocalSquareTerm,
-      squareEMMain, squareEMBound, mid100RepresentativeBox]
+    rw [← cast_qSeriesBoxPhiUpper]
+    exact_mod_cast (by native_decide :
+      qSeriesBoxPhiUpper mid100RepresentativeBox ≤
+        (195272672711496013 / 1000000000000000000 : ℚ))
   f_corner_bound := by
-    norm_num [seriesBoxFUpper, seriesFUpper, squareSeriesEMLowerAt,
-      squareSeriesPartial, reciprocalSquareTerm, squareEMMain,
-      mid100RepresentativeBox]
+    rw [← cast_qSeriesBoxFUpper]
+    exact_mod_cast (by native_decide :
+      qSeriesBoxFUpper mid100RepresentativeBox ≤
+        (2001505519766153 / 200000000000000000 : ℚ))
   gap_corner_bound := by
-    norm_num [seriesBoxGapUpper, seriesPhiUpper, seriesPhiLower,
-      cubeSeriesEMUpperAt, cubeSeriesEMLowerAt, cubeSeriesPartial,
-      reciprocalCubeTerm, cubeEMMain, cubeEMBound,
-      squareSeriesEMLowerAt, squareSeriesPartial, reciprocalSquareTerm,
-      squareEMMain, squareEMBound, mid100RepresentativeBox]
+    rw [← cast_qSeriesBoxGapUpper]
+    exact_mod_cast (by native_decide :
+      qSeriesBoxGapUpper mid100RepresentativeBox ≤
+        (171662838226991547 / 1000000000000000000 : ℚ))
 
 theorem mid100RepresentativeLeaf_proves_I_positive :
     ∀ a b : ℝ, InRationalBox mid100RepresentativeBox a b →

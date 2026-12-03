@@ -96,6 +96,7 @@ theorem cast_qS2EMUpperAt (x : ℚ) (N : ℕ) :
     ((qS2EMUpperAt x N : ℚ) : ℝ) =
       BetaCurvature.squareSeriesEMUpperAt (x : ℝ) N := by
   simp [qS2EMUpperAt, BetaCurvature.squareSeriesEMUpperAt,
+    BetaCurvature.squareSeriesEMLowerAt,
     cast_qS2EMLowerAt, cast_qS2EMBound]
 theorem cast_qS3EMLowerAt (x : ℚ) (N : ℕ) :
     ((qS3EMLowerAt x N : ℚ) : ℝ) =
@@ -107,6 +108,7 @@ theorem cast_qS3EMUpperAt (x : ℚ) (N : ℕ) :
     ((qS3EMUpperAt x N : ℚ) : ℝ) =
       BetaCurvature.cubeSeriesEMUpperAt (x : ℝ) N := by
   simp [qS3EMUpperAt, BetaCurvature.cubeSeriesEMUpperAt,
+    BetaCurvature.cubeSeriesEMLowerAt,
     cast_qS3EMLowerAt, cast_qS3EMBound]
 theorem cast_qS4EMLowerAt (x : ℚ) (N : ℕ) :
     ((qS4EMLowerAt x N : ℚ) : ℝ) =
@@ -125,7 +127,8 @@ theorem cast_qS5EMUpperAt (x : ℚ) (N : ℕ) :
 theorem cast_qPhiSecondNumeratorUpper (xLo xHi : ℚ) :
     ((qPhiSecondNumeratorUpper xLo xHi : ℚ) : ℝ) =
       BetaCurvature.phiSecondNumeratorEMUpper (xLo : ℝ) (xHi : ℝ) 20 20 20 20 := by
-  simp [qPhiSecondNumeratorUpper, cast_qS5EMUpperAt, cast_qS2EMUpperAt,
+  simp [qPhiSecondNumeratorUpper, BetaCurvature.phiSecondNumeratorEMUpper,
+    cast_qS5EMUpperAt, cast_qS2EMUpperAt,
     cast_qS3EMLowerAt, cast_qS4EMLowerAt, cast_qS2EMLowerAt, cast_qS3EMUpperAt]
 
 /-- A compact concavity corner record with an exact ceiling of its rational W bound. -/

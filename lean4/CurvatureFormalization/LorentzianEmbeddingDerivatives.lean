@@ -308,7 +308,7 @@ theorem dirichletLorentzianSecondVariation_swap
   · simp [dirichletLorentzianSecondVariation, mul_comm, mul_left_comm, mul_assoc]
 
 /-- The explicit second-form coefficient matrix associated with the graph normal. -/
-def dirichletLorentzianSecondFormEntry {ι : Type*} [DecidableEq ι]
+def dirichletLorentzianSecondFormEntry {ι : Type*} [Fintype ι] [DecidableEq ι]
     (f phi : ℝ → ℝ) (alpha : ι → ℝ) (A : ℝ) (i j : ι) : ℝ :=
   (phi (∑ k, alpha k) / f (∑ k, alpha k)) / (2 * Real.sqrt A) -
     kroneckerDelta i j *
@@ -357,7 +357,7 @@ theorem dirichletLorentzianSecondFormEntry_pairing
   simp only [sub_mul]
   simp_rw [Finset.sum_sub_distrib]
   rw [hmain, hdiag]
-  field_simp [hrootA]
+  field_simp [hrootA]; ring
 
 /--
 Second fundamental form as the Minkowski normal component of the mixed second
@@ -396,7 +396,7 @@ theorem dirichletLorentzian_second_form_pairing
         _ = f (alpha i) * Real.sqrt (f (alpha i)) := by
             rw [Real.sq_sqrt (le_of_lt (hfCoord i))]
     rw [hchiDD, hcube]
-    field_simp [hroot, hrootA, hf_ne]
+    field_simp [hroot, hrootA, hf_ne]; ring
   have htime :
       (chiDD (∑ i, alpha i) * (∑ i, v i) * (∑ i, w i)) *
         (Real.sqrt (f (∑ i, alpha i)) / Real.sqrt A) =
@@ -412,7 +412,7 @@ theorem dirichletLorentzian_second_form_pairing
         _ = f (∑ i, alpha i) * Real.sqrt (f (∑ i, alpha i)) := by
             rw [Real.sq_sqrt (le_of_lt hfSum)]
     rw [hchiDD, hcube]
-    field_simp [hroot, hrootA, hf_ne]
+    field_simp [hroot, hrootA, hf_ne]; ring
   unfold lorentzianMinkowskiInner dirichletLorentzianSecondVariation
     dirichletLorentzianNormal
   have hspace :

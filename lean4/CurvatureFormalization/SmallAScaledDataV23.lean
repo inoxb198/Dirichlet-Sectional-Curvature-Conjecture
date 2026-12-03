@@ -3,6 +3,9 @@ import CurvatureFormalization.SmallAScaledEndpointAuditV23
 /-! Generated exact-rational records for the 10,567 small-`a` leaves.
 Regenerate with `python3 audit/generate_lean_small_a_replay_v23.py`. -/
 
+set_option maxRecDepth 200000
+set_option maxHeartbeats 0
+
 namespace CurvatureFormalization
 
 def smallA01RowsChunk000 : List SmallAScaledRecord := [

@@ -318,8 +318,8 @@ def directIScalarLeafOfRecord (r : DirectIScalarCornerRecord)
     f_corner_bound := ?_
     gap_corner_bound := ?_
   }
-  · simpa [d, p, f, g, DirectIScalarCornerRecord.grid,
-      max_eq_left hgapNonneg] using hmargin
+  · rw [max_eq_left hgapNonneg]
+    exact_mod_cast hmargin
   · simpa [d] using hreal.1
   · simpa [p] using hreal.2.1
   · simpa [f] using hreal.2.2.1

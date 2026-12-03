@@ -1132,13 +1132,13 @@ def archiveIntervalLeavesReplay {lo hi : ℚ} :
   | .leaf a b => [(a, b)]
   | .split left right => archiveIntervalLeavesReplay left ++ archiveIntervalLeavesReplay right
 
-/-- Exact row-to-tree correspondence: every stored corner record is attached to
-exactly the corresponding terminal interval in the archived recursive cover. -/
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
+/-- Exact row-to-tree correspondence: every stored corner record is attached to
+exactly the corresponding terminal interval in the archived recursive cover. -/
 theorem phiSecondCornerRows_match_archive :
     phiSecondCornerRows.map (fun r => (r.xLo, r.xHi)) =
-      archiveIntervalLeavesReplay ArchiveCertificateData.phiConcavityCompactCover := by
+      archiveIntervalLeaves ArchiveCertificateData.phiConcavityCompactCover := by
   native_decide
 
 /-- A negative rational endpoint margin transfers to the real endpoint formula. -/
@@ -1161,7 +1161,7 @@ theorem phiSecondSeriesModel_neg_on_compact
     exact hleaf
   obtain ⟨r, hrMem, hEq⟩ := List.mem_map.mp hrowMem
   have hrValid := phiSecondCornerRow_valid r hrMem
-  rcases Prod.mk.inj_iff.mp hEq with ⟨hrLo, hrHi⟩
+  rcases Prod.mk_inj.mp hEq with ⟨hrLo, hrHi⟩
   have hrowLo : (r.xLo : ℝ) ≤ x := by simpa [hrLo] using hpointLo
   have hrowHi : x ≤ (r.xHi : ℝ) := by simpa [hrHi] using hpointHi
   have hrPositiveQ : (0 : ℚ) < r.xLo :=

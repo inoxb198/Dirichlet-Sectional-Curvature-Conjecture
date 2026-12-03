@@ -46,7 +46,7 @@ theorem phiSeriesModel_le_of_le_positive
     {x y : ℝ} (hx : 0 < x) (hy : 0 < y) (hxy : x ≤ y) :
     phiSeriesModel x ≤ phiSeriesModel y := by
   by_cases hEq : x = y
-  · simpa [hEq]
+  · simp [hEq]
   · have hlt : x < y := lt_of_le_of_ne hxy hEq
     exact le_of_lt (phiSeriesModel_strictMonoOn_positive
       (Set.mem_Ioi.mpr hx) (Set.mem_Ioi.mpr hy) hlt)
@@ -70,9 +70,12 @@ theorem additiveIncrement_mono_left
     change ContinuousWithinAt
       (fun w : ℝ => fSeriesModel (w + y) - fSeriesModel w)
       (Set.Ioi (0 : ℝ)) z
-    exact
-      (fSeriesModel_hasDerivAt (add_pos hzpos hy)).continuousAt.continuousWithinAt.sub
-        (fSeriesModel_hasDerivAt hzpos).continuousAt.continuousWithinAt
+    have hinner : HasDerivAt (fun w : ℝ => w + y) 1 z := by
+      simpa using (hasDerivAt_id z).add_const y
+    have hshift : HasDerivAt (fun w : ℝ => fSeriesModel (w + y)) (phiSeriesModel (z + y)) z := by
+      simpa using (fSeriesModel_hasDerivAt (add_pos hzpos hy)).comp z hinner
+    exact hshift.continuousAt.continuousWithinAt.sub
+      (fSeriesModel_hasDerivAt hzpos).continuousAt.continuousWithinAt
   have hgderiv : ∀ z ∈ interior (Set.Ioi (0 : ℝ)), 0 < deriv g z := by
     intro z hz
     have hzpos : 0 < z := by simpa [interior_Ioi] using hz

@@ -36,6 +36,9 @@ Counts:
 * b4pair: 18 leaves
 -/
 
+set_option maxRecDepth 200000
+set_option maxHeartbeats 0
+
 namespace ArchiveCertificateData
 
 inductive RationalIntervalBisection : ℚ → ℚ → Type

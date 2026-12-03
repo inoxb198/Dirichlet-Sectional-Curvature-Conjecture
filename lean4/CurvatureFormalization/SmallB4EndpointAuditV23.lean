@@ -15,8 +15,6 @@ of `certificates/v20_leaf_constants/small_b4_component_leaves.tsv` into
 
 namespace CurvatureFormalization
 
-noncomputable section
-
 open BetaCurvature
 open scoped BigOperators
 
@@ -168,6 +166,7 @@ theorem fSeriesModel_monotone {x y : ℝ} (hx : 0 < x) (hxy : x ≤ y) :
   have hy : 0 < y := lt_of_lt_of_le hx hxy
   have hS2 := trigammaSeries_antitone hx hxy
   unfold fSeriesModel reciprocalTrigammaSeries
+  rw [inv_eq_one_div, inv_eq_one_div]
   exact one_div_le_one_div_of_le (trigammaSeries_pos hy) hS2
 
 theorem phiSeriesModel_secant_step_bounds {u d : ℝ} (hu : 0 < u) (hd : 0 ≤ d) :
@@ -279,7 +278,7 @@ theorem b4Omega_add_four_mul_b4Q_pos {b : ℝ} (hb : 0 < b) :
 
 /-- Auxiliary midpoint pairing function
 `g(t) = (f(a+b-t) - f(a+t)) - ((b - 2t)/2) * (φ(a+b-t) + φ(a+t))`. -/
-def b4MidpointPairingAux (a b t : ℝ) : ℝ :=
+noncomputable def b4MidpointPairingAux (a b t : ℝ) : ℝ :=
   (fSeriesModel (a + b - t) - fSeriesModel (a + t)) -
     ((b - 2 * t) / 2) * (phiSeriesModel (a + b - t) + phiSeriesModel (a + t))
 
@@ -343,10 +342,13 @@ theorem b4MidpointPairingAux_sub_ge {a b t₀ t₁ : ℝ}
     intro t ht
     have hat : 0 < a + t := by linarith [ht.1]
     have habt : 0 < a + b - t := by linarith [ht.2]
-    exact (hasDerivAt_b4MidpointPairingAux hat habt).add ((hasDerivAt_id t).const_mul c)
+    simpa using (hasDerivAt_b4MidpointPairingAux hat habt).add ((hasDerivAt_id t).const_mul c)
   have hanti : AntitoneOn ψ (Set.Icc t₀ t₁) := by
     apply antitoneOn_of_deriv_nonpos (convex_Icc t₀ t₁)
     · exact fun t ht => (hderiv t ht).continuousAt.continuousWithinAt
+    · intro t ht
+      rw [interior_Icc] at ht
+      exact (hderiv t ⟨le_of_lt ht.1, le_of_lt ht.2⟩).differentiableAt.differentiableWithinAt
     · intro t ht
       rw [interior_Icc] at ht
       have ht_mem : t ∈ Set.Icc t₀ t₁ := ⟨le_of_lt ht.1, le_of_lt ht.2⟩
@@ -375,7 +377,8 @@ theorem b4MidpointPairingAux_sub_ge {a b t₀ t₁ : ℝ}
       linarith
   have hle := hanti ⟨le_refl t₀, ht₀₁⟩ ⟨ht₀₁, le_refl t₁⟩ ht₀₁
   dsimp [ψ] at hle
-  linarith
+  change (t₁ - t₀) * c ≤ _
+  linarith [hle, show (t₁ - t₀) * c = c * t₁ - c * t₀ by ring]
 
 /-- Global nonnegativity of `b4V a b` on the positive quadrant `a > 0, b > 0`. -/
 theorem b4V_nonneg {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
@@ -388,7 +391,7 @@ theorem b4V_nonneg {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     ring
   rw [hzero, sub_zero] at hsub
   have hb3 : 0 < b ^ 3 / 2 := by positivity
-  exact nonneg_of_mul_nonneg_left hsub hb3
+  exact nonneg_of_mul_nonneg_right hsub hb3
 
 /-- Exact representation of `b4K a b` after cancelling `f(b) / b^2`. -/
 theorem b4K_eq_taylor_ratio {a b : ℝ} (hb : b ≠ 0) :
@@ -399,7 +402,7 @@ theorem b4K_eq_taylor_ratio {a b : ℝ} (hb : b ≠ 0) :
 
 /-- Auxiliary integration-by-parts function for `b4K`:
 `h(t) = f(a+t) - f(a) - t*φ(a) + (b - t)*(φ(a+t) - φ(a))`. -/
-def b4KTaylorAux (a b t : ℝ) : ℝ :=
+noncomputable def b4KTaylorAux (a b t : ℝ) : ℝ :=
   fSeriesModel (a + t) - fSeriesModel a - t * phiSeriesModel a +
     (b - t) * (phiSeriesModel (a + t) - phiSeriesModel a)
 
@@ -435,12 +438,16 @@ theorem b4KTaylorAux_sub_bounds {a b t₀ t₁ : ℝ}
       apply monotoneOn_of_deriv_nonneg (convex_Icc t₀ t₁)
       · intro t ht
         have hat : 0 < a + t := by linarith [ht.1]
-        exact ((hasDerivAt_b4KTaylorAux hat).sub ((hasDerivAt_id t).const_mul cLo)).continuousAt.continuousWithinAt
+        exact ((hasDerivAt_b4KTaylorAux (b := b) hat).sub ((hasDerivAt_id t).const_mul cLo)).continuousAt.continuousWithinAt
+      · intro t ht
+        rw [interior_Icc] at ht
+        have hat : 0 < a + t := by linarith [ht.1]
+        exact ((hasDerivAt_b4KTaylorAux (b := b) hat).sub ((hasDerivAt_id t).const_mul cLo)).differentiableAt.differentiableWithinAt
       · intro t ht
         rw [interior_Icc] at ht
         have ht_mem : t ∈ Set.Icc t₀ t₁ := ⟨le_of_lt ht.1, le_of_lt ht.2⟩
         have hat : 0 < a + t := by linarith [ht_mem.1]
-        have hd := (hasDerivAt_b4KTaylorAux hat).sub ((hasDerivAt_id t).const_mul cLo)
+        have hd : HasDerivAt ψ₁ ((b - t) * phiPrimeSeriesModel (a + t) - cLo) t := by simpa [ψ₁] using (hasDerivAt_b4KTaylorAux (b := b) hat).sub ((hasDerivAt_id t).const_mul cLo)
         rw [hd.deriv]
         have hphi : phiPrimeSeriesModel (a + t₁) ≤ phiPrimeSeriesModel (a + t) :=
           phiPrimeSeriesModel_le_of_le_positive hat (by linarith [ht_mem.2])
@@ -451,19 +458,24 @@ theorem b4KTaylorAux_sub_bounds {a b t₀ t₁ : ℝ}
         linarith
     have hle := hmono ⟨le_refl t₀, ht₀₁⟩ ⟨ht₀₁, le_refl t₁⟩ ht₀₁
     dsimp [ψ₁] at hle
-    linarith
+    change (t₁ - t₀) * cLo ≤ _
+    linarith [hle, show (t₁ - t₀) * cLo = cLo * t₁ - cLo * t₀ by ring]
   · let ψ₂ : ℝ → ℝ := fun t => b4KTaylorAux a b t - cHi * t
     have hanti : AntitoneOn ψ₂ (Set.Icc t₀ t₁) := by
       apply antitoneOn_of_deriv_nonpos (convex_Icc t₀ t₁)
       · intro t ht
         have hat : 0 < a + t := by linarith [ht.1]
-        exact ((hasDerivAt_b4KTaylorAux hat).sub ((hasDerivAt_id t).const_mul cHi)).continuousAt.continuousWithinAt
+        exact ((hasDerivAt_b4KTaylorAux (b := b) hat).sub ((hasDerivAt_id t).const_mul cHi)).continuousAt.continuousWithinAt
+      · intro t ht
+        rw [interior_Icc] at ht
+        have hat : 0 < a + t := by linarith [ht.1]
+        exact ((hasDerivAt_b4KTaylorAux (b := b) hat).sub ((hasDerivAt_id t).const_mul cHi)).differentiableAt.differentiableWithinAt
       · intro t ht
         rw [interior_Icc] at ht
         have ht_mem : t ∈ Set.Icc t₀ t₁ := ⟨le_of_lt ht.1, le_of_lt ht.2⟩
         have hat : 0 < a + t := by linarith [ht_mem.1]
         have hat0 : 0 < a + t₀ := by linarith [ht₀]
-        have hd := (hasDerivAt_b4KTaylorAux hat).sub ((hasDerivAt_id t).const_mul cHi)
+        have hd : HasDerivAt ψ₂ ((b - t) * phiPrimeSeriesModel (a + t) - cHi) t := by simpa [ψ₂] using (hasDerivAt_b4KTaylorAux (b := b) hat).sub ((hasDerivAt_id t).const_mul cHi)
         rw [hd.deriv]
         have hphi : phiPrimeSeriesModel (a + t) ≤ phiPrimeSeriesModel (a + t₀) :=
           phiPrimeSeriesModel_le_of_le_positive hat0 (by linarith [ht_mem.1])
@@ -474,7 +486,8 @@ theorem b4KTaylorAux_sub_bounds {a b t₀ t₁ : ℝ}
         linarith
     have hle := hanti ⟨le_refl t₀, ht₀₁⟩ ⟨ht₀₁, le_refl t₁⟩ ht₀₁
     dsimp [ψ₂] at hle
-    linarith
+    change _ ≤ (t₁ - t₀) * cHi
+    linarith [hle, show (t₁ - t₀) * cHi = cHi * t₁ - cHi * t₀ by ring]
 
 /-- Single-interval bounds on `b4K a b` and `b4L a b` for `a > 0, b > 0`:
 `(1/2) * φ'(a + b) ≤ b4K a b ≤ (1/2) * φ'(a)` and `φ'(a + b) ≤ b4L a b ≤ φ'(a)`. -/
@@ -506,7 +519,7 @@ theorem b4K_single_interval_bounds {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
             (t * phiPrimeSeriesModel a) t := by
           have hsq : HasDerivAt (fun s : ℝ => s ^ 2 / 2) t t := by
             have := ((hasDerivAt_id t).pow 2).div_const 2
-            exact this.congr_deriv (by ring)
+            exact this.congr_deriv (by simp)
           simpa using hsq.mul_const (phiPrimeSeriesModel a)
         exact (((hf.sub_const (fSeriesModel a)).sub hlin).sub hquad).continuousAt.continuousWithinAt
       · intro t ht
@@ -522,7 +535,23 @@ theorem b4K_single_interval_bounds {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
             (t * phiPrimeSeriesModel a) t := by
           have hsq : HasDerivAt (fun s : ℝ => s ^ 2 / 2) t t := by
             have := ((hasDerivAt_id t).pow 2).div_const 2
-            exact this.congr_deriv (by ring)
+            exact this.congr_deriv (by simp)
+          simpa using hsq.mul_const (phiPrimeSeriesModel a)
+        exact (((hf.sub_const (fSeriesModel a)).sub hlin).sub hquad).differentiableAt.differentiableWithinAt
+      · intro t ht
+        rw [interior_Icc] at ht
+        have hat : 0 < a + t := by linarith [ht.1]
+        have ht1 : HasDerivAt (fun s : ℝ => a + s) 1 t := by
+          simpa using (hasDerivAt_const t a).add (hasDerivAt_id t)
+        have hf : HasDerivAt (fun s : ℝ => fSeriesModel (a + s)) (phiSeriesModel (a + t)) t := by
+          simpa using HasDerivAt.comp t (fSeriesModel_hasDerivAt hat) ht1
+        have hlin : HasDerivAt (fun s : ℝ => s * phiSeriesModel a) (phiSeriesModel a) t := by
+          simpa using (hasDerivAt_id t).mul_const (phiSeriesModel a)
+        have hquad : HasDerivAt (fun s : ℝ => (s ^ 2 / 2) * phiPrimeSeriesModel a)
+            (t * phiPrimeSeriesModel a) t := by
+          have hsq : HasDerivAt (fun s : ℝ => s ^ 2 / 2) t t := by
+            have := ((hasDerivAt_id t).pow 2).div_const 2
+            exact this.congr_deriv (by simp)
           simpa using hsq.mul_const (phiPrimeSeriesModel a)
         have hd := ((hf.sub_const (fSeriesModel a)).sub hlin).sub hquad
         rw [hd.deriv]
@@ -530,6 +559,7 @@ theorem b4K_single_interval_bounds {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
         linarith
     have hle := hanti ⟨le_refl 0, le_of_lt hb⟩ ⟨le_of_lt hb, le_refl b⟩ (le_of_lt hb)
     dsimp [r] at hle
+    rw [add_zero] at hle
     linarith
 
 theorem b4L_single_interval_bounds {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
@@ -548,7 +578,7 @@ theorem b4L_single_interval_bounds {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
 `∑ j : Fin M, (G (j.1 + 1) - G j.1) = G M - G 0`. -/
 theorem sum_fin_sub_telescope (M : ℕ) (G : ℕ → ℝ) :
     (∑ j : Fin M, (G (j.1 + 1) - G j.1)) = G M - G 0 := by
-  rw [← Fin.sum_univ_eq_sum_range (fun k => G (k + 1) - G k) M]
+  rw [Fin.sum_univ_eq_sum_range (fun k => G (k + 1) - G k) M]
   exact Finset.sum_range_sub G M
 
 /-- Finite `M`-step lower and upper bounds for `b4L a b` on `[aLo, aHi] × [bLo, bHi]`. -/
@@ -590,6 +620,7 @@ theorem b4L_fin_sum_bounds (M : ℕ) (hM : 0 < M)
       apply phiPrimeSeriesModel_le_of_le_positive (by linarith)
       have hmul : (((j.1 : ℝ) + 1) / (M : ℝ)) * b ≤ (((j.1 : ℝ) + 1) / (M : ℝ)) * bHi :=
         mul_le_mul_of_nonneg_left hb_hi (by positivity)
+      have hsum_j : ((j.1 : ℝ) / (M : ℝ)) * b + b / (M : ℝ) = (((j.1 : ℝ) + 1) / (M : ℝ)) * b := by ring
       linarith
     have hphi_hi :
         phiPrimeSeriesModel (a + ((j.1 : ℝ) / (M : ℝ)) * b) ≤
@@ -678,6 +709,7 @@ theorem b4K_fin_sum_bounds (M : ℕ) (hM : 0 < M)
       dsimp [t₁]; push_cast
       have hmul : (((j.1 : ℝ) + 1) / (M : ℝ)) * b ≤ (((j.1 : ℝ) + 1) / (M : ℝ)) * bHi :=
         mul_le_mul_of_nonneg_left hb_hi (by positivity)
+      have hsum_j : ((j.1 : ℝ) / (M : ℝ)) * b + b / (M : ℝ) = (((j.1 : ℝ) + 1) / (M : ℝ)) * b := by ring
       linarith
     have hphi_hi :
         phiPrimeSeriesModel (a + t₀) ≤
@@ -943,7 +975,7 @@ theorem qB4F_bounds_sound {bLo bHi : ℚ} {b : ℝ}
     calc
       trigammaSeries (1 + b)
         ≤ trigammaSeries (1 + (bLo : ℝ)) :=
-          trigammaSeries_antitone (by linarith) (by linarith)
+          trigammaSeries_antitone (by have : (0 : ℝ) ≤ (bLo : ℝ) := by { exact_mod_cast hbLo }; linarith) (by linarith)
       _ = trigammaSeries ((1 + bLo : ℚ) : ℝ) := by rw [Rat.cast_add, Rat.cast_one]
       _ ≤ (trigammaSeriesUpperBound 30 (1 + bLo) : ℝ) :=
           trigammaSeries_le_upperBound 30 h1b_lo
@@ -992,7 +1024,7 @@ theorem qB4QLower_sound {bLo bHi : ℚ} {b : ℝ}
     calc
       trigammaSeries (1 + b)
         ≤ trigammaSeries (1 + (bLo : ℝ)) :=
-          trigammaSeries_antitone (by linarith) (by linarith)
+          trigammaSeries_antitone (by have : (0 : ℝ) ≤ (bLo : ℝ) := by { exact_mod_cast hbLo }; linarith) (by linarith)
       _ = trigammaSeries ((1 + bLo : ℚ) : ℝ) := by rw [Rat.cast_add, Rat.cast_one]
       _ ≤ (trigammaSeriesUpperBound 30 (1 + bLo) : ℝ) :=
           trigammaSeries_le_upperBound 30 h1b_lo
@@ -1042,7 +1074,7 @@ theorem qB4OmegaLower_sound {bLo bHi : ℚ} {b : ℝ}
     calc
       trigammaSeries (1 + b)
         ≤ trigammaSeries (1 + (bLo : ℝ)) :=
-          trigammaSeries_antitone (by linarith) (by linarith)
+          trigammaSeries_antitone (by have : (0 : ℝ) ≤ (bLo : ℝ) := by { exact_mod_cast hbLo }; linarith) (by linarith)
       _ = trigammaSeries ((1 + bLo : ℚ) : ℝ) := by rw [Rat.cast_add, Rat.cast_one]
       _ ≤ (trigammaSeriesUpperBound 30 (1 + bLo) : ℝ) :=
           trigammaSeries_le_upperBound 30 h1b_lo
@@ -1294,7 +1326,7 @@ instance (r : SmallB4Record) : Decidable (SmallB4Record.Valid r) := by
   infer_instance
 
 /-- Soundness bridge: any valid `SmallB4Record` yields a `SmallB4ScalarLeaf r.box`. -/
-def smallB4LeafOfRecord (r : SmallB4Record) (hv : SmallB4Record.Valid r) :
+noncomputable def smallB4LeafOfRecord (r : SmallB4Record) (hv : SmallB4Record.Valid r) :
     SmallB4ScalarLeaf r.box := by
   rcases hv with ⟨hxLo, hxLe, hyLo, _, hpPos, hqNonneg, hvNonneg, hbNonneg,
     hlNonneg, hsqNonneg, hmargin, hpBound, hqBound, hvBound, hbBound, hlBound,
@@ -1440,12 +1472,12 @@ def cutCoverLeafBoxes {xLo xHi yLo yHi : ℚ} :
   | .splitYAt _ lower upper => cutCoverLeafBoxes lower ++ cutCoverLeafBoxes upper
 
 /-- If every box in `cutCoverLeafBoxes tree` has a `SmallB4ScalarLeaf`, then
-`tree.AllLeavesHaveSmallB4ScalarLeaf` holds. -/
+`ArchiveCertificateData.RationalBoxCutCover.AllLeavesHaveSmallB4ScalarLeaf tree` holds. -/
 theorem allLeavesHaveSmallB4ScalarLeaf_of_leaf_list
     {xLo xHi yLo yHi : ℚ}
     (tree : ArchiveCertificateData.RationalBoxCutCover xLo xHi yLo yHi)
     (hlist : ∀ b ∈ cutCoverLeafBoxes tree, Nonempty (SmallB4ScalarLeaf b)) :
-    tree.AllLeavesHaveSmallB4ScalarLeaf := by
+    ArchiveCertificateData.RationalBoxCutCover.AllLeavesHaveSmallB4ScalarLeaf tree := by
   induction tree with
   | leaf xl xh yl yh =>
       exact hlist { xLo := xl, xHi := xh, yLo := yl, yHi := yh } (by simp [cutCoverLeafBoxes])
@@ -1463,20 +1495,18 @@ theorem allLeavesHaveSmallB4ScalarLeaf_of_leaf_list
         exact hlist b (by simp [cutCoverLeafBoxes, hb])
 
 /-- Lift a verified list of `SmallB4Record` rows whose `.box` projection equals
-`cutCoverLeafBoxes tree` directly into `tree.AllLeavesHaveSmallB4ScalarLeaf`. -/
+`cutCoverLeafBoxes tree` directly into `ArchiveCertificateData.RationalBoxCutCover.AllLeavesHaveSmallB4ScalarLeaf tree`. -/
 theorem allLeavesHaveSmallB4ScalarLeaf_of_verified_rows
     {xLo xHi yLo yHi : ℚ}
     (tree : ArchiveCertificateData.RationalBoxCutCover xLo xHi yLo yHi)
     (rows : List SmallB4Record)
     (hboxes : rows.map SmallB4Record.box = cutCoverLeafBoxes tree)
     (hvalid : ∀ r ∈ rows, SmallB4Record.Valid r) :
-    tree.AllLeavesHaveSmallB4ScalarLeaf := by
+    ArchiveCertificateData.RationalBoxCutCover.AllLeavesHaveSmallB4ScalarLeaf tree := by
   apply allLeavesHaveSmallB4ScalarLeaf_of_leaf_list tree
   rw [← hboxes]
   intro b hb
   rcases List.mem_map.mp hb with ⟨r, hr_mem, rfl⟩
   exact ⟨smallB4LeafOfRecord r (hvalid r hr_mem)⟩
-
-end
 
 end CurvatureFormalization

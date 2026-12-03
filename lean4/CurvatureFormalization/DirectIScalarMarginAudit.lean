@@ -15,6 +15,9 @@ It does not yet prove the four analytic endpoint enclosures (`delta_corner_bound
 `phi_corner_bound`, `f_corner_bound`, `gap_corner_bound`) for every row.
 -/
 
+set_option maxRecDepth 200000
+set_option maxHeartbeats 0
+
 namespace CurvatureFormalization
 
 open ArchiveCertificateData

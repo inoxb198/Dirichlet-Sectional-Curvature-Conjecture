@@ -1,0 +1,2 @@
+Lean hygiene scan passed: 37 source files; no sorry/admit/axiom tokens.
+This scan does not parse Lean syntax and does not certify elaboration.

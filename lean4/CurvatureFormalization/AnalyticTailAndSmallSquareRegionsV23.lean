@@ -22,8 +22,6 @@ and proves the unconditional global positivity theorem:
 
 namespace CurvatureFormalization
 
-noncomputable section
-
 open BetaCurvature
 
 set_option maxRecDepth 200000
@@ -35,11 +33,12 @@ set_option maxHeartbeats 2000000
 theorem fSeriesModel_lt_sq {x : ℝ} (hx : 0 < x) :
     fSeriesModel x < x ^ 2 := by
   have hx2 : 0 < x ^ 2 := by positivity
-  have hS2_shift : 0 < trigammaSeries (1 + x) := trigammaSeries_pos (by linarith)
+  have hS2_shift : 0 < trigammaSeries (x + 1) := trigammaSeries_pos (by linarith)
   have hS2 : 1 / x ^ 2 < trigammaSeries x := by
     rw [trigammaSeries_eq_inv_sq_add_shift hx]
     linarith
   unfold fSeriesModel reciprocalTrigammaSeries
+  rw [inv_eq_one_div]
   exact (div_lt_iff₀ (trigammaSeries_pos hx)).mpr (by
     have := (div_lt_iff₀ hx2).mp hS2
     linarith)
@@ -100,7 +99,11 @@ theorem sub_fSeriesModel_monotone {x₁ x₂ : ℝ} (hx₁ : 0 < x₁) (hle : x�
     · intro x hx
       rw [interior_Icc] at hx
       have hpos : 0 < x := lt_of_lt_of_le hx₁ (le_of_lt hx.1)
-      have hd := (hasDerivAt_id x).sub (fSeriesModel_hasDerivAt hpos)
+      exact ((hasDerivAt_id x).sub (fSeriesModel_hasDerivAt hpos)).differentiableAt.differentiableWithinAt
+    · intro x hx
+      rw [interior_Icc] at hx
+      have hpos : 0 < x := lt_of_lt_of_le hx₁ (le_of_lt hx.1)
+      have hd : HasDerivAt (fun x => x - fSeriesModel x) (1 - phiSeriesModel x) x := by simpa using (hasDerivAt_id x).sub (fSeriesModel_hasDerivAt hpos)
       rw [hd.deriv]
       linarith [phiSeriesModel_lt_one hpos]
   exact hmono ⟨le_refl x₁, hle⟩ ⟨hle, le_refl x₂⟩ hle
@@ -147,6 +150,7 @@ theorem sub_fSeriesModel_lt_half {x : ℝ} (hx1 : 1 ≤ x) :
           mul_le_mul_of_nonneg_left h2 (by linarith)
       _ < 1 := hpoly
   unfold fSeriesModel reciprocalTrigammaSeries
+  rw [inv_eq_one_div]
   have hlt : x - 1 / 2 < 1 / trigammaSeries x :=
     (lt_div_iff₀ hS2_pos).mpr hprod
   linarith
@@ -297,15 +301,12 @@ def AllLeavesJLargeAValid {l u : ℚ} :
   | .leaf xl xh => JLargeALeafValid xl xh
   | .split left right => AllLeavesJLargeAValid left ∧ AllLeavesJLargeAValid right
 
-instance {l u : ℚ} (tree : ArchiveCertificateData.RationalIntervalBisection l u) :
-    Decidable (AllLeavesJLargeAValid tree) := by
-  induction tree with
-  | leaf xl xh =>
-      dsimp [AllLeavesJLargeAValid]
-      infer_instance
-  | split left right ihL ihR =>
-      dsimp [AllLeavesJLargeAValid]
-      exact @instDecidableAnd _ _ ihL ihR
+instance instDecidableAllLeavesJLargeAValid :
+    ∀ {l u : ℚ} (tree : ArchiveCertificateData.RationalIntervalBisection l u),
+      Decidable (AllLeavesJLargeAValid tree)
+  | _, _, .leaf _ _ => by dsimp [AllLeavesJLargeAValid]; infer_instance
+  | _, _, .split left right =>
+      @instDecidableAnd _ _ (instDecidableAllLeavesJLargeAValid left) (instDecidableAllLeavesJLargeAValid right)
 
 /-- Kernel-checked verification of all 77 intervals of `jLargeACover`. -/
 theorem jLargeACover_all_valid :
@@ -417,7 +418,7 @@ theorem auxiliaryI_positive_largeAModerateB :
       0 < auxiliaryIOnSeriesModel a b := by
   intro a b ha100 hbLo hbHi
   have hcov := ArchiveCertificateData.jLargeACover_covers_root b
-    (by exact_mod_cast hbLo) (by exact_mod_cast hbHi)
+    (by norm_num; exact hbLo) hbHi
   exact auxiliaryI_positive_of_jLargeATree
     ArchiveCertificateData.jLargeACover jLargeACover_all_valid ha100 hcov
 
@@ -493,7 +494,9 @@ theorem auxiliaryI_positive_largeB :
       have hmono := sub_fSeriesModel_monotone (by norm_num : (0 : ℝ) < 100) hb100
       have h100_le := fSeriesModel_le_upperBound 2 (by norm_num : (0 : ℚ) < 100)
       have hub : (fSeriesModelUpperBound 2 100 : ℝ) ≤ 100 - 49 / 100 := by
-        exact_mod_cast (by native_decide : fSeriesModelUpperBound 2 100 ≤ 100 - 49 / 100)
+        have hq : fSeriesModelUpperBound 2 100 ≤ 100 - 49 / 100 := by native_decide
+        have hr := Rat.cast_le (K := ℝ).mpr hq
+        push_cast at hr; exact hr
       linarith [show fSeriesModel 100 ≤ (fSeriesModelUpperBound 2 100 : ℝ) by simpa using h100_le]
     have hab_sub : (a + b) - fSeriesModel (a + b) < 1 / 2 :=
       sub_fSeriesModel_lt_half (by linarith : 1 ≤ a + b)
@@ -532,7 +535,7 @@ theorem auxiliaryI_positive_largeB :
 /-- De-singularized remainder part of `phiSecondSeriesModel u` obtained by splitting
 `S_5(u) = u^{-5} + S_5(1 + u)`:
 `phiSecondRem u = (24 * u^{-5} * S_2(u)^2 - 72 * S_3(u) * S_4(u) * S_2(u) + 48 * S_3(u)^3) / S_2(u)^4`. -/
-def phiSecondRem (u : ℝ) : ℝ :=
+noncomputable def phiSecondRem (u : ℝ) : ℝ :=
   (24 * (1 / u ^ 5) * (trigammaSeries u) ^ 2 -
     72 * reciprocalCubeSeries u * reciprocalFourthSeries u * trigammaSeries u +
     48 * (reciprocalCubeSeries u) ^ 3) / (trigammaSeries u) ^ 4
@@ -552,7 +555,7 @@ theorem phiSecondSeriesModel_eq_rem_add_shift5 {u : ℝ} (hu : 0 < u) :
   ring
 
 /-- Polynomial numerator of `(d/du) phiSecondRem u` over `(1 + u^2 * S_2(1 + u))^5`. -/
-def phiSecondRemDerivNum (u : ℝ) : ℝ :=
+noncomputable def phiSecondRemDerivNum (u : ℝ) : ℝ :=
   let A2 := trigammaSeries (1 + u)
   let A3 := reciprocalCubeSeries (1 + u)
   let A4 := reciprocalFourthSeries (1 + u)
@@ -577,7 +580,8 @@ theorem hasDerivAt_phiSecondRem {u : ℝ} (hu : 0 < u) :
   have hS2_pos : 0 < trigammaSeries u := trigammaSeries_pos hu
   have hS2_shift_pos : 0 < trigammaSeries (1 + u) := trigammaSeries_pos (by linarith)
   have hd_u5 : HasDerivAt (fun x : ℝ => 1 / x ^ 5) (-5 / u ^ 6) u := by
-    have hpow := (hasDerivAt_id u).pow 5
+    have hpow : HasDerivAt (fun x : ℝ => x ^ 5) (5 * u ^ 4) u := by
+      simpa using (hasDerivAt_id u).pow 5
     have hinv := hpow.inv (by positivity : u ^ 5 ≠ 0)
     have hfn : (fun x : ℝ => (x ^ 5)⁻¹) = (fun x : ℝ => 1 / x ^ 5) := by
       funext x; simp [one_div]
@@ -624,7 +628,7 @@ theorem hasDerivAt_phiSecondRem {u : ℝ} (hu : 0 < u) :
   have hshift5 : reciprocalFifthSeries u = 1 / u ^ 5 + reciprocalFifthSeries (1 + u) := by
     rw [reciprocalFifthSeries_eq_inv_fifth_add_shift hu, add_comm 1 u]
   rw [hshift2, hshift3, hshift4, hshift5]
-  have hdenom : 0 < 1 + u ^ 2 * trigammaSeries (1 + u) := by positivity
+  have hdenom : 0 < 1 + u ^ 2 * trigammaSeries (1 + u) := by have h0 : 0 ≤ u ^ 2 * trigammaSeries (1 + u) := by { positivity }; linarith
   field_simp [hu_ne, ne_of_gt hdenom]
   ring
 
@@ -644,6 +648,7 @@ theorem shifted_series_bounds_on_subinterval {uLo uHi : ℚ} {u : ℝ}
     have : (uLo : ℝ) ≤ (uHi : ℝ) := le_trans hulo huhi
     have : uLo ≤ uHi := by exact_mod_cast this
     linarith
+  have huLoR : (0 : ℝ) ≤ (uLo : ℝ) := by exact_mod_cast huLo
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · calc
       (trigammaSeriesLowerBound 2 (1 + uHi) : ℝ)
@@ -739,9 +744,14 @@ theorem phiSecondRemDerivNum_le_qUpper {uLo uHi : ℚ} {u : ℝ}
     have : uLo ≤ uHi := by exact_mod_cast this
     linarith
   have huLoR : (0 : ℝ) ≤ (uLo : ℝ) := by exact_mod_cast huLo
+  have huLoR : (0 : ℝ) ≤ (uLo : ℝ) := by exact_mod_cast huLo
   have huR : 0 ≤ u := le_trans huLoR hulo
-  have ha2l_pos : 0 ≤ a2l := le_of_lt (by exact_mod_cast trigammaSeriesLowerBound_pos 2 h1hi)
-  have ha3l_pos : 0 ≤ a3l := le_of_lt (by exact_mod_cast reciprocalCubeSeriesLowerBound_pos 2 h1hi)
+  have ha2l_pos : 0 ≤ a2l := le_of_lt (by
+    show (0 : ℝ) < ((trigammaSeriesLowerBound 2 (1 + uHi) : ℚ) : ℝ)
+    exact_mod_cast trigammaSeriesLowerBound_pos 2 h1hi)
+  have ha3l_pos : 0 ≤ a3l := le_of_lt (by
+    show (0 : ℝ) < ((reciprocalCubeSeriesLowerBound 2 (1 + uHi) : ℚ) : ℝ)
+    exact_mod_cast reciprocalCubeSeriesLowerBound_pos 2 h1hi)
   have ha4l_pos : 0 ≤ a4l := by
     have h1hiR : (0 : ℝ) < ((1 + uHi : ℚ) : ℝ) := by exact_mod_cast h1hi
     have := fourthSeriesEMLowerAt_pos h1hiR 2 (by decide)
@@ -850,27 +860,27 @@ theorem phiSecondRemDerivNum_le_on_small {u : ℝ} (hu : 0 < u) (hu5 : u ≤ 1 /
   · have hq := phiSecondRemDerivNum_le_qUpper (uLo := 0) (uHi := 1 / 15)
       (by norm_num) (le_of_lt (by simpa using hu)) (by simpa using h1)
     have hrat : (qPhiSecondRemDerivNumUpper 0 (1 / 15) : ℝ) ≤ 58 / 5 := by
-      exact_mod_cast (by native_decide : qPhiSecondRemDerivNumUpper 0 (1 / 15) ≤ 58 / 5)
+      have hq : qPhiSecondRemDerivNumUpper 0 (1 / 15) ≤ 58 / 5 := by { native_decide }; have hr := Rat.cast_le (K := ℝ).mpr hq; push_cast at hr; exact hr
     exact le_trans hq hrat
   · push_neg at h1
     by_cases h2 : u ≤ 2 / 15
     · have hq := phiSecondRemDerivNum_le_qUpper (uLo := 1 / 15) (uHi := 2 / 15)
         (by norm_num) (le_of_lt (by simpa using h1)) (by simpa using h2)
       have hrat : (qPhiSecondRemDerivNumUpper (1 / 15) (2 / 15) : ℝ) ≤ 58 / 5 := by
-        exact_mod_cast (by native_decide : qPhiSecondRemDerivNumUpper (1 / 15) (2 / 15) ≤ 58 / 5)
+        have hq : qPhiSecondRemDerivNumUpper (1 / 15) (2 / 15) ≤ 58 / 5 := by { native_decide }; have hr := Rat.cast_le (K := ℝ).mpr hq; push_cast at hr; exact hr
       exact le_trans hq hrat
     · push_neg at h2
       by_cases h3 : u ≤ 1 / 6
       · have hq := phiSecondRemDerivNum_le_qUpper (uLo := 2 / 15) (uHi := 1 / 6)
           (by norm_num) (le_of_lt (by simpa using h2)) (by simpa using h3)
         have hrat : (qPhiSecondRemDerivNumUpper (2 / 15) (1 / 6) : ℝ) ≤ 58 / 5 := by
-          exact_mod_cast (by native_decide : qPhiSecondRemDerivNumUpper (2 / 15) (1 / 6) ≤ 58 / 5)
+          have hq : qPhiSecondRemDerivNumUpper (2 / 15) (1 / 6) ≤ 58 / 5 := by { native_decide }; have hr := Rat.cast_le (K := ℝ).mpr hq; push_cast at hr; exact hr
         exact le_trans hq hrat
       · push_neg at h3
         have hq := phiSecondRemDerivNum_le_qUpper (uLo := 1 / 6) (uHi := 1 / 5)
           (by norm_num) (le_of_lt (by simpa using h3)) (by simpa using hu5)
         have hrat : (qPhiSecondRemDerivNumUpper (1 / 6) (1 / 5) : ℝ) ≤ 58 / 5 := by
-          exact_mod_cast (by native_decide : qPhiSecondRemDerivNumUpper (1 / 6) (1 / 5) ≤ 58 / 5)
+          have hq : qPhiSecondRemDerivNumUpper (1 / 6) (1 / 5) ≤ 58 / 5 := by { native_decide }; have hr := Rat.cast_le (K := ℝ).mpr hq; push_cast at hr; exact hr
         exact le_trans hq hrat
 
 /-- Lipschitz upper bound `phiSecondSeriesModel u₂ - phiSecondSeriesModel u₁ ≤ (63 / 5) * (u₂ - u₁)`
@@ -893,14 +903,18 @@ theorem phiSecondSeriesModel_sub_le_on_small {u₁ u₂ : ℝ}
       · intro u hu
         rw [interior_Icc] at hu
         have hpos : 0 < u := lt_of_lt_of_le hu₁ (le_of_lt hu.1)
+        exact ((hasDerivAt_phiSecondRem hpos).sub
+          ((hasDerivAt_id u).const_mul (58 / 5 : ℝ))).differentiableAt.differentiableWithinAt
+      · intro u hu
+        rw [interior_Icc] at hu
+        have hpos : 0 < u := lt_of_lt_of_le hu₁ (le_of_lt hu.1)
         have hu_le5 : u ≤ 1 / 5 := le_trans (le_of_lt hu.2) hu₂
-        have hd := (hasDerivAt_phiSecondRem hpos).sub
-          ((hasDerivAt_id u).const_mul (58 / 5 : ℝ))
+        have hd : HasDerivAt ψ (phiSecondRemDerivNum u / (1 + u ^ 2 * trigammaSeries (1 + u)) ^ 5 - 58 / 5) u := by simpa [ψ] using (hasDerivAt_phiSecondRem hpos).sub ((hasDerivAt_id u).const_mul (58 / 5 : ℝ))
         rw [hd.deriv]
         have hnum := phiSecondRemDerivNum_le_on_small hpos hu_le5
         have hS2_pos : 0 < trigammaSeries (1 + u) := trigammaSeries_pos (by linarith)
         have hden_ge1 : (1 : ℝ) ≤ (1 + u ^ 2 * trigammaSeries (1 + u)) ^ 5 := by
-          have : (1 : ℝ) ≤ 1 + u ^ 2 * trigammaSeries (1 + u) := by positivity
+          have : (1 : ℝ) ≤ 1 + u ^ 2 * trigammaSeries (1 + u) := by have h0 : 0 ≤ u ^ 2 * trigammaSeries (1 + u) := by { positivity }; linarith
           exact one_le_pow₀ this
         have hdiv : phiSecondRemDerivNum u / (1 + u ^ 2 * trigammaSeries (1 + u)) ^ 5 ≤ 58 / 5 := by
           rw [div_le_iff₀ (by positivity)]
@@ -923,7 +937,9 @@ theorem phiSecondSeriesModel_sub_le_on_small {u₁ u₂ : ℝ}
         _ ≤ (reciprocalFifthSeriesUpperBound 2 1 : ℝ) :=
             by simpa using reciprocalFifthSeries_le_upperBound 2 (by norm_num : (0 : ℚ) < 1)
         _ ≤ 21 / 20 := by
-            exact_mod_cast (by native_decide : reciprocalFifthSeriesUpperBound 2 1 ≤ 21 / 20)
+            have hq : reciprocalFifthSeriesUpperBound 2 1 ≤ 21 / 20 := by native_decide
+            have hr := Rat.cast_le (K := ℝ).mpr hq
+            push_cast at hr; exact hr
     have hfsq : (fSeriesModel u₂) ^ 2 - (fSeriesModel u₁) ^ 2 ≤ (4 / 125 : ℝ) * (u₂ - u₁) := by
       let χ : ℝ → ℝ := fun u => (fSeriesModel u) ^ 2 - (4 / 125 : ℝ) * u
       have hanti : AntitoneOn χ (Set.Icc u₁ u₂) := by
@@ -935,9 +951,13 @@ theorem phiSecondSeriesModel_sub_le_on_small {u₁ u₂ : ℝ}
         · intro u hu
           rw [interior_Icc] at hu
           have hpos : 0 < u := lt_of_lt_of_le hu₁ (le_of_lt hu.1)
+          exact (((fSeriesModel_hasDerivAt hpos).pow 2).sub
+            ((hasDerivAt_id u).const_mul (4 / 125 : ℝ))).differentiableAt.differentiableWithinAt
+        · intro u hu
+          rw [interior_Icc] at hu
+          have hpos : 0 < u := lt_of_lt_of_le hu₁ (le_of_lt hu.1)
           have hu_le5 : u ≤ 1 / 5 := le_trans (le_of_lt hu.2) hu₂
-          have hd := ((fSeriesModel_hasDerivAt hpos).pow 2).sub
-            ((hasDerivAt_id u).const_mul (4 / 125 : ℝ))
+          have hd : HasDerivAt χ (((2 : Nat) : ℝ) * fSeriesModel u ^ (2 - 1) * phiSeriesModel u - 4 / 125) u := by simpa [χ] using ((fSeriesModel_hasDerivAt hpos).pow 2).sub ((hasDerivAt_id u).const_mul (4 / 125 : ℝ))
           rw [hd.deriv]
           have hf_lt : fSeriesModel u < u ^ 2 := fSeriesModel_lt_sq hpos
           have hphi_le : phiSeriesModel u ≤ 2 * u := phiSeriesModel_le_two_mul hpos
@@ -969,7 +989,7 @@ theorem phiSecondSeriesModel_sub_le_on_small {u₁ u₂ : ℝ}
 
 /-- Second-order midpoint pairing function for `φ` and `φ'`:
 `phiMidpointPairingAux x b t = (φ(x+b-t) - φ(x+t)) - ((b - 2t)/2) * (φ'(x+b-t) + φ'(x+t))`. -/
-def phiMidpointPairingAux (x b t : ℝ) : ℝ :=
+noncomputable def phiMidpointPairingAux (x b t : ℝ) : ℝ :=
   (phiSeriesModel (x + b - t) - phiSeriesModel (x + t)) -
     ((b - 2 * t) / 2) * (phiPrimeSeriesModel (x + b - t) + phiPrimeSeriesModel (x + t))
 
@@ -1010,7 +1030,7 @@ theorem phi_trapezoid_error_lower_bound {x b : ℝ}
       2 * (phiSeriesModel (x + b) - phiSeriesModel x) -
         b * (phiPrimeSeriesModel (x + b) + phiPrimeSeriesModel x) := by
   let Ψ : ℝ → ℝ := fun t =>
-    phiMidpointPairingAux x b t - (21 / 20 : ℝ) * (b - 2 * t) ^ 3
+    phiMidpointPairingAux x b t + (21 / 20 : ℝ) * (b - 2 * t) ^ 3
   have hanti : AntitoneOn Ψ (Set.Icc 0 (b / 2)) := by
     apply antitoneOn_of_deriv_nonpos (convex_Icc 0 (b / 2))
     · intro t ht
@@ -1021,7 +1041,7 @@ theorem phi_trapezoid_error_lower_bound {x b : ℝ}
         have hlin : HasDerivAt (fun s : ℝ => b - 2 * s) (-2) t := by
           simpa using (hasDerivAt_const t b).sub ((hasDerivAt_id t).const_mul 2)
         simpa using (hlin.pow 3).const_mul (21 / 20 : ℝ)
-      exact ((hasDerivAt_phiMidpointPairingAux hxt hxbt).sub hcube).continuousAt.continuousWithinAt
+      exact ((hasDerivAt_phiMidpointPairingAux hxt hxbt).add hcube).continuousAt.continuousWithinAt
     · intro t ht
       rw [interior_Icc] at ht
       have hxt : 0 < x + t := by linarith [ht.1]
@@ -1031,14 +1051,25 @@ theorem phi_trapezoid_error_lower_bound {x b : ℝ}
         have hlin : HasDerivAt (fun s : ℝ => b - 2 * s) (-2) t := by
           simpa using (hasDerivAt_const t b).sub ((hasDerivAt_id t).const_mul 2)
         simpa using (hlin.pow 3).const_mul (21 / 20 : ℝ)
-      have hd := (hasDerivAt_phiMidpointPairingAux hxt hxbt).sub hcube
+      exact ((hasDerivAt_phiMidpointPairingAux hxt hxbt).add hcube).differentiableAt.differentiableWithinAt
+    · intro t ht
+      rw [interior_Icc] at ht
+      have hxt : 0 < x + t := by linarith [ht.1]
+      have hxbt : 0 < x + b - t := by linarith [ht.2]
+      have hcube : HasDerivAt (fun s : ℝ => (21 / 20 : ℝ) * (b - 2 * s) ^ 3)
+          ((21 / 20 : ℝ) * (3 * (b - 2 * t) ^ 2 * (-2))) t := by
+        have hlin : HasDerivAt (fun s : ℝ => b - 2 * s) (-2) t := by
+          simpa using (hasDerivAt_const t b).sub ((hasDerivAt_id t).const_mul 2)
+        simpa using (hlin.pow 3).const_mul (21 / 20 : ℝ)
+      have hd := (hasDerivAt_phiMidpointPairingAux hxt hxbt).add hcube
       rw [hd.deriv]
       have hlip := phiSecondSeriesModel_sub_le_on_small hxt
         (by linarith [ht.2] : x + t ≤ x + b - t)
         (by linarith [ht.1] : x + b - t ≤ 1 / 5)
       have hw : 0 ≤ (b - 2 * t) / 2 := by linarith [ht.2]
       have hmul := mul_le_mul_of_nonneg_left hlip hw
-      nlinarith
+      have hrhs : (b - 2 * t) / 2 * ((63 / 5 : ℝ) * (x + b - t - (x + t))) + (21 / 20 : ℝ) * (3 * (b - 2 * t) ^ 2 * (-2)) = 0 := by ring
+      linarith
   have hcmp := hanti ⟨le_refl 0, by linarith⟩ ⟨by linarith, le_refl (b / 2)⟩ (by linarith)
   have hhalf : Ψ (b / 2) = 0 := by
     dsimp [Ψ, phiMidpointPairingAux]
@@ -1048,15 +1079,16 @@ theorem phi_trapezoid_error_lower_bound {x b : ℝ}
   have hzero :
       2 * Ψ 0 =
         2 * (phiSeriesModel (x + b) - phiSeriesModel x) -
-          b * (phiPrimeSeriesModel (x + b) + phiPrimeSeriesModel x) -
+          b * (phiPrimeSeriesModel (x + b) + phiPrimeSeriesModel x) +
           (21 / 10 : ℝ) * b ^ 3 := by
     dsimp [Ψ, phiMidpointPairingAux]
     ring
+  have hb3 : 0 ≤ b ^ 3 := pow_nonneg (le_of_lt hb) 3
   linarith
 
 /-- Bracket expression in the `I(a,b) / b^4` identity for `smallSquare`:
 `smallSquareBracket a b = b4Q b * (φ(a+b) - φ(b)) + (2*(f(a+b) - f(a) - f(b) - b*φ(a)) - b*(φ(a+b) - φ(a) - φ(b))) / b^3`. -/
-def smallSquareBracket (a b : ℝ) : ℝ :=
+noncomputable def smallSquareBracket (a b : ℝ) : ℝ :=
   b4Q b * (phiSeriesModel (a + b) - phiSeriesModel b) +
     (2 * (fSeriesModel (a + b) - fSeriesModel a - fSeriesModel b - b * phiSeriesModel a) -
       b * (phiSeriesModel (a + b) - phiSeriesModel a - phiSeriesModel b)) / b ^ 3
@@ -1066,7 +1098,7 @@ theorem auxiliaryIOnSeriesModel_div_b4_eq_smallSquareBracket {a b : ℝ} (hb : b
     auxiliaryIOnSeriesModel a b / b ^ 4 =
       b4P a * smallSquareBracket a b + (b4K a b - b4F b) ^ 2 := by
   rw [auxiliaryIOnSeriesModel_div_b4_identity hb]
-  unfold smallSquareBracket b4P b4F b4Q b4Omega b4K b4L b4V additiveIncrement
+  simp only [smallSquareBracket, b4P, b4F, b4Q, b4Omega, b4K, b4L, b4V, additiveIncrement]
   field_simp [hb]
   ring
 
@@ -1109,14 +1141,14 @@ theorem b4Q_mul_phiPrime_lower_on_smallSquare {x b : ℝ}
     have hsound := qB4QLower_sound (bLo := 0) (bHi := 1 / 10)
       (by norm_num) hb (le_of_lt (by simpa using hb)) (by simpa using hb10)
     have hrat : (7 / 5 : ℝ) ≤ (qB4QLower 0 (1 / 10) : ℝ) := by
-      exact_mod_cast (by native_decide : (7 / 5 : ℚ) ≤ qB4QLower 0 (1 / 10))
+      have hq : (7 / 5 : ℚ) ≤ qB4QLower 0 (1 / 10) := by { native_decide }; have hr := Rat.cast_le (K := ℝ).mpr hq; push_cast at hr; exact hr
     exact le_trans hrat hsound
   have hphip : (38 / 25 : ℝ) ≤ phiPrimeSeriesModel (x + b) := by
     have hanti := phiPrimeSeriesModel_le_of_le_positive (by linarith : 0 < x + b)
       (by linarith : x + b ≤ (1 / 5 : ℝ))
     have h02 := (qPhiPrime30_bounds (by norm_num : (0 : ℚ) < 1 / 5)).1
     have hrat : (38 / 25 : ℝ) ≤ (qPhiPrimeLower30 (1 / 5) : ℝ) := by
-      exact_mod_cast (by native_decide : (38 / 25 : ℚ) ≤ qPhiPrimeLower30 (1 / 5))
+      have hq : (38 / 25 : ℚ) ≤ qPhiPrimeLower30 (1 / 5) := by { native_decide }; have hr := Rat.cast_le (K := ℝ).mpr hq; push_cast at hr; exact hr
     exact le_trans hrat (le_trans (by simpa using h02) hanti)
   have : (266 / 125 : ℝ) = (7 / 5 : ℝ) * (38 / 25 : ℝ) := by norm_num
   rw [this]
@@ -1176,9 +1208,13 @@ theorem auxiliaryI_positive_smallSquare :
     · intro x hx
       rw [interior_Icc] at hx
       have hx_pos : 0 < x := lt_of_lt_of_le hε_pos (le_of_lt hx.1)
+      exact ((hasDerivAt_smallSquareBracket hx_pos hb).sub
+        ((hasDerivAt_id x).const_mul (1 / 40 : ℝ))).differentiableAt.differentiableWithinAt
+    · intro x hx
+      rw [interior_Icc] at hx
+      have hx_pos : 0 < x := lt_of_lt_of_le hε_pos (le_of_lt hx.1)
       have hx_le10 : x ≤ 1 / 10 := le_trans (le_of_lt hx.2) ha10
-      have hd := (hasDerivAt_smallSquareBracket hx_pos hb).sub
-        ((hasDerivAt_id x).const_mul (1 / 40 : ℝ))
+      have hd : HasDerivAt Φ (b4Q b * phiPrimeSeriesModel (x + b) + (2 * (phiSeriesModel (x + b) - phiSeriesModel x) - b * (phiPrimeSeriesModel (x + b) + phiPrimeSeriesModel x)) / b ^ 3 - 1 / 40) x := by simpa [Φ] using (hasDerivAt_smallSquareBracket hx_pos hb).sub ((hasDerivAt_id x).const_mul (1 / 40 : ℝ))
       rw [hd.deriv]
       have h1 := b4Q_mul_phiPrime_lower_on_smallSquare hx_pos hx_le10 hb hb10
       have h2 := phi_trapezoid_error_lower_bound hx_pos hx_le10 hb hb10
@@ -1202,6 +1238,7 @@ theorem auxiliaryI_positive_smallSquare :
       linarith
     linarith
   have hbracket_pos : 0 < smallSquareBracket a b := by
+    rw [neg_div] at hnear
     have : (1 / 40 : ℝ) * (a - ε) ≥ a / 80 := by linarith
     linarith
   have hP_pos : 0 < b4P a := phiSeriesModel_pos ha
@@ -1219,7 +1256,7 @@ theorem auxiliaryI_positive_smallSquare :
 /-! ## Section 6: Unconditional Global Positivity of `auxiliaryIOnSeriesModel` -/
 
 /-- Complete bundle of all archived scalar residual certificates (v23). -/
-def archivedScalarIResidualCertificatesV23 : ArchivedScalarIResidualCertificatesV18 where
+noncomputable def archivedScalarIResidualCertificatesV23 : ArchivedScalarIResidualCertificatesV18 where
   smallSquare := auxiliaryI_positive_smallSquare
   smallA01 := smallA01_all_leaves_certified
   smallA1To10 := smallA1To10_all_leaves_certified
@@ -1234,7 +1271,5 @@ def archivedScalarIResidualCertificatesV23 : ArchivedScalarIResidualCertificates
 theorem auxiliaryIOnSeriesModel_positive_all :
     ∀ a b : ℝ, 0 < a → 0 < b → 0 < auxiliaryIOnSeriesModel a b :=
   auxiliaryI_positive_global_from_leaf_families_v18 archivedScalarIResidualCertificatesV23
-
-end
 
 end CurvatureFormalization

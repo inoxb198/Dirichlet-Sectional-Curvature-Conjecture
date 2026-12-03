@@ -129,18 +129,20 @@ theorem phiPrimeSeriesModel_interval_bounds
     ring
   rw [hformula]
   constructor
-  · have hneg :=
-      (mul_le_mul_of_nonpos_left hterm2Lower (by norm_num : (-6 : ℝ) ≤ 0))
+  · have h6 : 6 * S₄ / S₂ ^ 2 ≤ 6 * U₄ / L₂ ^ 2 := by
+      rw [mul_div_assoc, mul_div_assoc]
+      exact mul_le_mul_of_nonneg_left hterm2Lower (by norm_num)
     change
       8 * L₃ ^ 2 / U₂ ^ 3 - 6 * U₄ / L₂ ^ 2 ≤
         8 * S₃ ^ 2 / S₂ ^ 3 - 6 * S₄ / S₂ ^ 2
-    nlinarith [hterm1Lower, hneg]
-  · have hneg :=
-      (mul_le_mul_of_nonpos_left hterm2Upper (by norm_num : (-6 : ℝ) ≤ 0))
+    linarith [hterm1Lower, h6]
+  · have h6 : 6 * L₄ / U₂ ^ 2 ≤ 6 * S₄ / S₂ ^ 2 := by
+      rw [mul_div_assoc, mul_div_assoc]
+      exact mul_le_mul_of_nonneg_left hterm2Upper (by norm_num)
     change
       8 * S₃ ^ 2 / S₂ ^ 3 - 6 * S₄ / S₂ ^ 2 ≤
         8 * U₃ ^ 2 / L₂ ^ 3 - 6 * L₄ / U₂ ^ 2
-    nlinarith [hterm1Upper, hneg]
+    linarith [hterm1Upper, h6]
 
 /-- The secant slope of `φ` is bounded by any uniform upper bound for `φ′`
 on the open segment.  This is the mean-value-theorem step needed to turn the

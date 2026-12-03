@@ -267,13 +267,20 @@ theorem phiSecondSeriesModel_neg_small {x : ℝ} (hx : 0 < x) (hsmall : x ≤ (1
   have hmain_neg :
       -T₂ + 3 * T₃ * x + T₂ ^ 2 * x ^ 2 + T₅ * x ^ 3 + 6 * T₃ ^ 2 * x ^ 4 +
         2 * T₂ * T₅ * x ^ 5 + (T₂ ^ 2 * T₅ + 2 * T₃ ^ 3) * x ^ 7 < 0 := by
-    have h1 : 3 * T₃ * x ≤ 3 * 2 * (1 / 20) := by nlinarith [hT₃hi, hT₃pos, hsmall, hx]
-    have h2 : T₂ ^ 2 * x ^ 2 ≤ 4 * (1 / 400) := by nlinarith [hT₂sq, sq_nonneg x, hx2]
-    have h3 : T₅ * x ^ 3 ≤ 2 * (1 / 8000) := by nlinarith [hT₅hi, hT₅pos, pow_nonneg (le_of_lt hx) 3, hx3]
-    have h4 : 6 * T₃ ^ 2 * x ^ 4 ≤ 6 * 4 * (1 / 160000) := by nlinarith [hT₃sq, pow_nonneg (le_of_lt hx) 4, hx4]
-    have h5 : 2 * T₂ * T₅ * x ^ 5 ≤ 2 * 4 * (1 / 3200000) := by nlinarith [hT₂T₅, pow_nonneg (le_of_lt hx) 5, hx5]
-    have h7 : (T₂ ^ 2 * T₅ + 2 * T₃ ^ 3) * x ^ 7 ≤ (8 + 2 * 8) * (1 / 1280000000) := by
-      nlinarith [hT₂sqT₅, hT₃cube, pow_nonneg (le_of_lt hx) 7, hx7]
+    have h1 : 3 * T₃ * x ≤ 3 * 2 * (1 / 20) := by
+      have h3T : 3 * T₃ ≤ 3 * 2 := by linarith [hT₃hi]
+      exact mul_le_mul h3T hsmall (le_of_lt hx) (by norm_num)
+    have h2 : T₂ ^ 2 * x ^ 2 ≤ 4 * (1 / 400) :=
+      mul_le_mul hT₂sq hx2 (sq_nonneg x) (by norm_num)
+    have h3 : T₅ * x ^ 3 ≤ 2 * (1 / 8000) :=
+      mul_le_mul hT₅hi hx3 (pow_nonneg (le_of_lt hx) 3) (by norm_num)
+    have h4 : 6 * T₃ ^ 2 * x ^ 4 ≤ 6 * 4 * (1 / 160000) :=
+      mul_le_mul (by linarith [hT₃sq]) hx4 (pow_nonneg (le_of_lt hx) 4) (by norm_num)
+    have h5 : 2 * T₂ * T₅ * x ^ 5 ≤ 2 * 4 * (1 / 3200000) := by
+      have h2T : 2 * T₂ * T₅ ≤ 2 * 4 := by linarith [hT₂T₅]
+      exact mul_le_mul h2T hx5 (pow_nonneg (le_of_lt hx) 5) (by norm_num)
+    have h7 : (T₂ ^ 2 * T₅ + 2 * T₃ ^ 3) * x ^ 7 ≤ (8 + 2 * 8) * (1 / 1280000000) :=
+      mul_le_mul (by linarith [hT₂sqT₅, hT₃cube]) hx7 (pow_nonneg (le_of_lt hx) 7) (by norm_num)
     linarith [hT₂lo, h1, h2, h3, h4, h5, h7]
   have hx7W : x ^ 7 * phiSecondNumerator x < 0 := by
     rw [hW_id]
@@ -329,7 +336,7 @@ theorem reciprocalCubeSeries_le_div_mul_trigammaSeries {x : ℝ} (hx : 0 < x) :
   · intro k
     unfold reciprocalCubeTerm reciprocalSquareTerm
     have hxk : 0 < x + (k : ℝ) := by positivity
-    have hle : x ≤ x + (k : ℝ) := by positivity
+    have hle : x ≤ x + (k : ℝ) := le_add_of_nonneg_right (Nat.cast_nonneg k)
     rw [div_mul_div_comm, one_mul]
     apply (div_le_div_iff₀ (pow_pos hxk 3) (mul_pos hx (sq_pos_of_pos hxk))).2
     nlinarith [sq_pos_of_pos hxk, hle]
@@ -388,8 +395,9 @@ theorem mul_phiPrimeSeriesModel_le_phiSeriesModel {x : ℝ} (hx : 0 < x) :
     have : ε ≤ x / 2 := min_le_left _ _
     linarith
   have hsec := (phiSeriesModel_secant_bounds hεpos hεlt).1
-  have hmul : (x - ε) * phiPrimeSeriesModel x ≤ phiSeriesModel x - phiSeriesModel ε :=
-    (le_div_iff₀ (sub_pos.mpr hεlt)).1 hsec
+  have hmul : (x - ε) * phiPrimeSeriesModel x ≤ phiSeriesModel x - phiSeriesModel ε := by
+    rw [mul_comm]
+    exact (le_div_iff₀ (sub_pos.mpr hεlt)).1 hsec
   have hphiε : 0 < phiSeriesModel ε := phiSeriesModel_pos hεpos
   have hεbound : ε ≤ (x * phiPrimeSeriesModel x - phiSeriesModel x) / (2 * phiPrimeSeriesModel x) :=
     min_le_right _ _
@@ -412,8 +420,9 @@ theorem phiSeriesModel_div_self_antitone {x₀ x₁ : ℝ} (hx₀ : 0 < x₀) (h
   · have hlt : x₀ < x₁ := lt_of_le_of_ne hle hEq
     have hx₁ : 0 < x₁ := lt_trans hx₀ hlt
     have hsec := (phiSeriesModel_secant_bounds hx₀ hlt).2
-    have hdiff : phiSeriesModel x₁ - phiSeriesModel x₀ ≤ (x₁ - x₀) * phiPrimeSeriesModel x₀ :=
-      (div_le_iff₀ (sub_pos.mpr hlt)).1 hsec
+    have hdiff : phiSeriesModel x₁ - phiSeriesModel x₀ ≤ (x₁ - x₀) * phiPrimeSeriesModel x₀ := by
+      rw [mul_comm]
+      exact (div_le_iff₀ (sub_pos.mpr hlt)).1 hsec
     have htan := mul_phiPrimeSeriesModel_le_phiSeriesModel hx₀
     rw [div_le_div_iff₀ hx₁ hx₀]
     nlinarith
@@ -534,7 +543,7 @@ theorem fSeriesModel_taylor_lower_bound {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
   obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope g₀ g₁ ha hcont₀ hdiff₀
   have hg₁c : 0 ≤ g₁ c := hg₁_nonneg c hc
   have hg₀0 : g₀ 0 = 0 := by simp [g₀]
-  have hdiv : 0 ≤ (g₀ a - g₀ 0) / (a - 0) := by linarith [hslope, hg₁c]
+  have hdiv : 0 ≤ (g₀ a - g₀ 0) / (a - 0) := by rw [← hslope]; exact hg₁c
   have hmul := (le_div_iff₀ (by linarith : 0 < a - 0)).1 hdiv
   dsimp [g₀] at hmul hg₀0
   rw [show b + a = a + b by ring] at hmul

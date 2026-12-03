@@ -1,0 +1,151 @@
+Continuation v16 check log
+Date: 2026-10-23
+Root: curvature_proof_package
+
+IMPORTANT LIMIT
+--------------
+Neither `lean`, `lake`, nor `elan` is installed in this runtime.  No Lean parser,
+elaborator, kernel check, or `lake build` was run.  The source hygiene script
+only detects textual `sorry`/`admit`/custom-axiom patterns; it does not establish
+that the newly added Lean declarations compile.  Mathematical supplement proofs
+and finite regression tests are reported separately below.
+
+LEAN SOURCE HYGIENE
+-------------------
+Command:
+  python lean4/scripts/check_lean_hygiene.py
+Result:
+  PASS: 37 Lean source files; no textual sorry/admit/axiom tokens.
+Interpretation:
+  Source-text hygiene only; not Lean syntax/elaboration verification.
+
+EXTERIOR-SQUARE / SCHUR REGRESSIONS
+-----------------------------------
+Command:
+  python audit/verify_exterior_square_identity.py
+Result:
+  PASS compound rank-one entry identity: 1000 exact-rational cases
+  PASS full exterior-square identity: 120 exact-rational finite cases (n=2..7)
+  PASS sharp Schur minimizer: 250 exact-rational equality cases
+Interpretation:
+  These tests are exact-rational finite checks, not a universal proof by testing.
+  The universal derivation is in proofs/v16_exterior_square_and_lorentzian_chain.md.
+
+Command:
+  python audit/verify_new_lean_identities.py
+Result: PASS symbolic identities for Schur sum-of-squares, sharpness/equality,
+denominator cancellation, weighted Cauchy--Schwarz factorization, and the
+three-coordinate increment split.  Script explicitly states these are not Lean
+kernel checks.
+
+Command:
+  python audit/verify_boundary_identities.py
+Result: PASS; four boundary/determinant identities simplify exactly to zero.
+
+SERIES-IDENTITY / RATIONAL-DATA CHECKS
+-------------------------------------
+Command:
+  python audit/verify_series_derivative_formulas.py
+Result: PASS formulas for (1/S2)' through the third derivative; script's
+limitation on convergence, termwise differentiation, and special-function
+identification remains in force.
+
+Command:
+  python audit/verify_new_series_identities.py
+Result: PASS forward-square telescope, square upper-bound denominator,
+inverse-bound cancellation, and cube telescope identities.
+
+Command:
+  python audit/verify_fifth_em_identities.py
+Result: PASS exact S5 Euler--Maclaurin residual and B6 remainder-gap identities;
+residual numerators have strictly positive integer coefficients.
+
+Command:
+  python audit/verify_phi_second_corner_data.py
+Result: PASS exact-rational independent corner-table audit; 17,207 leaves tile
+[1/20,10] with no gaps/overlaps; all S2/S3/S4/S5 endpoint calculations checked;
+all W upper margins negative; closest exact W upper diagnostic approximately
+-3.16776666103352e-12.  The table's source SHA-256 is
+19c319de15898eabce000793f0880080f422203af6aa3dc50306d891a093e7fc.
+
+Command:
+  python audit/verify_series_scalar_corner_data.py
+Result: PASS independent recomputation of 41,229 direct-I corner rows; archive
+hashes and row counts match; every outward-rounded D/P/F/G constant and integer-
+scaled corner margin passes its directed rational check.
+
+Command:
+  python audit/verify_regional_series_leaf_example.py
+Result: PASS archived direct-I leaf constants, four outward-directed corner
+bounds, and strictly positive exact rational corner margin.
+
+Command:
+  python certificates/lean_audit/audit_sharp_em_formulas.py
+Result: PASS S2 and S3 residual/majorant-gap identities; all four rational
+certificates have positive-coefficient numerators.
+
+GLOBAL SCALAR CERTIFICATE CHECKS
+--------------------------------
+Commands and results (run independently to avoid the monolithic timeout):
+
+  python certificates/audit_scripts/audit_I_direct_boxes.py
+    PASS: 8,653-leaf direct-I region and 32,576-leaf mid region; minima
+    9.33022133807653e-10 and 3.85173968472637e-09, respectively.
+
+  python certificates/audit_scripts/audit_I_small_a_boxes.py
+    PASS: 10,533-, 33-, and 1-leaf regions; minima
+    1.13132564904e-07, 0.0648601813509, and 0.862747730036.
+
+  python certificates/audit_scripts/audit_I_b4_boxes.py
+    PASS: 11- and 18-leaf regions; minima 0.007184836848 and 0.00124358693315.
+
+  python certificates/audit_scripts/audit_phi_concavity.py
+    PASS: 17,207 exact interval leaves; all upper bounds negative.
+
+  python certificates/audit_scripts/audit_J_large_a.py
+    PASS: 77-interval tail cover; minimum lower margin 1.79952625445e-06.
+
+  python certificates/scalar_certificates/audit_new_scalar_certificates.py
+    PASS: increment certificate 3,832 boxes; phi<h comparison 70 intervals.
+
+  python certificates/scalar_certificates/certify_ineq1_small_square_01_fixed.py
+    PASS: degree-50 Taylor/Bernstein check proves H > 7.9 on [0,0.1]^2;
+    certified lower diagnostic 10.89332650703807.
+
+  python certificates/scalar_certificates/certify_phi_concavity_tails.py
+    PASS: near-zero and large-argument tail bounds; degree-34 Bernstein maximum
+    -1/48 for the large-tail polynomial.
+
+  python certificates/scalar_certificates/certify_ineq1_large_b_analytic.py
+    PASS: all listed rational Bernstein coefficients strictly positive.
+
+  python audit/beta_certificate.py
+    PASS: compact, mixed, small-strip, mixed-limit, and large-large Beta regions;
+    large-large analytic margin 32147/2304000; script reports
+    ALL CERTIFICATES PASSED in 3.071s.
+
+A combined invocation containing multiple interval audits hit its wall-clock
+limit after the direct-I and small-a audits; the slower audits were rerun
+individually as listed above and passed.  Do not interpret that timeout as a
+completed run of `certificates/verify_all.py`.
+
+ADDED V16 SOURCE CANDIDATES
+---------------------------
+`lean4/CurvatureFormalization/ExteriorSquareSchur.lean` now contains:
+  * exterior_pair_schur_form_positive_of_support
+  * exterior_pair_schur_form_positive_of_aggregate_corner_gap_support
+  * exterior_pair_schur_form_positive_of_superadditive_corner_gap_support
+
+These bridge the all-support positivity case split to the abstract aggregate
+corner and superadditivity hypotheses.  They are source-level proof candidates,
+not compiler-verified Lean theorems in this environment.
+
+MATHEMATICAL SUPPLEMENT
+-----------------------
+`proofs/v16_exterior_square_and_lorentzian_chain.md` gives the finite-index
+exterior-square expansion and contraction, exact Schur minimization and equality
+case, aggregate tail substitutions, Lorentzian induced-metric/normal/second-
+fundamental-form calculation, rank-one Gram inverse, diagonal similarity, and
+timelike Gauss-equation curvature criterion.  The source proves those steps at
+the manuscript level; it does not claim that those differential-geometric steps
+have been formalized and kernel-checked in Lean.

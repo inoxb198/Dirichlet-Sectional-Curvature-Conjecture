@@ -22,11 +22,10 @@ noncomputable section
 def skewExteriorCoordinate {ι : Type*} (x : ι → ι → ℝ) (i j : ι) : ℝ :=
   x i j - x j i
 
-@[simp] theorem skewExteriorCoordinate_swap {ι : Type*}
+theorem skewExteriorCoordinate_swap {ι : Type*}
     (x : ι → ι → ℝ) (i j : ι) :
     skewExteriorCoordinate x j i = -skewExteriorCoordinate x i j := by
   simp [skewExteriorCoordinate]
-  ring
 
 @[simp] theorem skewExteriorCoordinate_diag {ι : Type*}
     (x : ι → ι → ℝ) (i : ι) :
@@ -163,7 +162,7 @@ theorem exterior_gap_full_diagonal_contraction_identity
       by_cases hjk : j = k <;> simp [kroneckerDelta, hjk]
     rw [hcongr, Finset.sum_ite_eq Finset.univ j]
     simp [Finset.mem_univ]
-    rw [hskew j i]
+    rw [hskew i j]
     dsimp [y]
     ring
   rw [hterm1, hterm2]

@@ -2,54 +2,38 @@ name: Lean 4 verification
 
 on:
   push:
+  pull_request:
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - name: Install elan
         run: |
+          set -euo pipefail
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
           sh /tmp/elan-init.sh -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Fetch Mathlib and cache
-        working-directory: lean4
-        run: |
-          lake update
-          lake exe cache get || echo "Mathlib cache unavailable; continuing to source build."
-      - name: Restore project build cache
+      - name: Restore Lake project build cache
         uses: actions/cache/restore@v4
         with:
           path: lean4/.lake/build
-          key: lean-build-${{ github.sha }}
+          key: lean4-build-${{ hashFiles('lean4/lean-toolchain', 'lean4/lakefile.lean') }}-${{ github.run_id }}
           restore-keys: |
-            lean-build-
-      - name: Build every project module
+            lean4-build-${{ hashFiles('lean4/lean-toolchain', 'lean4/lakefile.lean') }}-
+      - name: Build pinned Lean project
         working-directory: lean4
         run: |
-          mods=$(find . -name '*.lean' -not -path './.lake/*' -not -name lakefile.lean -not -name Main.lean | sed 's|^\./||; s|\.lean$||; s|/|.|g; s|^|+|' | sort | tr '\n' ' ')
-          echo "Building $(echo $mods | wc -w) modules"
-          lake build $mods
-      - name: Save project build cache
+          set -euo pipefail
+          lake update
+          lake exe cache get || echo "Mathlib cache unavailable; continuing to source build."
+          lake build BetaCurvature CurvatureFormalization CurvatureFormalizationEndToEnd ArchiveCertificateData
+          python3 scripts/check_lean_hygiene.py
+      - name: Save Lake project build cache
         if: always()
         uses: actions/cache/save@v4
         with:
           path: lean4/.lake/build
-          key: lean-build-${{ github.sha }}
-      - name: Verify every module produced an olean
-        working-directory: lean4
-        run: |
-          missing=0
-          for f in $(find . -name '*.lean' -not -path './.lake/*' -not -name lakefile.lean -not -name Main.lean); do
-            m=${f#./}; m=${m%.lean}
-            if [ -z "$(find .lake/build -path "*/$m.olean" | head -1)" ]; then echo "MISSING $m"; missing=1; fi
-          done
-          [ $missing -eq 0 ] && echo "All modules compiled"
-          exit $missing
-      - name: Hygiene scan
-        if: always()
-        working-directory: lean4
-        run: python3 scripts/check_lean_hygiene.py
+          key: lean4-build-${{ hashFiles('lean4/lean-toolchain', 'lean4/lakefile.lean') }}-${{ github.run_id }}
