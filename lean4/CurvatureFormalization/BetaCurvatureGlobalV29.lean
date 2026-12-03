@@ -1263,7 +1263,26 @@ private theorem betaGap_pos_mixed_tail {a b : ℝ} (ha : 1000 ≤ a) (hb1 : 1 / 
     rw [this, div_lt_div_iff₀ (by positivity) (by norm_num)]
     nlinarith only [ha]
   rw [abs_le] at h1 h2 h3
-  linarith only [hGinf, hdiff_id, h1.1, h2.2, h3.2, h4]
+  have heq : 2 * (additiveIncrement fSeriesModel a b) ^ 2 -
+      (phiSeriesModel a * phiSeriesModel b * phiSeriesModel (a + b)) *
+        (rSeriesModel (a + b) - rSeriesModel a - rSeriesModel b) =
+      (2 * (b - fSeriesModel b) ^ 2 - phiSeriesModel b * (b - rSeriesModel b)) +
+      2 * δf * (additiveIncrement fSeriesModel a b + (b - fSeriesModel b)) -
+      (phiSeriesModel a * phiSeriesModel b * phiSeriesModel (a + b) - phiSeriesModel b) *
+        (rSeriesModel (a + b) - rSeriesModel a - rSeriesModel b) -
+      phiSeriesModel b * δr := by
+    dsimp only [δf, δr]; ring
+  rw [heq]
+  have hs1 : (2 * (b - fSeriesModel b) ^ 2 - phiSeriesModel b * (b - rSeriesModel b)) - 168 / (100 * a ^ 2) ≤
+      (2 * (b - fSeriesModel b) ^ 2 - phiSeriesModel b * (b - rSeriesModel b)) +
+        2 * δf * (additiveIncrement fSeriesModel a b + (b - fSeriesModel b)) := by
+    rw [sub_eq_add_neg]; exact add_le_add_left h1.1 _
+  have hs2 := sub_le_sub hs1 h2.2
+  have hs3 := sub_le_sub hs2 h3.2
+  have hlt : 0 < (2 * (b - fSeriesModel b) ^ 2 - phiSeriesModel b * (b - rSeriesModel b)) -
+      168 / (100 * a ^ 2) - 1 / (5 * a ^ 2) - 167 / (100 * a ^ 2) := by
+    linarith only [hGinf_gt, h4]
+  exact lt_of_lt_of_le hlt hs3
 
 /-! ### Part 8: Regime 5 — Both Large (`a ≥ 10, b ≥ 10`) -/
 
@@ -1481,7 +1500,7 @@ private theorem betaGap_pos_large_large {a b : ℝ} (ha : 10 ≤ a) (hb : 10 ≤
     have hsum1 : additiveIncrement fSeriesModel a b + D0 ≤ 1 := by
       have h := add_lt_add hD_lt hD0_lt; norm_num at h; exact le_of_lt h
     have hmul := mul_le_mul_of_nonneg_left hsum1
-      (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (abs_nonneg _))
+      (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (abs_nonneg (additiveIncrement fSeriesModel a b - D0)))
     have h17 : 2 * (17 / (200 * a ^ 3)) = 17 / (100 * a ^ 3) := by ring
     linarith only [hmul, hΔ_err, h17]
   have he2 : |(phiSeriesModel a * phiSeriesModel b * phiSeriesModel s - P0) * (rSeriesModel s - rSeriesModel a - rSeriesModel b)| ≤ 33 / (512 * a ^ 4) := by
@@ -1522,7 +1541,7 @@ private theorem betaGap_pos_large_large {a b : ℝ} (ha : 10 ≤ a) (hb : 10 ≤
         (phiSeriesModel a * phiSeriesModel b * phiSeriesModel (a + b) - P0) *
           (rSeriesModel (a + b) - rSeriesModel a - rSeriesModel b) -
         P0 * (rSeriesModel (a + b) - rSeriesModel a - rSeriesModel b - H0) := by
-      rw [← hG_diff]; ring
+      dsimp only [G0]; ring
     rw [heq]
     have h1 : G0 - 17 / (100 * a ^ 3) ≤
         G0 + 2 * (additiveIncrement fSeriesModel a b - D0) * (additiveIncrement fSeriesModel a b + D0) := by
