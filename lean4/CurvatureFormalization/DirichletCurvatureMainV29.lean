@@ -223,7 +223,27 @@ theorem dirichletCurvatureQuad_eq_secondForm_minor {ι : Type*} [Fintype ι] [De
     dsimp only at hg ⊢
     rw [hg]
     ring
-  simp_rw [hrew, Finset.sum_sub_distrib]
+  have hrew_sum :
+      (∑ i, ∑ j, ∑ k, ∑ l, v i * w j * w k * v l *
+        (let P := dirichletGraphGaussWeingartenPathData_seriesModel alpha A hA rfl halpha hsum
+         let D := P.toVectorData
+         coordinateConnectionCurvatureLower D.metric D.connection D.connectionDerivative i j k l)) =
+      (∑ i, ∑ j, ∑ k, ∑ l, (B i k * v i * w k) * (B j l * w j * v l)) -
+        (∑ i, ∑ j, ∑ k, ∑ l, (B j k * w j * w k) * (B i l * v i * v l)) := by
+    calc (∑ i, ∑ j, ∑ k, ∑ l, v i * w j * w k * v l *
+          (let P := dirichletGraphGaussWeingartenPathData_seriesModel alpha A hA rfl halpha hsum
+           let D := P.toVectorData
+           coordinateConnectionCurvatureLower D.metric D.connection D.connectionDerivative i j k l))
+        = ∑ i, ∑ j, ∑ k, ∑ l, ((B i k * v i * w k) * (B j l * w j * v l) -
+            (B j k * w j * w k) * (B i l * v i * v l)) :=
+          Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+            Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => hrew i j k l
+      _ = _ := by simp only [Finset.sum_sub_distrib]
+  change (∑ i, ∑ j, ∑ k, ∑ l, v i * w j * w k * v l *
+        (let P := dirichletGraphGaussWeingartenPathData_seriesModel alpha A hA rfl halpha hsum
+         let D := P.toVectorData
+         coordinateConnectionCurvatureLower D.metric D.connection D.connectionDerivative i j k l)) = _
+  rw [hrew_sum]
   have hsymm : ∀ a b, B a b = B b a := by
     intro a b
     dsimp [B, dirichletGraphSecondForm, dirichletLorentzianSecondFormEntry, kroneckerDelta]
@@ -322,10 +342,13 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
     have hsqF : Real.sqrt F ^ 2 = F := Real.sq_sqrt (le_of_lt hF)
     have hFA : F - A = (Real.sqrt F - Real.sqrt A) * (Real.sqrt F + Real.sqrt A) := by
       nlinarith [hsqA, hsqF]
-    dsimp [γ]
-    rw [hFA]
-    field_simp [ne_of_gt hrootA, hdenFA, hA_ne]
-    rw [← hsqA]; ring
+    calc 2 * γ + γ ^ 2 * (F - A)
+        = (2 * Real.sqrt A * (Real.sqrt F + Real.sqrt A) + (Real.sqrt F - Real.sqrt A) * (Real.sqrt F + Real.sqrt A)) /
+            (Real.sqrt A ^ 2 * (Real.sqrt F + Real.sqrt A) ^ 2) := by
+          dsimp [γ]; rw [hFA]; field_simp [ne_of_gt hrootA, hdenFA]; ring
+      _ = (Real.sqrt F + Real.sqrt A) ^ 2 / (A * (Real.sqrt F + Real.sqrt A) ^ 2) := by
+          rw [hsqA]; ring
+      _ = 1 / A := by field_simp [hA_ne, hdenFA]
   have hγβ_id : γ - β - γ * β * (F - A) = 0 := by
     have hsqA : Real.sqrt A ^ 2 = A := Real.sq_sqrt (le_of_lt hA)
     have hsqF : Real.sqrt F ^ 2 = F := Real.sq_sqrt (le_of_lt hF)
@@ -420,7 +443,7 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
           γ * u j * (kroneckerDelta i k * u k) -
           (u i / (A + ∑ m, u m ^ 2)) * (u k * kroneckerDelta k j) -
           (γ * u i * u j / (A + ∑ m, u m ^ 2)) * u k ^ 2 := fun k => by ring
-      simp_rw [h1, Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+      simp_rw [h1, Finset.sum_sub_distrib, Finset.sum_add_distrib]
       have hd1 : (∑ k, kroneckerDelta i k * kroneckerDelta k j) = kroneckerDelta i j := by
         simp [kroneckerDelta]
       have hd2 : (∑ k, γ * u j * (kroneckerDelta i k * u k)) = γ * u j * u i := by
@@ -498,7 +521,7 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
       rw [← Real.sqrt_mul (le_of_lt (hfCoord m))]
     have hrep : symmetricShapeRepresentativeEntry A d u delta i j = rankOneCorrectedEntry A d p i j := by
       dsimp [symmetricShapeRepresentativeEntry, rankOneCorrectedEntry]
-      rw [← hpeq i, ← hpeq j]; ring
+      rw [← hpeq i, ← hpeq j]
     rw [hrep] at hsim
     have hmul := congrArg (· * Real.sqrt (delta j)) hsim
     dsimp at hmul
@@ -537,10 +560,12 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
       rw [Matrix.mul_apply, Matrix.mul_diagonal] at h
       dsimp [wm]; linarith
     have hX_ne : ∃ i j, skewExteriorCoordinate X i j ≠ 0 := by
-      by_contra hzero
+      apply Classical.byContradiction
+      intro hzero
       push_neg at hzero
       have hwk_ne : ∃ i₀, wk i₀ ≠ 0 := by
-        by_contra hwk0
+        apply Classical.byContradiction
+        intro hwk0
         push_neg at hwk0
         have h1 := congrFun (congrFun hWinv k) k
         rw [Matrix.mul_apply, Matrix.one_apply_eq] at h1
@@ -639,8 +664,10 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
               (2 * A * (∑ r, ∑ s, (kroneckerDelta i r * kroneckerDelta j s - kroneckerDelta i s * kroneckerDelta j r) *
                 skewExteriorCoordinate X r s) -
               (∑ r, ∑ s, (C i r * C j s - C i s * C j r) * skewExteriorCoordinate X r s)) := by
-          simp_rw [Finset.mul_sum, Finset.sum_sub_distrib, ← Finset.mul_sum]
-          refine Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun s _ => by ring
+          rw [mul_sub, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
+          refine Finset.sum_congr rfl fun r _ => ?_
+          rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
+          refine Finset.sum_congr rfl fun s _ => by ring
         rw [hpull, hI_skew i j, hC_skew i j]; ring
       change (∑ i, ∑ j, ∑ r, ∑ s, skewExteriorCoordinate X i j *
         (2 * A * (kroneckerDelta i r * kroneckerDelta j s - kroneckerDelta i s * kroneckerDelta j r) -
@@ -675,9 +702,8 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
     intro x y
     unfold dirichletMetricPairing dirichletMetricMatrix
     simp only [dotProduct, Matrix.mulVec, G, lorentzianGramEntry, Matrix.of_apply, ← hF_eq]
-    rw [Finset.sum_congr rfl fun i _ => ?_]
-    · rfl
-    · rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun j _ => ?_
       have hui : u i ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (hfCoord i))
       have huj : u j ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (hfCoord j))
@@ -696,7 +722,7 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
     intro x y
     simp only [dotProduct, Matrix.mulVec, B0, lorentzianSecondFundamentalEntry,
       dirichletGraphSecondForm, dirichletLorentzianSecondFormEntry, Matrix.of_apply]
-    rw [neg_div, ← Finset.sum_neg_distrib, Finset.sum_div]
+    rw [← neg_div, ← Finset.sum_neg_distrib, Finset.sum_div]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Finset.mul_sum, ← Finset.sum_neg_distrib, Finset.sum_div]
     refine Finset.sum_congr rfl fun j _ => ?_
@@ -720,9 +746,12 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
     intro c1 c2
     have h1 : ((R * U).mulVec c1) ⬝ᵥ G.mulVec ((R * U).mulVec c2) =
         c1 ⬝ᵥ ((R * U)ᵀ * G * (R * U)).mulVec c2 := by
-      rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, Matrix.mulVec_mulVec,
-        Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec]
-      simp [Matrix.mul_assoc]
+      calc ((R * U).mulVec c1) ⬝ᵥ G.mulVec ((R * U).mulVec c2)
+          = (G.mulVec ((R * U).mulVec c2)) ⬝ᵥ ((R * U).mulVec c1) := dotProduct_comm _ _
+        _ = ((G.mulVec ((R * U).mulVec c2)) ᵥ* (R * U)) ⬝ᵥ c1 := Matrix.dotProduct_mulVec _ _ _
+        _ = ((R * U)ᵀ.mulVec (G.mulVec ((R * U).mulVec c2))) ⬝ᵥ c1 := by rw [← Matrix.mulVec_transpose]
+        _ = c1 ⬝ᵥ ((R * U)ᵀ.mulVec (G.mulVec ((R * U).mulVec c2))) := dotProduct_comm _ _
+        _ = c1 ⬝ᵥ ((R * U)ᵀ * G * (R * U)).mulVec c2 := by simp [Matrix.mulVec_mulVec, Matrix.mul_assoc]
     have hM : (R * U)ᵀ * G * (R * U) = 1 := by
       calc (R * U)ᵀ * G * (R * U) = Uᵀ * Rᵀ * G * R * U := by rw [Matrix.transpose_mul]; simp [Matrix.mul_assoc]
         _ = Uᵀ * (R * G * R) * U := by rw [hsymR]; simp [Matrix.mul_assoc]
@@ -734,9 +763,12 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
     intro c1 c2
     have h1 : ((R * U).mulVec c1) ⬝ᵥ B0.mulVec ((R * U).mulVec c2) =
         c1 ⬝ᵥ ((R * U)ᵀ * B0 * (R * U)).mulVec c2 := by
-      rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, Matrix.mulVec_mulVec,
-        Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec]
-      simp [Matrix.mul_assoc]
+      calc ((R * U).mulVec c1) ⬝ᵥ B0.mulVec ((R * U).mulVec c2)
+          = (B0.mulVec ((R * U).mulVec c2)) ⬝ᵥ ((R * U).mulVec c1) := dotProduct_comm _ _
+        _ = ((B0.mulVec ((R * U).mulVec c2)) ᵥ* (R * U)) ⬝ᵥ c1 := Matrix.dotProduct_mulVec _ _ _
+        _ = ((R * U)ᵀ.mulVec (B0.mulVec ((R * U).mulVec c2))) ⬝ᵥ c1 := by rw [← Matrix.mulVec_transpose]
+        _ = c1 ⬝ᵥ ((R * U)ᵀ.mulVec (B0.mulVec ((R * U).mulVec c2))) := dotProduct_comm _ _
+        _ = c1 ⬝ᵥ ((R * U)ᵀ * B0 * (R * U)).mulVec c2 := by simp [Matrix.mulVec_mulVec, Matrix.mul_assoc]
     have hM : (R * U)ᵀ * B0 * (R * U) = Matrix.diagonal lam := by
       calc (R * U)ᵀ * B0 * (R * U) = Uᵀ * Rᵀ * B0 * R * U := by rw [Matrix.transpose_mul]; simp [Matrix.mul_assoc]
         _ = Uᵀ * (Smat * U) := by rw [hsymR]; simp [Smat, Matrix.mul_assoc]
@@ -793,8 +825,12 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
         2 * ((∑ k, lam k * a k * a k) * (∑ k, lam k * b k * b k) - (∑ k, lam k * a k * b k) ^ 2) := by
       have hA_ne : A ≠ 0 := ne_of_gt hA
       have hrA : Real.sqrt A ≠ 0 := ne_of_gt hrootA
-      field_simp [hA_ne, hrA]
-      nlinarith [hsqA]
+      calc -8 * A * ((-(∑ k, lam k * a k * b k) / (2 * Real.sqrt A)) ^ 2 -
+            -(∑ k, lam k * a k * a k) / (2 * Real.sqrt A) * (-(∑ k, lam k * b k * b k) / (2 * Real.sqrt A)))
+          = (2 * ((∑ k, lam k * a k * a k) * (∑ k, lam k * b k * b k) - (∑ k, lam k * a k * b k) ^ 2)) *
+              (A / Real.sqrt A ^ 2) := by field_simp [hrA]; ring
+        _ = 2 * ((∑ k, lam k * a k * a k) * (∑ k, lam k * b k * b k) - (∑ k, lam k * a k * b k) ^ 2) := by
+            rw [hsqA, div_self hA_ne, mul_one]
     rw [hLHS]
     have hexp : ∀ k m, (lam k * lam m) * (a k * b m - a m * b k) ^ 2 =
         (lam k * a k * a k) * (lam m * b m * b m) + (lam m * a m * a m) * (lam k * b k * b k) -
@@ -816,7 +852,8 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
   -- Conclude 4A * area + 8A * quad > 0, hence quad / area > -1/2
   have hsum_pos : 0 < ∑ k, ∑ m, (2 * A - lam k * lam m) * (a k * b m - a m * b k) ^ 2 := by
     have hne : ∃ k m, a k * b m - a m * b k ≠ 0 := by
-      by_contra h0
+      apply Classical.byContradiction
+      intro h0
       push_neg at h0
       have hzero : (∑ k, ∑ m, (a k * b m - a m * b k) ^ 2) = 0 :=
         Finset.sum_eq_zero fun k _ => Finset.sum_eq_zero fun m _ => by rw [h0 k m]; ring
@@ -926,7 +963,7 @@ theorem second_tail_transfer_of_two_fifths
   have hphib : 0 < phiSeriesModel b := phiSeriesModel_pos hb
   have hphis : 0 < phiSeriesModel s := phiSeriesModel_pos hs
   have hphit_lt : phiSeriesModel t < (1 / 4 : ℝ) * phiSeriesModel b := by
-    have hlt : (2 / 5 : ℝ) * phiSeriesModel a * phiSeriesModel t < (1 / 10 : ℝ) * phiSeriesModel a * phiSeriesModel b := by linarith
+    have hlt : (2 / 5 : ℝ) * phiSeriesModel a * phiSeriesModel t < (1 / 10 : ℝ) * phiSeriesModel a * phiSeriesModel b := lt_trans (lt_of_lt_of_le hE0_lb hE_ge_E0) hE_ub
     nlinarith
   have hphib_le_s : phiSeriesModel b ≤ phiSeriesModel s :=
     phiSeriesModel_le_of_le_positive hb hs (by dsimp [s, u]; linarith)
@@ -977,7 +1014,9 @@ theorem second_tail_transfer_of_two_fifths
       have hstep2 : phiSeriesModel a * fSeriesModel t * (phiSeriesModel s - phiSeriesModel t) ≤
           phiSeriesModel u * fSeriesModel t * (phiSeriesModel s - phiSeriesModel t) := by
         have hgap_nn : 0 ≤ phiSeriesModel s - phiSeriesModel t := by linarith
-        nlinarith
+        have hft_gap : 0 ≤ fSeriesModel t * (phiSeriesModel s - phiSeriesModel t) := mul_nonneg (le_of_lt hft) hgap_nn
+        have hmul := mul_le_mul_of_nonneg_right hphia_le_u hft_gap
+        linarith
       linarith
     have h2 : (9 / 8 : ℝ) * (A0 * (phiSeriesModel a * phiSeriesModel s * fSeriesModel t)) <
         E0 ^ 2 * (2 * A0 + 2 * E0 - phiSeriesModel a * phiSeriesModel t) := by
