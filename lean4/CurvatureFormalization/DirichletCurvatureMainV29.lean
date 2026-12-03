@@ -859,10 +859,9 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
           = (2 * ((∑ k, lam k * a k * a k) * (∑ k, lam k * b k * b k) - (∑ k, lam k * a k * b k) ^ 2)) *
               (A / Real.sqrt A ^ 2) := by
             field_simp [hrA]
-            have h4 : Real.sqrt A ^ 4 = A * Real.sqrt A ^ 2 := by
-              calc Real.sqrt A ^ 4 = Real.sqrt A ^ 2 * Real.sqrt A ^ 2 := by ring
-                _ = A * Real.sqrt A ^ 2 := by rw [hsqA]
-            rw [h4]; ring
+            have h2sq : (2 * Real.sqrt A) ^ 2 = 4 * A := by rw [mul_pow, hsqA]; ring
+            have h2mul : 2 * Real.sqrt A * (2 * Real.sqrt A) = 4 * A := by nlinarith [hsqA]
+            rw [h2sq, h2mul]; ring
         _ = 2 * ((∑ k, lam k * a k * a k) * (∑ k, lam k * b k * b k) - (∑ k, lam k * a k * b k) ^ 2) := by
             rw [hsqA, div_self hA_ne, mul_one]
     rw [hLHS]
