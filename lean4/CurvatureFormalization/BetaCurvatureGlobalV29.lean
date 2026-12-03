@@ -517,10 +517,11 @@ private theorem betaGap_pos_small_a {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (ha001
             mul_le_mul (le_of_lt hS2_ub) (le_of_lt hS4_ub) hS4_nn (by norm_num)
           have hmul := mul_le_mul hξ6 hS24 (mul_nonneg hS2_nn hS4_nn) (by positivity)
           linarith
-        linarith
+        linarith [sq_nonneg ξ]
       have hphib_ub : phiSeriesModel b ≤ 2 * b := phiSeriesModel_le_two_mul hb
       have hH_ub2 : rSeriesModel (a + b) - rSeriesModel a - rSeriesModel b ≤ 10 * a * b ^ 2 := by
-        nlinarith [hξ.2]
+        have hrp_b : rPrimeSeriesModel ξ - 1 / 2 ≤ 10 * b ^ 2 := by nlinarith
+        nlinarith
       have hP_ub2 : phiSeriesModel a * phiSeriesModel b * phiSeriesModel (a + b) ≤ 4 * a * b := by
         nlinarith [phiSeriesModel_pos ha, phiSeriesModel_pos hb]
       have hPH : (phiSeriesModel a * phiSeriesModel b * phiSeriesModel (a + b)) *
@@ -529,11 +530,11 @@ private theorem betaGap_pos_small_a {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (ha001
           mul_nonneg (mul_nonneg (le_of_lt (phiSeriesModel_pos ha)) (le_of_lt (phiSeriesModel_pos hb)))
             (le_of_lt (phiSeriesModel_pos (add_pos ha hb)))
         have hmul := mul_le_mul hP_ub2 hH_ub2 (le_of_lt hHp) (by positivity)
-        linarith
+        linarith [show (4 * a * b) * (10 * a * b ^ 2) = 40 * a ^ 2 * b ^ 3 by ring]
       have hdelta_sq : (81 / 100 : ℝ) * a ^ 2 * b ^ 2 < additiveIncrement fSeriesModel a b ^ 2 := by
         have h1 : ((9 / 10 : ℝ) * a * b) ^ 2 < additiveIncrement fSeriesModel a b ^ 2 :=
           sq_lt_sq' (by nlinarith [mul_pos ha hb]) hdelta_9
-        linarith
+        linarith [show ((9 / 10 : ℝ) * a * b) ^ 2 = (81 / 100 : ℝ) * a ^ 2 * b ^ 2 by ring]
       have h40 : 40 * a ^ 2 * b ^ 3 ≤ (4 / 10 : ℝ) * a ^ 2 * b ^ 2 := by
         have : 0 ≤ a ^ 2 * b ^ 2 := by positivity
         nlinarith
@@ -558,13 +559,13 @@ private theorem betaGap_pos_small_a {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (ha001
           have hdes := rPrime_sub_half_le_desingularized (x₀ := (bl : ℝ)) (x₁ := (bh : ℝ) + 1 / 100) (le_of_lt hblR) hξ_pos
             (le_trans hblb (le_of_lt hξ.1)) (by linarith [hξ.2, hbbh, ha001])
           have hS2u : trigammaSeries ((bl : ℝ) + 1) ≤ (qSquareEMUpperAt (bl + 1) 10 : ℝ) := by
-            have h := (series_model_EM_enclosure_on_interval (by linarith : (0 : ℝ) < (bl : ℝ) + 1)
+            rw [cast_qSquareEMUpperAt]; push_cast
+            exact (series_model_EM_enclosure_on_interval (by linarith : (0 : ℝ) < (bl : ℝ) + 1)
               (le_refl _) (le_refl _) 10 10 (by norm_num) (by norm_num)).2.1
-            rw [← cast_qSquareEMUpperAt (bl + 1) 10] at h; push_cast at h; exact h
           have hS3l : (qCubeEMLowerAt (bh + 1 / 100 + 1) 10 : ℝ) ≤ reciprocalCubeSeries ((bh : ℝ) + 1 / 100 + 1) := by
-            have h := (series_model_EM_enclosure_on_interval (by linarith : (0 : ℝ) < (bh : ℝ) + 1 / 100 + 1)
+            rw [cast_qCubeEMLowerAt]; push_cast
+            exact (series_model_EM_enclosure_on_interval (by linarith : (0 : ℝ) < (bh : ℝ) + 1 / 100 + 1)
               (le_refl _) (le_refl _) 10 10 (by norm_num) (by norm_num)).2.2.1
-            rw [← cast_qCubeEMLowerAt (bh + 1 / 100 + 1) 10] at h; push_cast at h; exact h
           have hS4u : reciprocalFourthSeries ((bl : ℝ) + 1) ≤ (qFourthEMUpperAt (bl + 1) 10 : ℝ) := by
             have h := reciprocalFourthSeries_le_qFourthEMUpperAt (x := bl + 1) (by linarith)
             push_cast at h; exact h
@@ -599,6 +600,7 @@ private theorem betaGap_pos_small_a {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (ha001
                 ((bh : ℝ) + 1 / 100) ^ 6 * trigammaSeries ((bl : ℝ) + 1) * reciprocalFourthSeries ((bl : ℝ) + 1)) := by
             have hpos := sub_pos.mpr (rPrimeSeriesModel_gt_half hξ_pos)
             have hlt := lt_of_lt_of_le hpos hdes
+            have hS3_pos : 0 < reciprocalCubeSeries ((bh : ℝ) + 1 / 100 + 1) := reciprocalCubeSeries_pos (by linarith)
             exact le_of_lt ((div_pos_iff_of_pos_right (sq_pos_of_pos (by positivity))).mp hlt)
           unfold qRPrimeSubHalfUpper
           push_cast
@@ -648,7 +650,7 @@ private theorem betaGap_pos_small_a {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (ha001
               · push_neg at h2
                 rw [min_eq_right (le_of_lt h2)]
                 nlinarith
-          dsimp only [zstar, Rhi] at hsq_le
+          dsimp only [zstar, Rhi] at hsq_le ⊢
           linarith
         have hSz : 0 < (z - 1 / 100) ^ 2 - z * (qRPrimeSubHalfUpper bl (bh + 1 / 100) : ℝ) :=
           lt_of_lt_of_le hS_posR (hquad_min z hz_lo hz_hi)
@@ -671,7 +673,7 @@ private theorem betaGap_pos_small_a {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (ha001
         have hdsq : a ^ 2 * (z - 1 / 100) ^ 2 < additiveIncrement fSeriesModel a b ^ 2 := by
           have h1 : (a * (z - 1 / 100)) ^ 2 < additiveIncrement fSeriesModel a b ^ 2 :=
             sq_lt_sq' (by nlinarith [mul_pos ha (sub_pos.mpr hz_gt_ah)]) hdelta_ge2
-          linarith
+          linarith [show (a * (z - 1 / 100)) ^ 2 = a ^ 2 * (z - 1 / 100) ^ 2 by ring]
         have hpos_a2 : 0 < a ^ 2 * ((z - 1 / 100) ^ 2 - z * (qRPrimeSubHalfUpper bl (bh + 1 / 100) : ℝ)) :=
           mul_pos (sq_pos_of_pos ha) hSz
         linarith
