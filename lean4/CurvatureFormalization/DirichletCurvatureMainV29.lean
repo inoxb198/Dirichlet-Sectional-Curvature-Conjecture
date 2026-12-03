@@ -253,27 +253,38 @@ theorem dirichletCurvatureQuad_eq_secondForm_minor {ι : Type*} [Fintype ι] [De
   have hterm1 :
       (∑ i, ∑ j, ∑ k, ∑ l, (B i k * v i * w k) * (B j l * w j * v l)) =
         (∑ i, ∑ k, B i k * v i * w k) ^ 2 := by
+    symm
     rw [sq]
     have hswap : (∑ j, ∑ l, B j l * w j * v l) = ∑ i, ∑ k, B i k * v i * w k := by
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun k _ => ?_
       rw [hsymm k i]; ring
-    rw [← hswap, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Finset.sum_mul]
-    simp_rw [Finset.mul_sum]
-    rw [Finset.sum_comm]
+    calc (∑ i, ∑ k, B i k * v i * w k) * (∑ i, ∑ k, B i k * v i * w k)
+        = (∑ i, ∑ k, B i k * v i * w k) * (∑ j, ∑ l, B j l * w j * v l) := by rw [hswap]
+      _ = ∑ i, (∑ k, B i k * v i * w k) * (∑ j, ∑ l, B j l * w j * v l) := Finset.sum_mul _ _ _
+      _ = ∑ i, ∑ k, (B i k * v i * w k) * (∑ j, ∑ l, B j l * w j * v l) :=
+            Finset.sum_congr rfl fun i _ => Finset.sum_mul _ _ _
+      _ = ∑ i, ∑ k, ∑ j, ∑ l, (B i k * v i * w k) * (B j l * w j * v l) :=
+            Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun k _ => by simp_rw [Finset.mul_sum]
+      _ = ∑ i, ∑ j, ∑ k, ∑ l, (B i k * v i * w k) * (B j l * w j * v l) :=
+            Finset.sum_congr rfl fun i _ => Finset.sum_comm
   have hterm2 :
       (∑ i, ∑ j, ∑ k, ∑ l, (B j k * w j * w k) * (B i l * v i * v l)) =
         (∑ i, ∑ l, B i l * v i * v l) * (∑ j, ∑ k, B j k * w j * w k) := by
-    rw [Finset.sum_mul]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Finset.sum_mul]
-    simp_rw [Finset.mul_sum]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => by ring
+    symm
+    calc (∑ i, ∑ l, B i l * v i * v l) * (∑ j, ∑ k, B j k * w j * w k)
+        = ∑ i, (∑ l, B i l * v i * v l) * (∑ j, ∑ k, B j k * w j * w k) := Finset.sum_mul _ _ _
+      _ = ∑ i, ∑ l, (B i l * v i * v l) * (∑ j, ∑ k, B j k * w j * w k) :=
+            Finset.sum_congr rfl fun i _ => Finset.sum_mul _ _ _
+      _ = ∑ i, ∑ l, ∑ j, ∑ k, (B i l * v i * v l) * (B j k * w j * w k) :=
+            Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun l _ => by simp_rw [Finset.mul_sum]
+      _ = ∑ i, ∑ j, ∑ l, ∑ k, (B i l * v i * v l) * (B j k * w j * w k) :=
+            Finset.sum_congr rfl fun i _ => Finset.sum_comm
+      _ = ∑ i, ∑ j, ∑ k, ∑ l, (B i l * v i * v l) * (B j k * w j * w k) :=
+            Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => Finset.sum_comm
+      _ = ∑ i, ∑ j, ∑ k, ∑ l, (B j k * w j * w k) * (B i l * v i * v l) :=
+            Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+              Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => mul_comm _ _
   rw [hterm1, hterm2]
 
 /-- Core spectral bridge: strict positivity of `exteriorGapFullContraction A d p` on all
@@ -728,7 +739,8 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
     · subst hij
       simp only [kroneckerDelta, ↓reduceIte]
       field_simp [hui, ne_of_gt hF, ne_of_gt (hfCoord i)]
-      nlinarith [hsqi]
+      have hsqi' : fSeriesModel (alpha i) = u i ^ 2 := hsqi.symm
+      dsimp only [F, S]; rw [hsqi']; ring
     · simp only [kroneckerDelta, hij, ↓reduceIte]
       field_simp [hui, huj, ne_of_gt hF]
       ring
@@ -738,7 +750,7 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
     intro x y
     simp only [dotProduct, Matrix.mulVec, B0, lorentzianSecondFundamentalEntry,
       dirichletGraphSecondForm, dirichletLorentzianSecondFormEntry, Matrix.of_apply]
-    rw [← neg_div, ← Finset.sum_neg_distrib, Finset.sum_div]
+    rw [← Finset.sum_neg_distrib, Finset.sum_div]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Finset.mul_sum, ← Finset.sum_neg_distrib, Finset.sum_div]
     refine Finset.sum_congr rfl fun j _ => ?_
@@ -750,7 +762,8 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
     · subst hij
       simp only [kroneckerDelta, ↓reduceIte, d, ds, F, S]
       field_simp [hui, ne_of_gt hF, ne_of_gt (hfCoord i), h2A]
-      nlinarith [hsqi]
+      have hsqi' : fSeriesModel (alpha i) = u i ^ 2 := hsqi.symm
+      rw [hsqi']; ring
     · simp only [kroneckerDelta, hij, ↓reduceIte, d, ds, F, S]
       field_simp [hui, huj, ne_of_gt hF, h2A]
       ring
@@ -844,7 +857,12 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
       calc -8 * A * ((-(∑ k, lam k * a k * b k) / (2 * Real.sqrt A)) ^ 2 -
             -(∑ k, lam k * a k * a k) / (2 * Real.sqrt A) * (-(∑ k, lam k * b k * b k) / (2 * Real.sqrt A)))
           = (2 * ((∑ k, lam k * a k * a k) * (∑ k, lam k * b k * b k) - (∑ k, lam k * a k * b k) ^ 2)) *
-              (A / Real.sqrt A ^ 2) := by field_simp [hrA]; ring
+              (A / Real.sqrt A ^ 2) := by
+            field_simp [hrA]
+            have h4 : Real.sqrt A ^ 4 = A * Real.sqrt A ^ 2 := by
+              calc Real.sqrt A ^ 4 = Real.sqrt A ^ 2 * Real.sqrt A ^ 2 := by ring
+                _ = A * Real.sqrt A ^ 2 := by rw [hsqA]
+            rw [h4]; ring
         _ = 2 * ((∑ k, lam k * a k * a k) * (∑ k, lam k * b k * b k) - (∑ k, lam k * a k * b k) ^ 2) := by
             rw [hsqA, div_self hA_ne, mul_one]
     rw [hLHS]
