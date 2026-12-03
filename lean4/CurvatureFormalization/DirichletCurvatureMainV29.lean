@@ -258,20 +258,18 @@ theorem dirichletCurvatureQuad_eq_secondForm_minor {ι : Type*} [Fintype ι] [De
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun k _ => ?_
       rw [hsymm k i]; ring
-    rw [← hswap]
-    simp_rw [Finset.sum_mul, Finset.mul_sum]
-    rw [Finset.sum_comm]
+    rw [← hswap, Finset.sum_mul]
     refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Finset.sum_mul]
+    simp_rw [Finset.mul_sum]
     rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => by ring
   have hterm2 :
       (∑ i, ∑ j, ∑ k, ∑ l, (B j k * w j * w k) * (B i l * v i * v l)) =
         (∑ i, ∑ l, B i l * v i * v l) * (∑ j, ∑ k, B j k * w j * w k) := by
-    simp_rw [Finset.sum_mul, Finset.mul_sum]
-    rw [Finset.sum_comm]
+    rw [Finset.sum_mul]
     refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Finset.sum_mul]
+    simp_rw [Finset.mul_sum]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [Finset.sum_comm]
@@ -342,13 +340,30 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
     have hsqF : Real.sqrt F ^ 2 = F := Real.sq_sqrt (le_of_lt hF)
     have hFA : F - A = (Real.sqrt F - Real.sqrt A) * (Real.sqrt F + Real.sqrt A) := by
       nlinarith [hsqA, hsqF]
-    calc 2 * γ + γ ^ 2 * (F - A)
-        = (2 * Real.sqrt A * (Real.sqrt F + Real.sqrt A) + (Real.sqrt F - Real.sqrt A) * (Real.sqrt F + Real.sqrt A)) /
-            (Real.sqrt A ^ 2 * (Real.sqrt F + Real.sqrt A) ^ 2) := by
-          dsimp [γ]; rw [hFA]; field_simp [ne_of_gt hrootA, hdenFA]; ring
-      _ = (Real.sqrt F + Real.sqrt A) ^ 2 / (A * (Real.sqrt F + Real.sqrt A) ^ 2) := by
-          rw [hsqA]; ring
-      _ = 1 / A := by field_simp [hA_ne, hdenFA]
+    have hnum_eq : 2 * Real.sqrt A * (Real.sqrt F + Real.sqrt A) +
+        (Real.sqrt F - Real.sqrt A) * (Real.sqrt F + Real.sqrt A) =
+        (Real.sqrt F + Real.sqrt A) ^ 2 := by ring
+    have hstep1 : 2 * γ + γ ^ 2 * (F - A) =
+        (2 * Real.sqrt A * (Real.sqrt F + Real.sqrt A) +
+          (Real.sqrt F - Real.sqrt A) * (Real.sqrt F + Real.sqrt A)) /
+        (A * (Real.sqrt F + Real.sqrt A) ^ 2) := by
+      dsimp [γ]; rw [hFA]
+      have h1 : 2 * (1 / (Real.sqrt A * (Real.sqrt F + Real.sqrt A))) =
+          (2 * Real.sqrt A * (Real.sqrt F + Real.sqrt A)) / (A * (Real.sqrt F + Real.sqrt A) ^ 2) := by
+        have hsq : A * (Real.sqrt F + Real.sqrt A) ^ 2 =
+            (Real.sqrt A * (Real.sqrt F + Real.sqrt A)) * (Real.sqrt A * (Real.sqrt F + Real.sqrt A)) := by
+          nlinarith [hsqA]
+        rw [hsq]
+        field_simp [ne_of_gt hrootA, hdenFA]
+        ring
+      have h2 : (1 / (Real.sqrt A * (Real.sqrt F + Real.sqrt A))) ^ 2 *
+          ((Real.sqrt F - Real.sqrt A) * (Real.sqrt F + Real.sqrt A)) =
+          ((Real.sqrt F - Real.sqrt A) * (Real.sqrt F + Real.sqrt A)) / (A * (Real.sqrt F + Real.sqrt A) ^ 2) := by
+        rw [div_pow, one_pow, mul_pow, hsqA]; ring
+      rw [h1, h2, ← add_div]
+    rw [hstep1, hnum_eq]
+    field_simp [hA_ne, hdenFA]
+    ring
   have hγβ_id : γ - β - γ * β * (F - A) = 0 := by
     have hsqA : Real.sqrt A ^ 2 = A := Real.sq_sqrt (le_of_lt hA)
     have hsqF : Real.sqrt F ^ 2 = F := Real.sq_sqrt (le_of_lt hF)
@@ -592,6 +607,7 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
         refine Finset.sum_congr rfl fun r _ => ?_
         change (Uᵀ * Rinv * Λinv) m r * wm r = c * ((Uᵀ * Rinv * Λinv) m r * wk r)
         rw [hprop r]; ring
+      rw [h1, h0, mul_zero] at hlin
       linarith
     have hHpos : 0 < exteriorGapFullContraction A d p X := hH X hX_ne
     -- Evaluate exteriorGapFullContraction A d p X = 2 * (2A - lam k * lam m) * ∑ i j, X_skew(i,j)^2
@@ -704,18 +720,18 @@ theorem dirichlet_sectional_curvature_gt_neg_half_of_exterior_gap_pos
     simp only [dotProduct, Matrix.mulVec, G, lorentzianGramEntry, Matrix.of_apply, ← hF_eq]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      have hui : u i ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (hfCoord i))
-      have huj : u j ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (hfCoord j))
-      have hsqi : u i ^ 2 = fSeriesModel (alpha i) := Real.sq_sqrt (le_of_lt (hfCoord i))
-      by_cases hij : i = j
-      · subst hij
-        simp only [kroneckerDelta, ↓reduceIte]
-        field_simp [hui, ne_of_gt hF, ne_of_gt (hfCoord i)]
-        nlinarith [hsqi]
-      · simp only [kroneckerDelta, hij, ↓reduceIte]
-        field_simp [hui, huj, ne_of_gt hF]
-        ring
+    refine Finset.sum_congr rfl fun j _ => ?_
+    have hui : u i ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (hfCoord i))
+    have huj : u j ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (hfCoord j))
+    have hsqi : u i ^ 2 = fSeriesModel (alpha i) := Real.sq_sqrt (le_of_lt (hfCoord i))
+    by_cases hij : i = j
+    · subst hij
+      simp only [kroneckerDelta, ↓reduceIte]
+      field_simp [hui, ne_of_gt hF, ne_of_gt (hfCoord i)]
+      nlinarith [hsqi]
+    · simp only [kroneckerDelta, hij, ↓reduceIte]
+      field_simp [hui, huj, ne_of_gt hF]
+      ring
   have hB_pair : ∀ x y : ι → ℝ,
       (∑ i, ∑ j, dirichletGraphSecondForm fSeriesModel phiSeriesModel alpha A i j * x i * y j) =
         -((fun i => x i / u i) ⬝ᵥ B0.mulVec (fun j => y j / u j)) / (2 * Real.sqrt A) := by
