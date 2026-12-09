@@ -1,0 +1,1149 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=25mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{journalink}{RGB}{22,52,96}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=journalink,
+  citecolor=journalink,
+  urlcolor=journalink,
+  pdftitle={An Unconditional All-Dimensional Lower Curvature Bound for the Fisher--Rao Dirichlet Manifold},
+  pdfauthor={Siddhartha Bhattacharya}
+}
+
+\setlength{\parskip}{4pt plus 1.5pt minus 1pt}
+\setlength{\parindent}{16pt}
+\emergencystretch=2em
+\numberwithin{equation}{section}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textsc{S.~Bhattacharya}}
+\fancyhead[R]{\footnotesize\textsc{Fisher--Rao Curvature Bound for Dirichlet Manifolds}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\B}{\mathcal{B}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\psione}{\psi_1}
+\newcommand{\ph}{\varphi}
+\newcommand{\De}{\Delta}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\cH}{\mathcal{H}}
+
+\title{\Large\bfseries An Unconditional All-Dimensional Lower Curvature Bound\\for the Fisher--Rao Dirichlet Manifold}
+\author{Siddhartha Bhattacharya\thanks{Formal verification artifacts (Lean~4.19.0 / Mathlib \texttt{v4.19.0}, tag \texttt{v29-unconditional}) are archived at \url{https://github.com/inoxb198/curvature-lean-v23}.}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Let $\D_n = (0,\infty)^n$ denote the $n$-dimensional statistical manifold of Dirichlet distributions equipped with its canonical Fisher--Rao Riemannian metric $g_{ij}(\alpha) = \delta_{ij}\psione(\alpha_i) - \psione(\sum_{k=1}^n \alpha_k)$, where $\psione(x) = \sum_{k=0}^\infty (x+k)^{-2}$ is the trigamma function. Le~Brigant, Preston, and Puechmorel (2021) proved that $(\D_n, g)$ is a Cartan--Hadamard manifold with strictly negative sectional curvature for every $n \ge 2$; in the two-dimensional Beta case, subsequent work by Qi conjectured the uniform lower bound $-\frac{1}{2}$ and established it analytically along the diagonal $a = b$. We settle the full off-diagonal Beta curvature conjecture and extend it unconditionally to arbitrary dimension: for every integer $n \ge 2$, every concentration vector $\alpha \in (0,\infty)^n$, and every two-dimensional tangent plane $\Pi = \operatorname{span}(v,w) \subset T_\alpha\D_n$,
+\[
+  -\frac{1}{2} < K_{\D_n}(\alpha; v, w) < 0,
+\]
+and $-\frac{1}{2}$ is the exact global infimum in every dimension $n \ge 2$.
+
+The proof proceeds in two modular stages. First, we establish an algebraic dimension-collapse theorem for sum-coupled Hessian manifolds: embedding $(\D_n, g)$ as a spacelike hypersurface in Minkowski space $\R^{n,1}$, we derive the coordinate Gauss equation, whiten $g^{-1}$ via an explicit symmetric rank-one square root, symmetrize the shape operator by diagonal similarity, reduce $K > -\frac{1}{2}$ to strict positivity of an exterior-square quadratic form on $\Lambda^2\R^n$, and absorb all $n-2$ tail coordinates through an exact Cauchy--Schwarz Schur complement and a second-tail transfer inequality. This collapses the arbitrary-dimensional curvature problem to three universal two-variable scalar inequalities on $(0,\infty)^2$: the coupling bound $\De(x,y) > \frac{2}{5}\ph(x)\ph(y)$, the auxiliary coupling inequality $I(x,y) > 0$, and the two-dimensional Beta gap $K_{\B}(a,b) > -\frac{1}{2}$. Second, we prove all three scalar inequalities globally by combining first-order monotonicity ($r'(x) \in (\frac{1}{2},1)$), one-step pole and $b^4$ desingularizations, explicit Euler--Maclaurin asymptotics, and finite exact-rational interval certificates. As a companion verification, the entire series-model argument and geometric reduction for the lower bound $K_{\D_n} > -\frac{1}{2}$ (starting from the convergent reciprocal-power series $S_m(x) = \sum_{k=0}^\infty (x+k)^{-m}$, taking the classical polygamma identifications as standard analytic identities) is machine-checked in Lean~4.19.0 / Mathlib across a minimal $60$-file repository with zero \texttt{sorry}, \texttt{admit}, or custom \texttt{axiom} declarations.
+\end{abstract}
+
+\noindent\textbf{2020 Mathematics Subject Classification.} Primary 53B12, 62B11; Secondary 33B15, 53C20, 68V20.
+
+\noindent\textbf{Keywords.} Fisher--Rao metric; Dirichlet distribution; Beta distribution; sectional curvature; Lorentzian graph; exterior-square Schur complement; polygamma functions; Lean~4 formal verification.
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+The Fisher--Rao Riemannian metric equips a regular parametric statistical family with an intrinsic geometry determined solely by infinitesimal statistical distinguishability~\cite{Amari}. For the $n$-dimensional Dirichlet family $\operatorname{Dir}(\alpha)$ on the open $(n-1)$-simplex, parameterized by concentration vectors $\alpha = (\alpha_1, \ldots, \alpha_n) \in \D_n = (0,\infty)^n$ with total concentration $S = \sum_{i=1}^n \alpha_i$, the cumulant-generating potential is
+\[
+  \Phi(\alpha) = \sum_{i=1}^n \log\Gamma(\alpha_i) - \log\Gamma(S),
+\]
+and the Fisher information matrix is its Euclidean Hessian:
+\begin{equation}\label{eq:fisher-metric}
+  g_{ij}(\alpha) = \frac{\partial^2 \Phi}{\partial \alpha_i \partial \alpha_j}(\alpha) = \delta_{ij}\,\psione(\alpha_i) - \psione(S), \qquad \psione(x) = \sum_{k=0}^\infty \frac{1}{(x+k)^2}.
+\end{equation}
+Le~Brigant and Puechmorel~\cite{LBPbeta} initiated the intrinsic geometric analysis of the two-parameter Beta manifold ($\B = \D_2$), and Le~Brigant, Preston, and Puechmorel~\cite{LBPP} proved that $(\D_n, g)$ is geodesically complete, simply connected, and has strictly negative sectional curvature $K_{\D_n}(\alpha; \Pi) < 0$ for every $n \ge 2$ (hence is a Cartan--Hadamard manifold). In the two-parameter Beta setting, boundary asymptotics and numerical evidence motivated the conjecture that $K_{\B}(a,b) > -\frac{1}{2}$ for all $a, b > 0$~\cite{Qi2020,Qi2021,QiAgarwal2024}. Using complete monotonicity of polygamma ratios, Qi~\cite{Qi2020,Qi2021,Qi2022} (surveyed in~\cite{QiAgarwal2024}) established the sharp lower bound along the diagonal $a = b$, and most recently~\cite{Qi2026} proved monotonicity of the diagonal curvature $x \mapsto K_{\B}(x,x)$, while the full off-diagonal inequality $K_{\B}(a,b) > -\frac{1}{2}$ remained open. Across arbitrary dimensions $n \ge 2$, whether all sectional curvatures of $(\D_n, g)$ obey the same uniform, dimension-independent lower bound $-\frac{1}{2}$ likewise remained open.
+
+The primary purpose of this paper is to settle this question unconditionally in every dimension $n \ge 2$ and to provide a complete, machine-checked Lean~4 formalization of the lower-bound proof.
+
+\begin{theorem}[Unconditional All-Dimensional Dirichlet Curvature Bound]\label{thm:main}
+For every integer $n \ge 2$, every concentration vector $\alpha \in (0,\infty)^n$, and every linearly independent pair of tangent vectors $v, w \in T_\alpha\D_n$, the Fisher--Rao sectional curvature satisfies
+\begin{equation}\label{eq:main-bound}
+  -\frac{1}{2} < K_{\D_n}(\alpha; v, w) < 0.
+\end{equation}
+In particular, for all $a, b > 0$, the Gaussian curvature of the two-parameter Beta Fisher--Rao manifold satisfies $K_{\B}(a,b) > -\frac{1}{2}$. Moreover, the constant $-\frac{1}{2}$ is optimal in every dimension:
+\begin{equation}\label{eq:sharpness}
+  \inf_{\alpha \in (0,\infty)^n} \inf_{\Pi \subset T_\alpha\D_n} K_{\D_n}(\alpha; \Pi) = -\frac{1}{2} \qquad \text{for every } n \ge 2.
+\end{equation}
+\end{theorem}
+
+A dimension-independent lower curvature bound on a Cartan--Hadamard manifold immediately yields global comparison geometry and dimension-free constants for Riemannian optimization on the Dirichlet manifold.
+
+\begin{corollary}[Dimension-Free Comparison Geometry and Optimization Constants]\label{cor:consequences}
+Let $n \ge 2$ and $\alpha \in \D_n$. From Theorem~\ref{thm:main} it follows that:
+\begin{enumerate}
+  \item \emph{Ricci and scalar curvature:} For every nonzero $v \in T_\alpha\D_n$, $\operatorname{Ric}_\alpha(v,v) > -\frac{n-1}{2}\, g_\alpha(v,v)$, and the scalar curvature satisfies $R(\alpha) > -\frac{n(n-1)}{2}$.
+  \item \emph{Hyperbolic comparison:} Every geodesic triangle on $(\D_n, g)$ satisfies Toponogov's angle comparison and Rauch's Jacobi-field comparison against the constant-curvature hyperbolic space $\mathbb{H}^n(-1/2)$ of sectional curvature $-\frac{1}{2}$.
+  \item \emph{Riemannian optimization curvature factor:} For any reference minimizer $\alpha^\star \in \D_n$ and any point $\alpha \in \D_n$ at geodesic distance $\rho := d_g(\alpha, \alpha^\star)$, the hyperbolic law-of-cosines curvature-dependent distortion factor appearing in first-order Riemannian optimization analyses (such as adaptive Riemannian gradient descent~\cite{Park2026}, under standard domain and objective assumptions including minimizer existence, local smoothness, and generalized geodesic convexity) obeys the dimension-free bound
+  \[
+    \zeta_{\D_n}(\rho) \le \frac{\rho}{\sqrt{2}}\coth\!\left(\frac{\rho}{\sqrt{2}}\right).
+  \]
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For an orthonormal frame $\{e_1, \ldots, e_n\}$ of $T_\alpha\D_n$ with $e_1 = v/\|v\|_g$, we have $\operatorname{Ric}_\alpha(e_1, e_1) = \sum_{j=2}^n K_{\D_n}(\alpha; e_1, e_j) > -\frac{n-1}{2}$ and $R(\alpha) = 2\sum_{1 \le i < j \le n} K_{\D_n}(\alpha; e_i, e_j) > 2\cdot\frac{n(n-1)}{2}\cdot(-\frac{1}{2}) = -\frac{n(n-1)}{2}$. Item~(2) then follows from the classical Toponogov and Rauch comparison theorems on the complete, simply connected Cartan--Hadamard manifold $(\D_n, g)$. Item~(3) substitutes $K_{\min} = -\frac{1}{2}$ into the hyperbolic comparison factor $\zeta(\rho) = \rho\sqrt{-K_{\min}}\coth(\rho\sqrt{-K_{\min}})$ (with $\rho = d_g(\alpha, \alpha^\star)$) appearing in~\cite{Park2026}.
+\end{proof}
+
+\subsection{Architecture of the Proof}
+
+The proof decouples the $n$-dimensional tensor algebra from the special-function analysis of polygamma ratios into two independent layers:
+\begin{enumerate}
+  \item \emph{Algebraic dimension collapse (Sections~\ref{sec:whitening}--\ref{sec:schur}):} Viewing $(\D_n, g)$ as a spacelike graph in $\R^{n,1}$, we derive the exact minor factorization $R(v,w,w,v) = B(v,w)^2 - B(v,v)B(w,w)$ and whiten $g^{-1}$ via an explicit rank-one square root $R$. Diagonal similarity then maps the shape operator to a real symmetric rank-one-corrected matrix $C = \diag(d) - \frac{1}{A}pp^\top$, reducing $K > -\frac{1}{2}$ to positivity of a quadratic form $\cH_\alpha$ on $\Lambda^2\R^n$. Ordering $\alpha_1 \ge \alpha_2 \ge \cdots \ge \alpha_n$ and eliminating the $n-2$ tail coordinates via a Cauchy--Schwarz Schur complement and a second-tail transfer inequality collapses the entire $n$-dimensional inequality to three universal two-variable scalar inequalities on $(0,\infty)^2$. As a by-product, this yields an abstract meta-theorem (Theorem~\ref{thm:meta}) for general sum-coupled Hessian manifolds.
+  \item \emph{Unconditional scalar verification (Sections~\ref{sec:scalar}, \ref{sec:twofifths}, and \ref{sec:beta}):} All three two-variable scalar inequalities—the coupling bound $\De(x,y) > \frac{2}{5}\ph(x)\ph(y)$, the auxiliary coupling inequality $I(x,y) > 0$, and the 2D Beta gap $G(a,b) > 0$—are proved globally on $(0,\infty)^2$ by combining first-order monotonicity ($r'(x) \in (\frac{1}{2}, 1)$), one-step pole desingularization at $x = 0$, explicit Euler--Maclaurin quotient bounds for $x \ge 10$, and finite exact-rational interval covers on compact intermediate domains.
+\end{enumerate}
+
+Section~\ref{sec:lean} documents the end-to-end Lean~4.19.0 formalization, exact trust boundary, and reproducibility instructions. Appendices~\ref{app:em}--\ref{app:manifest} supply complete, self-contained proofs of all Euler--Maclaurin bounds, polynomial factorizations, tail error estimates, pole desingularization identities, and the complete exact-rational certificate manifests ($81{,}557$ exact-rational interval leaves and $6$ additional exact-rational derivative/endpoint checks, totaling $81{,}563$ verified items across the primary curvature bounds, auxiliary coupling inequality, and global concavity arguments).
+
+\section{Polygamma Series and First-Order Scalar Structure}\label{sec:scalar}
+
+For $x > 0$ and integers $m \ge 2$, define the convergent reciprocal-power series
+\begin{equation}\label{eq:Sm-def}
+  S_m(x) := \sum_{k=0}^{\infty} \frac{1}{(x+k)^m}.
+\end{equation}
+On every compact subinterval of $(0,\infty)$, the termwise derivative series $\sum_{k=0}^\infty -m(x+k)^{-(m+1)}$ converges uniformly by the Weierstrass $M$-test, so $S_m \in C^\infty(0,\infty)$ satisfies
+\begin{equation}\label{eq:Sm-deriv}
+  S_m'(x) = -m S_{m+1}(x), \qquad S_m(x) = \frac{1}{x^m} + S_m(x+1).
+\end{equation}
+In classical polygamma notation, $S_2(x) = \psione(x)$, $S_3(x) = -\frac{1}{2}\psi_2(x)$, and $S_4(x) = \frac{1}{6}\psi_3(x)$. Define the three scalar functions
+\begin{equation}\label{eq:f-phi-r}
+  f(x) := \frac{1}{S_2(x)}, \qquad \ph(x) := f'(x) = \frac{2 S_3(x)}{S_2(x)^2}, \qquad r(x) := \frac{f(x)}{\ph(x)} = \frac{S_2(x)}{2 S_3(x)},
+\end{equation}
+and the additive increment
+\begin{equation}\label{eq:delta-def}
+  \De(x,y) := f(x+y) - f(x) - f(y).
+\end{equation}
+
+\begin{lemma}[Basic Bounds, Strict Cauchy--Schwarz, and First-Order Monotonicity]\label{lem:first-order}
+For all $x, y > 0$:
+\begin{enumerate}
+  \item $S_2(x) > \max(x^{-2}, x^{-1})$, $S_2(x) \le x^{-2} + 2$, $0 < f(x) < \min(x, x^2)$, and $0 < \ph(x) < 2x$.
+  \item $S_3(x)^2 < S_2(x) S_4(x)$ and $3 S_2(x) S_4(x) < 4 S_3(x)^2$, so $\ph'(x) > 0$ globally on $(0,\infty)$.
+  \item $0 < \ph(x) < 1$, $f$ is strictly convex and strictly superadditive ($\De(x,y) > 0$), and $\De(x,y)$ is strictly increasing in each argument.
+  \item $r'(x)$ obeys the global two-sided bound
+  \begin{equation}\label{eq:rprime-bounds}
+    \frac{1}{2} < r'(x) < 1.
+  \end{equation}
+  Consequently, both $x \mapsto x - f(x)$ and $x \mapsto x - r(x)$ are strictly increasing on $(0,\infty)$, with
+  \begin{equation}\label{eq:linear-residuals}
+    0 < x - f(x) < \frac{1}{2}, \qquad 0 < x - r(x) < \frac{1}{2}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(1)} Retaining the $k=0$ term gives $S_2(x) > x^{-2}$, hence $f(x) < x^2$. Comparing the decreasing function $t \mapsto (x+t)^{-2}$ with its integral gives
+\[
+  S_2(x) > \int_0^\infty \frac{\dd t}{(x+t)^2} = \frac{1}{x},
+\]
+so $f(x) < x$. Moreover, $S_2(x) = x^{-2} + \sum_{k=1}^\infty (x+k)^{-2} < x^{-2} + \sum_{k=1}^\infty k^{-2} = x^{-2} + \frac{\pi^2}{6} < x^{-2} + 2$. Since $(x+k)^{-3} \le x^{-1}(x+k)^{-2}$ for all $k \ge 0$ with strict inequality for $k \ge 1$, we have $S_3(x) < x^{-1} S_2(x)$, giving $\ph(x) = \frac{2S_3(x)}{S_2(x)^2} < \frac{2}{x S_2(x)} < 2x$.
+
+\emph{(2)} Applying the Cauchy--Schwarz inequality to $a_k = (x+k)^{-1}$ and $b_k = (x+k)^{-2}$ ($k \ge 0$) yields
+\[
+  S_3(x)^2 = \Bigl(\sum_{k=0}^\infty a_k b_k\Bigr)^2 < \Bigl(\sum_{k=0}^\infty a_k^2\Bigr)\Bigl(\sum_{k=0}^\infty b_k^2\Bigr) = S_2(x) S_4(x),
+\]
+where strictness holds because $a_0 b_1 - a_1 b_0 = \frac{1}{x(x+1)^2} - \frac{1}{(x+1)x^2} = -\frac{1}{x^2(x+1)^2} \neq 0$. Differentiating~\eqref{eq:f-phi-r} via~\eqref{eq:Sm-deriv} gives
+\begin{equation}\label{eq:phi-r-derivs}
+  \ph'(x) = \frac{8 S_3(x)^2 - 6 S_2(x) S_4(x)}{S_2(x)^3}, \qquad
+  r'(x) = \frac{3 S_2(x) S_4(x) - 2 S_3(x)^2}{2 S_3(x)^2}.
+\end{equation}
+To prove $4 S_3(x)^2 - 3 S_2(x) S_4(x) > 0$ (hence $\ph'(x) > 0$, cf.~\cite{AlzerWells,Yang}) directly, set $h_x(t) := \frac{t}{1-e^{-t}} e^{-xt}$ on $(0,\infty)$ and consider the normalized moments $M_k(x) := \frac{1}{k!}\int_0^\infty t^k h_x(t)\dd t$. Expanding $(1-e^{-t})^{-1} = \sum_{n=0}^\infty e^{-nt}$ and integrating termwise gives $M_k(x) = (k+1) S_{k+2}(x)$, so $M_0 = S_2$, $M_1 = 2 S_3$, and $M_2 = 3 S_4$. Because $\sinh(t/2) > t/2$ for all $t > 0$,
+\[
+  (\log h_x)''(t) = \frac{e^{-t}}{(1-e^{-t})^2} - \frac{1}{t^2} = \frac{1}{4\sinh^2(t/2)} - \frac{1}{t^2} < 0,
+\]
+so $\log h_x$ is strictly concave on $(0,\infty)$. Symmetrizing in $(u,v) \in (0,\infty)^2$ and substituting $u = s\theta$, $v = s(1-\theta)$ ($s > 0$, $\theta \in (0,1)$, $\dd u\dd v = s\dd s\dd\theta$) yields
+\[
+  4 S_3(x)^2 - 3 S_2(x) S_4(x)
+  = \iint_{(0,\infty)^2}\!\Bigl(uv - \frac{u^2+v^2}{4}\Bigr)h_x(u)h_x(v)\dd u\dd v
+  = \int_0^\infty\!\frac{s^3}{4}\left(\int_0^1 q(\theta)\, g_s(\theta)\dd\theta\right)\dd s,
+\]
+where $q(\theta) := 6\theta(1-\theta) - 1$ and $g_s(\theta) := h_x(s\theta)h_x(s(1-\theta))$. Both $q$ and $g_s$ are symmetric about $\theta = \frac{1}{2}$ and strictly increasing on $(0,\frac{1}{2})$ (since $(\log g_s)'(\theta) = s\bigl((\log h_x)'(s\theta) - (\log h_x)'(s(1-\theta))\bigr) > 0$), while $\int_0^{1/2} q(\theta)\dd\theta = 0$. By Chebyshev's integral inequality on $(0,\frac{1}{2})$, $\int_0^1 q(\theta) g_s(\theta)\dd\theta = 2\int_0^{1/2} q(\theta) g_s(\theta)\dd\theta > 0$ for every $s > 0$, whence $4 S_3(x)^2 > 3 S_2(x) S_4(x)$ and $\ph'(x) > 0$ on $(0,\infty)$.
+
+\emph{(3)} Since $\ph' > 0$ and $\lim_{x\to\infty}\ph(x) = 1$ (by Lemma~\ref{lem:large-quotient}), we have $0 < \ph(x) < 1$ everywhere. Thus $f'' = \ph' > 0$, so $f$ is strictly convex. For $x, y > 0$, using $\lim_{t\to 0^+} f(t) = 0$ and strict monotonicity of $\ph$,
+\[
+  \De(x,y) = \bigl(f(x+y) - f(y)\bigr) - f(x) = \int_0^x \bigl(\ph(y+t) - \ph(t)\bigr)\dd t > 0.
+\]
+Furthermore, $\partial_x\De(x,y) = \ph(x+y) - \ph(x) > 0$ and $\partial_y\De(x,y) = \ph(x+y) - \ph(y) > 0$.
+
+\emph{(4)} Rewriting~\eqref{eq:phi-r-derivs} gives
+\begin{align}\label{eq:rprime-identities}
+  r'(x) - \frac{1}{2} &= \frac{3\bigl(S_2(x)S_4(x) - S_3(x)^2\bigr)}{2 S_3(x)^2} > 0, \notag\\
+  1 - r'(x) &= \frac{4 S_3(x)^2 - 3 S_2(x) S_4(x)}{2 S_3(x)^2} = \frac{S_2(x)^3}{4 S_3(x)^2}\,\ph'(x) > 0.
+\end{align}
+Hence $\frac{1}{2} < r'(x) < 1$ everywhere, so $(x - f(x))' = 1 - \ph(x) > 0$ and $(x - r(x))' = 1 - r'(x) > 0$. For positivity of $x - r(x)$ near $0$, set $\varepsilon = \min(x/2, 1/2)$: then $S_2(\varepsilon) \le \varepsilon^{-2} + 2 < 2\varepsilon^{-2} < 2\varepsilon S_3(\varepsilon)$ (since $S_3(\varepsilon) > \varepsilon^{-3}$ and $2 < \varepsilon^{-2}$), so $r(\varepsilon) = \frac{S_2(\varepsilon)}{2S_3(\varepsilon)} < \varepsilon$; monotonicity then yields $x - r(x) \ge \varepsilon - r(\varepsilon) > 0$. Finally, for any $x > 0$ choose $M = \max(x, 10) + 1$; by~\eqref{eq:f-asymp}--\eqref{eq:r-asymp} in Lemma~\ref{lem:large-quotient}, $M - f(M) < \frac{1}{2}$ and $M - r(M) < \frac{1}{2}$, whence monotonicity gives~\eqref{eq:linear-residuals}.
+\end{proof}
+
+\begin{lemma}[Convexity Increment Bound and Monotone Residual Enclosure]\label{lem:convex-inc}
+For all $x, y > 0$,
+\begin{equation}\label{eq:delta-convex-lb}
+  \De(x,y) > y\bigl(\ph(x) - y\bigr).
+\end{equation}
+Moreover, setting $g_f(x) := x - f(x)$, $g_r(x) := x - r(x)$, and $H(a,b) := r(a+b) - r(a) - r(b)$, we have the exact identities
+\begin{equation}\label{eq:H-rewrite}
+  \De(a,b) = g_f(a) + g_f(b) - g_f(a+b), \qquad H(a,b) = g_r(a) + g_r(b) - g_r(a+b),
+\end{equation}
+whence
+\begin{equation}\label{eq:Delta-H-abs}
+  0 < \De(a,b) < \frac{1}{2} \qquad \text{and} \qquad -\frac{1}{2} < H(a,b) < \frac{1}{2}
+\end{equation}
+for all $a, b > 0$, and on any closed rectangle $[a_0, a_1] \times [b_0, b_1] \subset (0,\infty)^2$,
+\begin{equation}\label{eq:H-box-ub}
+  H(a,b) \le g_r(a_1) + g_r(b_1) - g_r(a_0+b_0).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By the Mean Value Theorem on $[x, x+y]$, $f(x+y) - f(x) = y\ph(\xi)$ for some $\xi \in (x, x+y)$, and $\ph(\xi) > \ph(x)$ since $\ph$ is strictly increasing. Subtracting $f(y) < y^2$ gives $\De(x,y) = f(x+y) - f(x) - f(y) > y\ph(x) - y^2 = y(\ph(x) - y)$. Identities~\eqref{eq:H-rewrite} are immediate algebra. By Lemma~\ref{lem:first-order}(4), both $g_f$ and $g_r$ are strictly increasing and take values in $(0, \frac{1}{2})$. Hence $g_f(a+b) > g_f(b)$ gives $\De(a,b) < g_f(a) < \frac{1}{2}$ (while $\De(a,b) > 0$ by strict convexity of $f$), and $g_r(a+b) > g_r(b)$ gives $H(a,b) < g_r(a) < \frac{1}{2}$, whereas $g_r(a), g_r(b) > 0$ and $g_r(a+b) < \frac{1}{2}$ give $H(a,b) > -g_r(a+b) > -\frac{1}{2}$, proving~\eqref{eq:Delta-H-abs}. Strict monotonicity of $g_r$ likewise gives~\eqref{eq:H-box-ub}. Note that our proof of Theorem~\ref{thm:beta-global} does not require $H(a,b) > 0$ globally: whenever $H(a,b) \le 0$, $G(a,b) = 2\De(a,b)^2 - P(a,b)H(a,b) \ge 2\De(a,b)^2 > 0$ holds trivially.
+\end{proof}
+
+\section{Lorentzian Graph Geometry and Explicit Rank-One Whitening}\label{sec:whitening}
+
+Fix $n \ge 2$ and $\alpha = (\alpha_1, \ldots, \alpha_n) \in (0,\infty)^n$. Set $S = \sum_{i=1}^n \alpha_i$, $f_i = f(\alpha_i)$, $F = f(S)$, $\ph_i = \ph(\alpha_i)$, $\ph_S = \ph(S)$, and define the \emph{Dirichlet defect}
+\begin{equation}\label{eq:defect}
+  A(\alpha) := F - \sum_{i=1}^n f_i > 0,
+\end{equation}
+where strict positivity follows by induction on $n \ge 2$ from $\De(x,y) > 0$.
+
+\subsection{Metric Inverse, Lorentzian Embedding, and Coordinate Gauss Equation}
+
+By~\eqref{eq:fisher-metric}, $g_{ij}(\alpha) = f_i^{-1}\delta_{ij} - F^{-1}$. Writing $g = D^{-1} - F^{-1}\mathbf{1}\mathbf{1}^\top$ with $D = \diag(f_1, \ldots, f_n)$, we have $1 - F^{-1}\mathbf{1}^\top D \mathbf{1} = 1 - \frac{F - A}{F} = \frac{A}{F} > 0$, so the Sherman--Morrison formula yields
+\begin{equation}\label{eq:ginv}
+  g^{-1}(\alpha) = D + \frac{1}{A}\,\mathbf{f}\mathbf{f}^\top, \qquad \mathbf{f} = (f_1, \ldots, f_n)^\top,
+\end{equation}
+confirming that $g(\alpha)$ is symmetric positive definite on all of $(0,\infty)^n$.
+
+Geometrically, $(\D_n, g)$ embeds isometrically as the spacelike hypersurface
+\[
+  \Psi(\alpha) = \bigl(\gamma(\alpha_1), \ldots, \gamma(\alpha_n);\, \gamma(S)\bigr) \in \R^{n,1}, \qquad \gamma'(x) := \sqrt{\psione(x)} = f(x)^{-1/2},
+\]
+where $\R^{n,1}$ carries the Minkowski inner product $\langle (x; x_0), (y; y_0)\rangle_{\R^{n,1}} = \sum_{i=1}^n x_i y_i - x_0 y_0$. Indeed, the coordinate tangent vectors $\partial_i \Psi = \gamma'(\alpha_i) e_i + \gamma'(S) e_0$ satisfy $\langle \partial_i \Psi, \partial_j \Psi \rangle_{\R^{n,1}} = \delta_{ij}\psione(\alpha_i) - \psione(S) = g_{ij}(\alpha)$. The future-pointing unit timelike normal vector is
+\begin{equation}\label{eq:unit-normal}
+  \nu(\alpha) = \frac{1}{\sqrt{A}}\Bigl(\sqrt{f_1}\,e_1 + \cdots + \sqrt{f_n}\,e_n + \sqrt{F}\,e_0\Bigr),
+\end{equation}
+satisfying $\langle \nu, \partial_i \Psi \rangle_{\R^{n,1}} = \frac{1}{\sqrt{A}}(\sqrt{f_i} f_i^{-1/2} - \sqrt{F} F^{-1/2}) = 0$ and $\langle \nu, \nu \rangle_{\R^{n,1}} = \frac{1}{A}\bigl(\sum_{i=1}^n f_i - F\bigr) = -1$. Since $\gamma''(x) = -\frac{1}{2} f(x)^{-3/2}\ph(x)$, the second fundamental form $B_{ij} := -\langle \partial_i \partial_j \Psi, \nu \rangle_{\R^{n,1}}$ is
+\begin{equation}\label{eq:second-form}
+  B_{ij}(\alpha) = \frac{1}{2\sqrt{A}}\left(\frac{\ph_i}{f_i}\,\delta_{ij} - \frac{\ph_S}{F}\right).
+\end{equation}
+Because $(\D_n, g)$ is a spacelike hypersurface in flat Minkowski space ($\langle \nu, \nu \rangle_{\R^{n,1}} = -1$), the Gauss equation for the Riemann curvature tensor $R_{ijkl} = g(\nabla_{\partial_i}\nabla_{\partial_j}\partial_k - \nabla_{\partial_j}\nabla_{\partial_i}\partial_k, \partial_l)$ takes the form
+\begin{equation}\label{eq:gauss-eq}
+  R_{ijkl} = B_{ik} B_{jl} - B_{jk} B_{il},
+\end{equation}
+which is also verified purely algebraically from the coordinate Levi-Civita connection $\Gamma^\ell_{ij} = \frac{1}{2}\sum_k g^{\ell k}\partial_k g_{ij}$ in \texttt{DirichletGraphGaussWeingartenPathV23}. Contracting~\eqref{eq:gauss-eq} with $v^i w^j w^k v^l$ gives the exact minor factorization
+\begin{equation}\label{eq:R-minor}
+  R(v,w,w,v) = B(v,w)^2 - B(v,v) B(w,w), \qquad K_{\D_n}(\alpha; v, w) = \frac{B(v,w)^2 - B(v,v) B(w,w)}{g(v,v)g(w,w) - g(v,w)^2}.
+\end{equation}
+
+\subsection{Explicit Rank-One Whitening, Symmetric Shape Operator, and Exterior-Gap Form}
+
+\begin{proposition}[Explicit Rank-One Whitening and Exterior-Gap Reduction]\label{prop:whitening}
+Set $\Lambda = \diag(\sqrt{f_1}, \ldots, \sqrt{f_n})$, $u = (\sqrt{f_1}, \ldots, \sqrt{f_n})^\top \in \R^n$ (so $\|u\|_2^2 = F - A$), $d_i := \ph_i$, $\delta_i := \ph_S - \ph_i > 0$, and $p_i := u_i\sqrt{\delta_i} = \sqrt{f_i(\ph_S - \ph_i)}$. Define the symmetric matrices
+\begin{equation}\label{eq:R-sqrt}
+  R := I + \frac{1}{\sqrt{A}(\sqrt{F} + \sqrt{A})}\, u u^\top, \qquad
+  R^{-1} := I - \frac{1}{\sqrt{F}(\sqrt{F} + \sqrt{A})}\, u u^\top,
+\end{equation}
+along with $G := \Lambda g \Lambda = I - F^{-1} u u^\top$, $B_0 := 2\sqrt{A}\,\Lambda B \Lambda = \diag(d_1, \ldots, d_n) - \frac{\ph_S}{F} u u^\top$, and $M := R B_0 R$, with real eigenvalues $\lambda_1, \ldots, \lambda_n$. Then:
+\begin{enumerate}
+  \item $R^2 = G^{-1} = I + \frac{1}{A} u u^\top$ and $R^{-1} R = I$.
+  \item $K_{\D_n}(\alpha; v, w) > -\frac{1}{2}$ holds for every linearly independent pair $v, w \in \R^n$ if and only if
+  \begin{equation}\label{eq:spectral-gap}
+    \lambda_k \lambda_m < 2A \qquad \text{for all } 1 \le k \neq m \le n.
+  \end{equation}
+  \item Setting $\Delta^{1/2} := \diag(\sqrt{\delta_1}, \ldots, \sqrt{\delta_n})$, the real symmetric matrix
+  \begin{equation}\label{eq:C-sym}
+    C := \Delta^{1/2} (G^{-1} B_0) \Delta^{-1/2} = \diag(d_1, \ldots, d_n) - \frac{1}{A}\, p p^\top
+  \end{equation}
+  is similar to $M$ and therefore has the same eigenvalues $\lambda_1, \ldots, \lambda_n$.
+  \item Define the exterior-gap quadratic form on skew-symmetric matrices $X = -X^\top \in \R^{n\times n}$ by
+  \begin{equation}\label{eq:ext-gap}
+    \cH_\alpha(X) := \frac{1}{2}\sum_{i,j=1}^n (2A - d_i d_j) X_{ij}^2 + \frac{1}{A}\sum_{i=1}^n d_i \Bigl(\sum_{j=1}^n p_j X_{ij}\Bigr)^2.
+  \end{equation}
+  If $\cH_\alpha(X) > 0$ for every nonzero skew-symmetric $X$, then~\eqref{eq:spectral-gap} holds, and hence $K_{\D_n}(\alpha; v, w) > -\frac{1}{2}$ for all linearly independent $v, w$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{(1)} Using $\|u\|_2^2 = F - A = (\sqrt{F} - \sqrt{A})(\sqrt{F} + \sqrt{A})$, direct expansion gives
+\begin{align*}
+  R^2 &= I + \left(\frac{2}{\sqrt{A}(\sqrt{F}+\sqrt{A})} + \frac{F - A}{A(\sqrt{F}+\sqrt{A})^2}\right) u u^\top \\
+      &= I + \frac{2\sqrt{A} + (\sqrt{F}-\sqrt{A})}{A(\sqrt{F}+\sqrt{A})}\, u u^\top = I + \frac{1}{A}\, u u^\top,
+\end{align*}
+and similarly
+\[
+  R^{-1} R = I + \left(\frac{1}{\sqrt{A}(\sqrt{F}+\sqrt{A})} - \frac{1}{\sqrt{F}(\sqrt{F}+\sqrt{A})} - \frac{F - A}{\sqrt{AF}(\sqrt{F}+\sqrt{A})^2}\right) u u^\top = I.
+\]
+From~\eqref{eq:ginv}, $G^{-1} = \Lambda^{-1} g^{-1} \Lambda^{-1} = I + \frac{1}{A} u u^\top = R^2$.
+
+\emph{(2)} Since $M = R B_0 R$ is real symmetric, the spectral theorem yields an orthogonal matrix $U$ ($U^\top U = I$) such that $M U = U \diag(\lambda_1, \ldots, \lambda_n)$. Set $W_0 := \Lambda R U$ with inverse $W_0^{-1} = U^\top R^{-1} \Lambda^{-1}$. Then
+\[
+  W_0^\top g W_0 = U^\top R G R U = U^\top R (R^2)^{-1} R U = U^\top U = I,
+\]
+and since $B = \frac{1}{2\sqrt{A}}\Lambda^{-1} B_0 \Lambda^{-1}$, we have
+\[
+  W_0^\top B W_0 = \frac{1}{2\sqrt{A}}\, U^\top R B_0 R U = \frac{1}{2\sqrt{A}}\, \diag(\lambda_1, \ldots, \lambda_n).
+\]
+For any $v, w \in \R^n$, write $\tilde{v} = W_0^{-1} v$ and $\tilde{w} = W_0^{-1} w$, and let $\omega_{km} := \tilde{v}_k \tilde{w}_m - \tilde{v}_m \tilde{w}_k$. By the Cauchy--Binet identity,
+\begin{align*}
+  g(v,v)g(w,w) - g(v,w)^2 &= \frac{1}{2}\sum_{k,m=1}^n \omega_{km}^2,\\
+  B(v,v)B(w,w) - B(v,w)^2 &= \frac{1}{8A}\sum_{k,m=1}^n \lambda_k \lambda_m \omega_{km}^2.
+\end{align*}
+Substituting into~\eqref{eq:R-minor} gives
+\[
+  \bigl(2 K_{\D_n}(\alpha; v, w) + 1\bigr)\bigl(g(v,v)g(w,w) - g(v,w)^2\bigr)
+  = \frac{1}{4A}\sum_{k \neq m} (2A - \lambda_k \lambda_m)\,\omega_{km}^2,
+\]
+which is strictly positive for all linearly independent $v, w$ if and only if $\lambda_k \lambda_m < 2A$ for all $k \neq m$.
+
+\emph{(3)} Direct expansion of $G^{-1} B_0 = \bigl(I + \frac{1}{A} u u^\top\bigr)\bigl(\diag(d) - \frac{\ph_S}{F} u u^\top\bigr)$ using $\|u\|_2^2 = F - A$ yields
+\[
+  (G^{-1} B_0)_{ij} = d_i \delta_{ij} + \frac{1}{A} u_i u_j d_j - \frac{\ph_S}{F}\Bigl(1 + \frac{F - A}{A}\Bigr) u_i u_j
+  = d_i \delta_{ij} - \frac{1}{A} u_i u_j (\ph_S - d_j) = d_i \delta_{ij} - \frac{1}{A} u_i u_j \delta_j.
+\]
+Conjugating by $\Delta^{1/2} = \diag(\sqrt{\delta_1}, \ldots, \sqrt{\delta_n})$ multiplies the $(i,j)$ entry by $\sqrt{\delta_i / \delta_j}$ and produces
+\[
+  C_{ij} = d_i \delta_{ij} - \frac{1}{A}(u_i\sqrt{\delta_i})(u_j\sqrt{\delta_j}) = d_i \delta_{ij} - \frac{1}{A} p_i p_j,
+\]
+proving~\eqref{eq:C-sym}. Setting $W := \Delta^{1/2} R U$ (which is invertible with $W^{-1} = U^\top R^{-1} \Delta^{-1/2}$), we obtain
+\[
+  C W = \Delta^{1/2} G^{-1} B_0 R U = \Delta^{1/2} R (R B_0 R) U = \Delta^{1/2} R U \diag(\lambda_1, \ldots, \lambda_n) = W \diag(\lambda_1, \ldots, \lambda_n).
+\]
+
+\emph{(4)} For any skew-symmetric $X = -X^\top$, expanding the quadratic contraction of the second exterior power $C \wedge C$ using~\eqref{eq:C-sym} gives
+\begin{align*}
+  \sum_{i,j,r,s=1}^n X_{ij} C_{ir} C_{js} X_{rs}
+  &= \sum_{i,j=1}^n d_i d_j X_{ij}^2
+     - \frac{2}{A}\sum_{i=1}^n d_i \Bigl(\sum_{j=1}^n p_j X_{ij}\Bigr)^2
+     + \frac{1}{A^2}\Bigl(\sum_{i,j=1}^n p_i p_j X_{ij}\Bigr)^2\\
+  &= \sum_{i,j=1}^n d_i d_j X_{ij}^2
+     - \frac{2}{A}\sum_{i=1}^n d_i \Bigl(\sum_{j=1}^n p_j X_{ij}\Bigr)^2,
+\end{align*}
+where the last sum vanishes identically because $p_i p_j$ is symmetric while $X_{ij}$ is skew-symmetric. Subtracting this identity from $2A\sum_{i,j} X_{ij}^2$ yields
+\begin{equation}\label{eq:full-contraction-exact}
+  2\cH_\alpha(X) = \sum_{i,j=1}^n 2A X_{ij}^2 - \sum_{i,j,r,s=1}^n X_{ij} C_{ir} C_{js} X_{rs}.
+\end{equation}
+Now fix any $k \neq m$, let $w^{(k)}, w^{(m)}$ be the $k$-th and $m$-th columns of $W = \Delta^{1/2} R U$, and set $X_{ij} := w^{(k)}_i w^{(m)}_j - w^{(k)}_j w^{(m)}_i$. Since $W$ is invertible, $w^{(k)}$ and $w^{(m)}$ are linearly independent, so $X \neq 0$ and $\sum_{i,j} X_{ij}^2 > 0$. Because $C w^{(k)} = \lambda_k w^{(k)}$ and $C w^{(m)} = \lambda_m w^{(m)}$, we have $\sum_{r,s} C_{ir} C_{js} X_{rs} = \lambda_k \lambda_m X_{ij}$, and~\eqref{eq:full-contraction-exact} collapses to
+\[
+  2\cH_\alpha(X) = (2A - \lambda_k \lambda_m)\sum_{i,j=1}^n X_{ij}^2.
+\]
+Hence $\cH_\alpha(X) > 0$ implies $\lambda_k \lambda_m < 2A$ for all $k \neq m$, and item~(2) gives $K_{\D_n}(\alpha; v, w) > -\frac{1}{2}$.
+\end{proof}
+
+\section{Exterior-Square Schur Reduction and Sum-Coupled Hessian Meta-Theorem}\label{sec:schur}
+
+We now show that strict positivity of $\cH_\alpha$ in arbitrary dimension $n \ge 2$ reduces completely to three universal two-variable scalar inequalities.
+
+\begin{lemma}[Exact Pair-Plus-Tail Splitting of $\cH_\alpha$]\label{lem:pair-split}
+Fix any two distinct indices $i_1 \neq i_2$ in $\{1,\ldots,n\}$ and set $s := \{1,\ldots,n\} \setminus \{i_1, i_2\}$. For any skew-symmetric $X = -X^\top$, define the tail vectors $y_j := X_{i_1 j}$ and $z_j := -X_{i_2 j}$ ($j \in s$), and the pure-tail remainder
+\[
+  \mathcal{R}_s(X) := \frac{1}{2}\sum_{i,j \in s} (2A - d_i d_j) X_{ij}^2 + \frac{1}{A}\sum_{i \in s} d_i \Bigl(\sum_{j=1}^n p_j X_{ij}\Bigr)^2.
+\]
+Then $\cH_\alpha(X)$ decomposes identically as
+\begin{align}\label{eq:schur-split}
+  \cH_\alpha(X) &= (2A - d_{i_1} d_{i_2}) X_{i_1 i_2}^2
+    + \sum_{j \in s} (2A - d_{i_1} d_j) y_j^2
+    + \sum_{j \in s} (2A - d_{i_2} d_j) z_j^2 \notag\\
+    &\quad + \frac{d_{i_1}}{A}\Bigl(p_{i_2} X_{i_1 i_2} + \sum_{j \in s} p_j y_j\Bigr)^2
+    + \frac{d_{i_2}}{A}\Bigl(p_{i_1} X_{i_1 i_2} + \sum_{j \in s} p_j z_j\Bigr)^2
+    + \mathcal{R}_s(X).
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Splitting $\{1,\ldots,n\} = \{i_1\} \cup \{i_2\} \cup s$ in both sums of~\eqref{eq:ext-gap}, and using $X_{i_1 i_1} = X_{i_2 i_2} = 0$, $X_{i_2 i_1} = -X_{i_1 i_2}$, $X_{j i_1} = -y_j$, and $X_{j i_2} = z_j$ for $j \in s$, we obtain
+\begin{align*}
+  \frac{1}{2}\sum_{i,j=1}^n (2A - d_i d_j) X_{ij}^2
+  &= (2A - d_{i_1} d_{i_2}) X_{i_1 i_2}^2 + \sum_{j \in s} (2A - d_{i_1} d_j) y_j^2 \\
+  &\quad + \sum_{j \in s} (2A - d_{i_2} d_j) z_j^2 + \frac{1}{2}\sum_{i,j \in s} (2A - d_i d_j) X_{ij}^2.
+\end{align*}
+For the row-square sums, $\sum_{j=1}^n p_j X_{i_1 j} = p_{i_2} X_{i_1 i_2} + \sum_{j \in s} p_j y_j$ and $\sum_{j=1}^n p_j X_{i_2 j} = p_{i_1} X_{i_2 i_1} + \sum_{j \in s} p_j X_{i_2 j} = -\bigl(p_{i_1} X_{i_1 i_2} + \sum_{j \in s} p_j z_j\bigr)$. Squaring and collecting terms yields~\eqref{eq:schur-split}.
+\end{proof}
+
+\begin{lemma}[Cauchy--Schwarz Tail Schur Complement]\label{lem:schur-cs}
+Suppose $A > 0$, $d_{i_1}, d_{i_2} > 0$, and $2A - d_{i_1} d_j > 0$ and $2A - d_{i_2} d_j > 0$ for all $j \in s$. Define the positive tail weights
+\[
+  Q_1 := \sum_{j \in s} \frac{p_j^2}{2A - d_{i_1} d_j}, \qquad Q_2 := \sum_{j \in s} \frac{p_j^2}{2A - d_{i_2} d_j}.
+\]
+Then for every skew-symmetric $X = -X^\top$,
+\begin{equation}\label{eq:schur-lb}
+  \cH_\alpha(X) \ge \left(2A - d_{i_1} d_{i_2} + \frac{d_{i_1} p_{i_2}^2}{A + d_{i_1} Q_1} + \frac{d_{i_2} p_{i_1}^2}{A + d_{i_2} Q_2}\right) X_{i_1 i_2}^2 + \mathcal{R}_s(X).
+\end{equation}
+Moreover, equality holds in the tail terms only when $y_j = -\frac{d_{i_1} p_{i_2} p_j}{(A + d_{i_1} Q_1)(2A - d_{i_1} d_j)} X_{i_1 i_2}$ and $z_j = -\frac{d_{i_2} p_{i_1} p_j}{(A + d_{i_2} Q_2)(2A - d_{i_2} d_j)} X_{i_1 i_2}$ for all $j \in s$; in particular, if $X_{i_1 i_2} = 0$ and $(y, z) \neq (0, 0)$, the inequality in~\eqref{eq:schur-lb} is strict.
+\end{lemma}
+
+\begin{proof}
+For any scalars $\mu > 0$, $c \in \R$, positive weights $w_j > 0$, and vectors $p, y \in \R^{|s|}$ with $Q := \sum_{j \in s} p_j^2 / w_j$, the Cauchy--Schwarz inequality gives $L^2 \le Q \sum_{j \in s} w_j y_j^2$, where $L := \sum_{j \in s} p_j y_j$. Completing the square when $Q > 0$ gives
+\[
+  \sum_{j \in s} w_j y_j^2 + \mu (c + L)^2 \ge \frac{L^2}{Q} + \mu (c + L)^2 = \frac{\mu c^2}{1 + \mu Q} + \frac{1 + \mu Q}{Q}\Bigl(L + \frac{\mu Q c}{1 + \mu Q}\Bigr)^2 \ge \frac{\mu c^2}{1 + \mu Q}
+\]
+(and trivially when $Q = 0$, since then $p_j = 0$ for all $j \in s$ and $L = 0$, while $\sum w_j y_j^2 > 0$ whenever $y \neq 0$). Applying this identity twice to~\eqref{eq:schur-split}—with $(\mu, w_j, c) = (d_{i_1}/A,\, 2A - d_{i_1} d_j,\, p_{i_2} X_{i_1 i_2})$ and $(d_{i_2}/A,\, 2A - d_{i_2} d_j,\, p_{i_1} X_{i_1 i_2})$—yields~\eqref{eq:schur-lb} and the equality characterization.
+\end{proof}
+
+\begin{proposition}[Second-Tail Transfer Inequality]\label{prop:tail-transfer}
+Suppose $f \in C^2(0,\infty)$ satisfies $f(x) > 0$, $\ph(x) := f'(x) > 0$, and $\ph'(x) > 0$ on $(0,\infty)$ (so $\De(x,y) := f(x+y) - f(x) - f(y)$ is strictly increasing in each argument), and assume that $\De(x,y) > \frac{2}{5}\ph(x)\ph(y)$ and $I(x,y) := \De(x,y)^2 - \ph(x)f(y)\bigl(\ph(x+y) - \ph(y)\bigr) > 0$ hold for all $x, y > 0$. Let $a, b, c, t > 0$ satisfy $b \le a$, $c \le t < b$, and $0 < q \le f(t)$. Set $u := a+b$, $s := u+t$, $A_0 := \De(a,b)$, $A := f(s) - f(a) - f(b) - q$, and $E := A - A_0$. Suppose the active-corner condition $2A < \ph(a)\ph(b)$ holds. Then $2A - \ph(a)\ph(c) > 0$, $2A - \ph(b)\ph(c) > 0$, and
+\begin{align}
+  A_0\,\ph(a)\ph(s) f(t) &< E^2\bigl(2A - \ph(a)\ph(c)\bigr), \label{eq:tail-transfer-a}\\
+  A_0\,\ph(b)\ph(s) f(t) &< E^2\bigl(2A - \ph(b)\ph(c)\bigr). \label{eq:tail-transfer-b}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+Put $E_0 := \De(u, t) = f(s) - f(u) - f(t)$. Since $q \le f(t)$, we have $E = f(s) - f(u) - q \ge E_0 > 0$. By hypothesis, $A_0 > \frac{2}{5}\ph(a)\ph(b)$, while the active condition $2(A_0 + E) = 2A < \ph(a)\ph(b)$ forces
+\[
+  E < \frac{1}{2}\ph(a)\ph(b) - \frac{2}{5}\ph(a)\ph(b) = \frac{1}{10}\ph(a)\ph(b).
+\]
+On the other hand, monotonicity of $\De$ in its first argument ($a < u$) and the two-fifths bound give
+\[
+  \frac{2}{5}\ph(a)\ph(t) < \De(a,t) \le E_0 \le E < \frac{1}{10}\ph(a)\ph(b).
+\]
+Dividing by $\frac{2}{5}\ph(a) > 0$ yields $\ph(t) < \frac{1}{4}\ph(b) \le \frac{1}{4}\ph(s)$, whence
+\begin{equation}\label{eq:phi-gap-34}
+  \ph(s) - \ph(t) > \frac{3}{4}\ph(s).
+\end{equation}
+Next, put $\chi := \ph(a)\ph(t)$. From $\frac{2}{5}\chi < \frac{1}{10}\ph(a)\ph(b)$ we have $\chi < \frac{1}{4}\ph(a)\ph(b)$, and since $A_0 > \frac{2}{5}\ph(a)\ph(b)$, this gives $\chi < \frac{5}{8}A_0$. Using $E_0 > \frac{2}{5}\chi$ (so $2E_0 - \chi > -\frac{1}{5}\chi$) then yields $2A_0 + 2E_0 - \chi > 2A_0 - \frac{1}{5}\chi > 2A_0 - \frac{1}{8}A_0 = \frac{15}{8}A_0 > \frac{3}{2}A_0 > 0$.
+
+By hypothesis, $I(u, t) = E_0^2 - \ph(u)f(t)(\ph(s) - \ph(t)) > 0$. Since $\ph(a) \le \ph(u)$ and~\eqref{eq:phi-gap-34} holds,
+\[
+  \frac{3}{4}\ph(a)\ph(s)f(t) < \ph(a)f(t)(\ph(s)-\ph(t)) \le \ph(u)f(t)(\ph(s)-\ph(t)) < E_0^2.
+\]
+Multiplying this inequality by $\frac{3}{2}A_0 < 2A_0 + 2E_0 - \ph(a)\ph(t)$ gives
+\[
+  \frac{9}{8}\,A_0\ph(a)\ph(s)f(t) < E_0^2\bigl(2A_0 + 2E_0 - \ph(a)\ph(t)\bigr).
+\]
+Finally, since $E \ge E_0 > 0$ and $\ph(c) \le \ph(t)$, we have $2A - \ph(a)\ph(c) = 2A_0 + 2E - \ph(a)\ph(c) \ge 2A_0 + 2E_0 - \ph(a)\ph(t) > 0$, and multiplying by $E^2 \ge E_0^2$ yields
+\[
+  E^2\bigl(2A - \ph(a)\ph(c)\bigr) \ge E_0^2\bigl(2A_0 + 2E_0 - \ph(a)\ph(t)\bigr).
+\]
+Since $\frac{9}{8} > 1$,~\eqref{eq:tail-transfer-a} follows immediately;~\eqref{eq:tail-transfer-b} follows from $\ph(b) \le \ph(a)$ (decreasing the left-hand side and increasing the right-hand side).
+\end{proof}
+
+\begin{theorem}[All-Dimensional Exterior-Gap Reduction]\label{thm:schur-reduction}
+Suppose $f \in C^2(0,\infty)$ satisfies $f(x) > 0$, $0 < \ph(x) := f'(x) < 1$, and $\ph'(x) > 0$ on $(0,\infty)$, with $r := f/\ph$, and that the following three universal scalar inequalities hold:
+\begin{enumerate}
+  \item[\textup{(I)}] \emph{Two-fifths coupling bound:} $\De(x,y) > \frac{2}{5}\ph(x)\ph(y)$ for all $x, y > 0$.
+  \item[\textup{(II)}] \emph{Auxiliary coupling positivity:} $I(x,y) := \De(x,y)^2 - \ph(x)f(y)\bigl(\ph(x+y) - \ph(y)\bigr) > 0$ for all $x, y > 0$.
+  \item[\textup{(III)}] \emph{Two-dimensional Beta gap positivity:} $G(a,b) := 2\De(a,b)^2 - \ph(a)\ph(b)\ph(a+b)\bigl(r(a+b) - r(a) - r(b)\bigr) > 0$ for all $a, b > 0$.
+\end{enumerate}
+Then $\cH_\alpha(X) > 0$ for every $n \ge 2$, every $\alpha \in (0,\infty)^n$, and every nonzero skew-symmetric $X \in \R^{n\times n}$. Consequently, $K_{\D_n}(\alpha; v, w) > -\frac{1}{2}$ unconditionally.
+\end{theorem}
+
+\begin{proof}
+\emph{Case 1: $A(\alpha) \ge \frac{1}{2}$.} Since $0 < d_i = \ph(\alpha_i) < 1$ for every $i$, we have $2A - d_i d_j \ge 1 - d_i d_j > 0$ for all $i, j$. Thus every term in~\eqref{eq:ext-gap} is nonnegative and the diagonal sum is strictly positive for $X \neq 0$.
+
+\emph{Case 2: $0 < A(\alpha) < \frac{1}{2}$ and $n = 2$.} Here $s = \emptyset$, so~\eqref{eq:schur-split} reduces to
+\[
+  \cH_\alpha(X) = \left(2A - \ph_1\ph_2 + \frac{\ph_1 p_2^2 + \ph_2 p_1^2}{A}\right) X_{12}^2,
+\]
+with $A = \De(\alpha_1, \alpha_2) = F - f_1 - f_2$, $p_1^2 = f_1(\ph_S - \ph_1)$, and $p_2^2 = f_2(\ph_S - \ph_2)$. Multiplying the bracket by $A$ and canceling $\pm\ph_1\ph_2(f_1 + f_2)$ gives the exact identity
+\begin{align}\label{eq:2d-corner-G}
+  A\left(2A - \ph_1\ph_2 + \frac{\ph_1 p_2^2 + \ph_2 p_1^2}{A}\right)
+  &= 2A^2 - \ph_1\ph_2(F - f_1 - f_2) + \ph_1 f_2(\ph_S - \ph_2) + \ph_2 f_1(\ph_S - \ph_1) \notag\\
+  &= 2A^2 - \ph_1\ph_2 F + \ph_1\ph_S f_2 + \ph_2\ph_S f_1 \notag\\
+  &= 2A^2 - \ph_1\ph_2\ph_S\left(\frac{F}{\ph_S} - \frac{f_1}{\ph_1} - \frac{f_2}{\ph_2}\right) = G(\alpha_1, \alpha_2) > 0.
+\end{align}
+
+\emph{Case 3: $0 < A(\alpha) < \frac{1}{2}$ and $n \ge 3$.} Relabel coordinates so that $\alpha_1 \ge \alpha_2 \ge \alpha_3 \ge \cdots \ge \alpha_n > 0$ (hence $d_1 \ge d_2 \ge \cdots \ge d_n > 0$), and put $a = \alpha_1$, $b = \alpha_2$, $c = \alpha_3$, $t = \sum_{j=3}^n \alpha_j$, and $q = \sum_{j=3}^n f(\alpha_j) \le f(t)$ (by superadditivity of $f$).
+
+If $2A > d_1 d_2$, then $2A - d_i d_j \ge 2A - d_1 d_2 > 0$ for every $(i,j)$, so $\cH_\alpha(X) > 0$ immediately. If $2A = d_1 d_2$, we claim that $t < b$: indeed, if $t \ge b$, then monotonicity of $\De$ and Hypothesis~\textup{(I)} would yield
+\[
+  A \ge \De(a,b) + \De(a+b, t) \ge \De(a,b) + \De(a+b, b) > 2\De(a,b) > \frac{4}{5}\ph(a)\ph(b) = \frac{4}{5} d_1 d_2,
+\]
+contradicting $2A = d_1 d_2$. Hence $\alpha_3 \le t < b = \alpha_2$, so $d_3 < d_2$ and $2A - d_i d_j \ge d_1 d_2 - d_1 d_3 > 0$ whenever $\max(i,j) \ge 3$. Consequently, $\cH_\alpha(X) > 0$ whenever $X$ has any nonzero entry with $\max(i,j) \ge 3$; if all such entries vanish, then $X_{12} \neq 0$ and the row-square contribution $(d_1 p_2^2 + d_2 p_1^2)X_{12}^2 / A > 0$ (since $p_1, p_2 > 0$) again yields $\cH_\alpha(X) > 0$.
+
+Assume therefore the active regime $2A < d_1 d_2$. We first claim that $t < b$. Indeed, if $t \ge b$, then monotonicity of $\De$ and Hypothesis~(I) would yield
+\[
+  A \ge \De(a,b) + \De(a+b, t) \ge \De(a,b) + \De(a+b, b) > 2\De(a,b) > \frac{4}{5}\ph(a)\ph(b) > \frac{1}{2}\ph(a)\ph(b),
+\]
+contradicting $2A < d_1 d_2$. Hence $c \le t < b \le a$, so Proposition~\ref{prop:tail-transfer} applies. To verify positivity of all tail denominators directly from Hypothesis~\textup{(I)}, note that $q = \sum_{j=3}^n f(\alpha_j) \le f(t)$ implies $A = \De(a,b) + \De(a+b, t) + f(t) - q \ge \De(a,b) + \De(a+b, t)$. Applying Hypothesis~\textup{(I)} together with monotonicity of $\ph$ ($a+b > a$ and $t \ge c$) yields $\De(a,b) > \frac{2}{5}d_1 d_2$ and $\De(a+b, t) > \frac{2}{5}\ph(a+b)\ph(t) > \frac{2}{5}d_1 d_3$. Since $d_2 \ge d_3 > 0$,
+\[
+  2A > \frac{4}{5}d_1(d_2 + d_3) \ge \frac{8}{5}d_1 d_3 > d_1 d_3.
+\]
+Because $d_j \le d_3 = \ph(c)$ for all $j \in s = \{3,\ldots,n\}$, it follows that $2A - d_1 d_j \ge 2A - d_1 d_3 > 0$, $2A - d_2 d_j \ge 2A - d_2 d_3 \ge 2A - d_1 d_3 > 0$, and $2A - d_i d_j \ge 2A - d_3^2 \ge 2A - d_1 d_3 > 0$ for all $i, j \in s$ (so $\mathcal{R}_s(X) \ge 0$). Moreover, using $p_j^2 = f(\alpha_j)(\ph_S - d_j) < \ph_S f(\alpha_j)$ and $\sum_{j\in s} f(\alpha_j) \le f(t)$, we obtain
+\[
+  d_1 Q_1 = d_1\sum_{j \in s} \frac{f(\alpha_j)(\ph_S - d_j)}{2A - d_1 d_j}
+          \le \frac{d_1 \ph_S f(t)}{2A - d_1 d_3} =: Y_1,
+  \qquad
+  d_2 Q_2 \le \frac{d_2 \ph_S f(t)}{2A - d_2 d_3} =: Y_2.
+\]
+By~\eqref{eq:tail-transfer-a}--\eqref{eq:tail-transfer-b}, $A_0 Y_1 < E^2$ and $A_0 Y_2 < E^2$, where $A_0 = \De(a,b)$ and $E = A - A_0 > 0$. Let
+\[
+  T_{1,0} := \frac{\ph(a) f(b)\bigl(\ph(a+b) - \ph(b)\bigr)}{A_0}, \qquad
+  T_{2,0} := \frac{\ph(b) f(a)\bigl(\ph(a+b) - \ph(a)\bigr)}{A_0}
+\]
+be the two-dimensional Beta boundary terms, and let $T_1 := \frac{d_1 p_2^2}{A + Y_1}$ and $T_2 := \frac{d_2 p_1^2}{A + Y_2}$. By Hypothesis~\textup{(II)}, $I(a,b) > 0$ gives $\ph(a)f(b)(\ph(a+b)-\ph(b)) < A_0^2$, so $0 < T_{1,0} < A_0$, and similarly $I(b,a) > 0$ gives $0 < T_{2,0} < A_0$. Since $\ph_S > \ph(a+b)$ and $A = A_0 + E$, we have $T_1 \ge \frac{A_0}{A_0 + E + Y_1} T_{1,0}$, so the tail-induced drop is bounded by
+\[
+  T_{1,0} - T_1 \le T_{1,0}\,\frac{E + Y_1}{A_0 + E + Y_1}
+  < A_0\,\frac{E + E^2/A_0}{A_0 + E + E^2/A_0}
+  = \frac{E(A_0 + E)}{A_0 + E + E^2/A_0} < E,
+\]
+and identically $T_{2,0} - T_2 < E$. Combining with $2A = 2A_0 + 2E$,~\eqref{eq:2d-corner-G}, and Hypothesis~\textup{(III)} gives
+\begin{align*}
+  2A - d_1 d_2 + \frac{d_1 p_2^2}{A + d_1 Q_1} + \frac{d_2 p_1^2}{A + d_2 Q_2}
+  &\ge 2A - d_1 d_2 + T_1 + T_2\\
+  &= \bigl(2A_0 - d_1 d_2 + T_{1,0} + T_{2,0}\bigr) \\
+  &\quad + \bigl(E - (T_{1,0} - T_1)\bigr) + \bigl(E - (T_{2,0} - T_2)\bigr)\\
+  &> \frac{G(a,b)}{A_0} > 0.
+\end{align*}
+By Lemma~\ref{lem:schur-cs}, $\cH_\alpha(X) > 0$ whenever $X_{12} \neq 0$, $(y,z) \neq (0,0)$, or $\mathcal{R}_s(X) > 0$, which exhausts all nonzero skew-symmetric matrices $X$.
+\end{proof}
+
+Notice that the entire algebraic reduction in Sections~\ref{sec:whitening}--\ref{sec:schur} uses only structural properties of the scalar generating function $\psi = \log\Gamma$, immediately yielding a general curvature principle for sum-coupled Hessian manifolds.
+
+\begin{theorem}[Meta-Theorem for Sum-Coupled Hessian Manifolds]\label{thm:meta}
+Let $\psi \in C^4(0,\infty)$ satisfy $\psi''(x) > 0$, and equip $\D_n = (0,\infty)^n$ with the Hessian metric $g_{ij}(\alpha) = \delta_{ij}\psi''(\alpha_i) - \psi''(\sum_{k=1}^n \alpha_k)$ of $\Phi(\alpha) = \sum_{i=1}^n \psi(\alpha_i) - \psi(\sum_{i=1}^n \alpha_i)$. Define $f_\psi := 1/\psi''$, $\ph_\psi := f_\psi'$, $r_\psi := f_\psi / \ph_\psi$, and $\De_\psi(x,y) := f_\psi(x+y) - f_\psi(x) - f_\psi(y)$. Suppose that on $(0,\infty)$:
+\begin{enumerate}
+  \item $f_\psi > 0$, $\ph_\psi' > 0$, and $0 < \ph_\psi(x) < M_\psi < \infty$;
+  \item $\De_\psi(x,y) > \frac{2}{5 M_\psi}\,\ph_\psi(x)\ph_\psi(y)$ and $I_{\psi, M_\psi}(x,y) := M_\psi\De_\psi(x,y)^2 - \ph_\psi(x)f_\psi(y)\bigl(\ph_\psi(x+y)-\ph_\psi(y)\bigr) > 0$ for all $x, y > 0$;
+  \item $G_\psi(a,b) := 2 M_\psi \De_\psi(a,b)^2 - \ph_\psi(a)\ph_\psi(b)\ph_\psi(a+b)\bigl(r_\psi(a+b)-r_\psi(a)-r_\psi(b)\bigr) > 0$ for all $a, b > 0$.
+\end{enumerate}
+Then the sectional curvature of $(\D_n, g)$ satisfies $K(\alpha; v, w) > -\frac{1}{2} M_\psi$ for every $n \ge 2$, every $\alpha \in (0,\infty)^n$, and every two-dimensional tangent plane $\operatorname{span}(v,w)$. In particular, whenever $M_\psi \ge 1$ (which may be assumed without loss of generality by enlarging $M_\psi$), the unscaled inequality $I_\psi(x,y) := \De_\psi(x,y)^2 - \ph_\psi(x)f_\psi(y)(\ph_\psi(x+y)-\ph_\psi(y)) > 0$ already implies $I_{\psi, M_\psi}(x,y) = I_\psi(x,y) + (M_\psi - 1)\De_\psi(x,y)^2 > 0$.
+\end{theorem}
+
+\begin{proof}
+Rescaling the potential by $\tilde{\psi}(x) := M_\psi \psi(x)$ scales the metric by $\tilde{g} = M_\psi g$ and the sectional curvature by $\tilde{K} = M_\psi^{-1} K$. Under this homothety, $\tilde{f} = 1/\tilde{\psi}'' = M_\psi^{-1} f_\psi$, $\tilde{\ph} = M_\psi^{-1}\ph_\psi \in (0, 1)$, $\tilde{\De} = M_\psi^{-1}\De_\psi$, and $\tilde{r} = \tilde{f}/\tilde{\ph} = r_\psi$. Consequently, $\tilde{\De} > \frac{2}{5}\tilde{\ph}\tilde{\ph} \iff \De_\psi > \frac{2}{5 M_\psi}\ph_\psi\ph_\psi$,
+\[
+  \tilde{I}(x,y) = \tilde{\De}(x,y)^2 - \tilde{\ph}(x)\tilde{f}(y)\bigl(\tilde{\ph}(x+y) - \tilde{\ph}(y)\bigr) = M_\psi^{-3}\,I_{\psi, M_\psi}(x,y) > 0,
+\]
+and $\tilde{G}(a,b) = M_\psi^{-3}\, G_\psi(a,b) > 0$. Applying Proposition~\ref{prop:whitening}, Lemmas~\ref{lem:pair-split}--\ref{lem:schur-cs}, Proposition~\ref{prop:tail-transfer}, and Theorem~\ref{thm:schur-reduction} to $(\D_n, \tilde{g})$ yields $\tilde{K} > -\frac{1}{2}$, and therefore $K = M_\psi \tilde{K} > -\frac{1}{2} M_\psi$.
+\end{proof}
+
+\section{Unconditional Proofs of the Two-Fifths and Auxiliary Coupling Bounds}\label{sec:twofifths}
+
+We now discharge Hypotheses~\textup{(I)} and~\textup{(II)} of Theorem~\ref{thm:schur-reduction}. All Euler--Maclaurin enclosures used below are proved from first principles in Appendix~\ref{app:em}.
+
+\begin{proposition}[One-Dimensional Defect Comparison]\label{prop:twelve-fifths}
+For every $x > 0$,
+\begin{equation}\label{eq:twelve-fifths}
+  \ph(x) < \frac{12}{5}\bigl(x - f(x)\bigr).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+We partition $(0,\infty)$ into three intervals:
+\begin{enumerate}
+  \item \emph{$0 < x \le \frac{1}{100}$:} By Lemma~\ref{lem:first-order}(1), $f(x) < x^2$ and $\ph(x) < 2x$, so
+  \[
+    \frac{12}{5}(x - f(x)) > \frac{12}{5}(x - x^2) = 2x + \frac{2}{5}x(1 - 6x) > 2x > \ph(x).
+  \]
+  \item \emph{$x \ge 100$:} By Lemma~\ref{lem:large-quotient} (Appendix~\ref{app:quotient}), $x - f(x) \ge \frac{1}{2} - \frac{1}{12x} - \frac{1}{24x^2} - \frac{1}{25x^3} > \frac{1}{2} - \frac{1}{1000} > \frac{5}{12}$, so $\frac{12}{5}(x - f(x)) > 1 > \ph(x)$.
+  \item \emph{$\frac{1}{100} \le x \le 100$:} Since both $\ph(x)$ and $x - f(x)$ are strictly increasing, on any rational subinterval $[x_0, x_1]$ we have $\ph(x) \le \ph^{\mathrm{hi}}(x_1)$ and $x - f(x) \ge x_0 - f^{\mathrm{hi}}(x_0)$ (using the shifted Euler--Maclaurin evaluators of Appendix~\ref{app:em}). A contiguous cover of $70$ rational subintervals (\texttt{phiHLeavesV29}, verified by \texttt{native\_decide}) satisfies $\ph^{\mathrm{hi}}(x_1) < \frac{12}{5}(x_0 - f^{\mathrm{hi}}(x_0))$ on every leaf.
+\end{enumerate}
+\end{proof}
+
+\begin{theorem}[Global Two-Fifths Coupling Bound]\label{thm:twofifths}
+For all $x, y > 0$, $\De(x,y) > \frac{2}{5}\ph(x)\ph(y)$.
+\end{theorem}
+
+\begin{proof}
+By symmetry of $\De(x,y)$ and $\ph(x)\ph(y)$, assume $0 < y \le x$.
+\begin{enumerate}
+  \item \emph{Small strip $0 < y \le \frac{1}{100}$:} By Lemma~\ref{lem:first-order}(1), $S_2(u) \le u^{-2} + 2$ and $S_3(u) > u^{-3}$ yield $\ph(u) = \frac{2 S_3(u)}{S_2(u)^2} > \frac{2u}{(1 + 2u^2)^2}$ for every $u > 0$.
+  \begin{itemize}
+    \item \emph{Subcase $y \le x \le \frac{1}{20}$:} For $t \in [0, y]$, $u = x+t \le \frac{1}{20} + \frac{1}{100} = \frac{3}{50}$, so $(1 + 2u^2)^2 \le (1 + \frac{18}{2500})^2 < \frac{50}{49}$ and $\ph(x+t) > \frac{49}{25}(x+t)$. Together with $\ph(t) < 2t$,
+    \[
+      \ph(x+t) - \ph(t) > \frac{49}{25}(x+t) - 2t = \frac{49}{25}x - \frac{1}{25}t.
+    \]
+    Integrating over $t \in [0, y]$ with $y \le x$ gives
+    \begin{align*}
+      \De(x,y) &= \int_0^y \bigl(\ph(x+t) - \ph(t)\bigr)\dd t
+      > \frac{49}{25}xy - \frac{1}{50}y^2 \\
+      &\ge \frac{97}{50}xy > \frac{8}{5}xy = \frac{2}{5}(2x)(2y) > \frac{2}{5}\ph(x)\ph(y).
+    \end{align*}
+    \item \emph{Subcase $x > \frac{1}{20}$:} Evaluating the same lower bound at $u = \frac{1}{20}$ gives $\ph(x) > \ph(\frac{1}{20}) > \frac{1/10}{(1 + 1/200)^2} = \frac{4000}{40401} > \frac{9}{100} > \frac{1}{20}$. Hence $y \le \frac{1}{100} < \frac{1}{5}\ph(x)$, so Lemma~\ref{lem:convex-inc} yields $\De(x,y) > y(\ph(x) - y) > \frac{4}{5}y\ph(x) > \frac{2}{5}\ph(x)\ph(y)$ (as $\ph(y) < 2y$).
+  \end{itemize}
+  \item \emph{Large-$x$ tail $x \ge 100$ and $y \ge \frac{1}{100}$:} Rewrite
+  \[
+    \De(x,y) = \bigl(y - f(y)\bigr) - \Bigl(\bigl((x+y) - f(x+y)\bigr) - \bigl(x - f(x)\bigr)\Bigr).
+  \]
+  By Lemma~\ref{lem:large-quotient}, for $x \ge 100$ we have $x - f(x) \ge \frac{1}{2} - \frac{1}{12x} - \frac{1}{24x^2} - \frac{1}{25x^3}$ and $(x+y) - f(x+y) < \frac{1}{2}$, so the subtracted difference is at most $\frac{1}{12x} + \frac{1}{24x^2} + \frac{1}{25x^3} < \frac{1}{1000}$. For $y \ge \frac{1}{20}$, Proposition~\ref{prop:twelve-fifths} gives $y - f(y) > \frac{5}{12}\ph(y)$, and since $\ph(y) > \frac{9}{100}$ implies $\frac{1}{60}\ph(y) > \frac{3}{2000} > \frac{1}{1000}$, we obtain $\De(x,y) > \frac{2}{5}\ph(y) > \frac{2}{5}\ph(x)\ph(y)$. For $y \in [\frac{1}{100}, \frac{1}{20}]$,~\eqref{eq:phi-asymp} gives $\ph(100) \ge 1 - \frac{1}{12\cdot 100^2} - \frac{1}{12\cdot 100^3} - \frac{1}{16\cdot 100^4} > \frac{9}{10}$, whence $\ph(100) - y > \frac{9}{10} - \frac{1}{20} = \frac{17}{20} > \frac{4}{5}$; thus Lemma~\ref{lem:convex-inc} gives $\De(x,y) > y(\ph(100) - y) > \frac{4}{5}y > \frac{2}{5}\ph(y) > \frac{2}{5}\ph(x)\ph(y)$.
+  \item \emph{Compact region $\frac{1}{100} \le y \le x \le 100$:} Because $\De$ and $\ph$ are strictly increasing in each coordinate, on every box $[x_0, x_1] \times [y_0, y_1]$ we have $\De(x,y) \ge \De^{\mathrm{lo}}(x_0, y_0)$ and $\ph(x)\ph(y) \le \ph^{\mathrm{hi}}(x_1)\ph^{\mathrm{hi}}(y_1)$. Ten binary partition trees comprising $3{,}054$ exact-rational leaves (\texttt{TwoFifthsDataV29}, Appendix~\ref{app:manifest}) certify $\De^{\mathrm{lo}}(x_0, y_0) > \frac{2}{5}\ph^{\mathrm{hi}}(x_1)\ph^{\mathrm{hi}}(y_1)$ across the entire compact wedge.
+\end{enumerate}
+\end{proof}
+
+We next discharge Hypothesis~\textup{(II)} of Theorem~\ref{thm:schur-reduction}. Note that $I(a,b)$ vanishes to fourth order as $b \to 0^+$ (the $b^2$ and $b^3$ Taylor terms cancel identically), so a $b^4$-desingularized algebraic identity is required near the boundary $b = 0$.
+
+\begin{theorem}[Global Positivity of the Auxiliary Coupling Form]\label{thm:aux-I}
+For all $a, b > 0$,
+\begin{equation}\label{eq:aux-I-def}
+  I(a,b) := \De(a,b)^2 - \ph(a) f(b)\bigl(\ph(a+b) - \ph(b)\bigr) > 0.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For any $a, b > 0$, introduce the desingularized quantities
+\[
+  P := \ph(a), \quad F := \frac{f(b)}{b^2}, \quad Q := \frac{1 - F}{b^2}, \quad \omega := \frac{\ph(b) - 2b}{b^3},
+\]
+\[
+  K := \frac{f(a+b) - f(a) - b\ph(a)}{b^2}, \quad L := \frac{\ph(a+b) - \ph(a)}{b}, \quad V := \frac{2K - L}{b}.
+\]
+Then $\De(a,b) = b P + b^2(K - F)$ and $\ph(a+b) - \ph(b) = P + b L - 2b - b^3\omega$. Expanding $I(a,b) = \De(a,b)^2 - P(b^2 F)(\ph(a+b) - \ph(b))$ and grouping by powers of $b$ cancels the $b^2$ and $b^3$ terms identically via $2(K - F) - F(L - 2) = 2K - FL = (2K - L) + (1 - F)L = b V + b^2 Q L$, yielding the exact $b^4$-scaled identity
+\begin{equation}\label{eq:I-b4-identity}
+  \frac{I(a,b)}{b^4} = P^2 Q + P\bigl(V + b Q L + b F \omega\bigr) + (K - F)^2.
+\end{equation}
+Here $Q = \frac{S_2(b+1)}{1 + b^2 S_2(b+1)} > 0$, $L > 0$ (since $\ph' > 0$), $(K-F)^2 \ge 0$, and integration by parts gives
+\[
+  V = \frac{1}{b^3}\int_0^b \bigl(2(b-t) - b\bigr)\ph'(a+t)\dd t = -\int_0^1 t(1-t)\ph''(a+bt)\dd t \ge 0,
+\]
+since $\ph''(x) < 0$ on $(0,\infty)$ by Proposition~\ref{prop:phi-concavity} (Appendix~\ref{app:desing}). Moreover, substituting $S_2(b) = b^{-2} + S_2(b+1)$ and $S_3(b) = b^{-3} + S_3(b+1)$ into $Q = \frac{S_2(b+1)}{1 + b^2 S_2(b+1)}$ and $\omega = \frac{2(b S_3(b+1) - 2S_2(b+1) - b^2 S_2(b+1)^2)}{(1 + b^2 S_2(b+1))^2}$ yields the exact identity
+\[
+  \omega + 4Q = \frac{2b\bigl(S_3(b+1) + b\,S_2(b+1)^2\bigr)}{\bigl(1 + b^2 S_2(b+1)\bigr)^2} > 0
+\]
+for all $b > 0$, which immediately implies $F\omega + 4Q = F(\omega + 4Q) + 4(1-F)Q > 0$ (since $F \in (0,1)$ and $Q > 0$). We now partition $(0,\infty)^2$ into four regimes:
+\begin{enumerate}
+  \item \emph{Large-$b$ tail ($b \ge 100$, $a > 0$):} By Lemma~\ref{lem:large-quotient} and Lemma~\ref{lem:phi-prime-tail} (Appendix~\ref{app:quotient}), $\ph(b) \ge \frac{999}{1000}$, $f(b) < b$, and $\ph'(x) \le \frac{8}{5x^3}$ for all $x \ge 10$ (in particular on $[b, a+b]$).
+  \begin{itemize}
+    \item If $a \le \frac{1}{4}$, then $f(a) < a^2 \le \frac{1}{4}a$ and $f(a+b) - f(b) \ge a\ph(b) \ge \frac{999}{1000}a$, so $\De(a,b) > \frac{1}{2}a$ and $\De(a,b)^2 > \frac{1}{4}a^2$. Meanwhile $\ph(a) < 2a$ and $\ph(a+b) - \ph(b) \le a\ph'(b) \le \frac{8a}{5 b^3}$ (by Lemma~\ref{lem:phi-prime-tail} and $\ph'' < 0$), so $\ph(a) f(b)(\ph(a+b) - \ph(b)) \le \frac{16 a^2}{5 b^2} \le \frac{16 a^2}{50000} < \frac{1}{4}a^2$.
+    \item If $a > \frac{1}{4}$, note that $S_3(\frac{1}{4}) > 64$ and $S_2(\frac{1}{4}) < 16 + \frac{\pi^2}{6} < \frac{53}{3}$, so monotonicity of $\ph$ yields $\ph(a) > \ph(\frac{1}{4}) = \frac{2 S_3(1/4)}{S_2(1/4)^2} > \frac{1152}{2809} > \frac{2}{5}$. Hence Theorem~\ref{thm:twofifths} and $\ph(b) \ge \frac{999}{1000}$ give $\De(a,b) > \frac{1}{4}\ph(a)$, while~\eqref{eq:phi-asymp} gives $f(b)(\ph(a+b) - \ph(b)) \le b(1 - \ph(b)) \le \frac{1}{12b} + \frac{1}{12b^2} + \frac{1}{16b^3} < \frac{1}{500} < \frac{1}{16}\ph(a)$ (for $b \ge 100$), yielding $\De(a,b)^2 > \ph(a)f(b)(\ph(a+b) - \ph(b))$.
+  \end{itemize}
+  \item \emph{Large-$a$, small-$b$ strip ($a \ge 100$, $0 < b \le \frac{1}{10}$):} Here $P = \ph(a) \ge \frac{999}{1000} > \frac{4}{10} \ge 4b$. Using $F\omega > -4Q$ inside~\eqref{eq:I-b4-identity} gives
+  \[
+    \frac{I(a,b)}{b^4} > P(P - 4b) Q + P V + P b Q L + (K - F)^2 > 0.
+  \]
+  \item \emph{Small square ($0 < a \le \frac{1}{10}$, $0 < b \le \frac{1}{10}$):} Rewriting~\eqref{eq:I-b4-identity} as $I(a,b)/b^4 = P\,\mathcal{S}(a,b) + (K-F)^2$ with
+  \[
+    \mathcal{S}(a,b) := Q\bigl(\ph(a+b) - \ph(b)\bigr) + \frac{2\bigl(f(a+b) - f(a) - f(b) - b\ph(a)\bigr) - b\bigl(\ph(a+b) - \ph(a) - \ph(b)\bigr)}{b^3},
+  \]
+  direct differentiation in $a$ yields
+  \[
+    \partial_a\mathcal{S}(a,b) = Q\ph'(a+b) + \frac{2\bigl(\ph(a+b)-\ph(a)\bigr) - b\bigl(\ph'(a+b)+\ph'(a)\bigr)}{b^3}.
+  \]
+  Since $Q(b) = S_2(b+1)/(1 + b^2 S_2(b+1))$ has derivative $Q'(b) = (S_2'(b+1) - 2b S_2(b+1)^2)/(1 + b^2 S_2(b+1))^2 < 0$ and $\ph'$ is strictly decreasing by Proposition~\ref{prop:phi-concavity}, the minimum of $Q(b)\ph'(a+b)$ on $(0, \frac{1}{10}]^2$ is attained at the corner $a = b = \frac{1}{10}$ ($a+b = \frac{1}{5}$), where exact rational evaluation yields $Q(\frac{1}{10}) > \frac{7}{5}$ and $\ph'(\frac{1}{5}) > \frac{38}{25}$, hence
+  \[
+    Q(b)\ph'(a+b) \ge Q\!\left(\frac{1}{10}\right)\ph'\!\left(\frac{1}{5}\right) > \frac{7}{5}\cdot\frac{38}{25} = \frac{266}{125}
+  \]
+  (formalized in \texttt{b4Q\_mul\_phiPrime\_lower\_on\_smallSquare}). Combining this with Proposition~\ref{prop:trapezoid} (Appendix~\ref{app:desing}), which proves that the second term is at least $-\frac{21}{10}$, gives $\partial_a\mathcal{S}(a,b) \ge \frac{266}{125} - \frac{21}{10} = \frac{7}{250} > 0$. Since $\lim_{a\to 0^+}\mathcal{S}(a,b) = 0$, it follows that $\mathcal{S}(a,b) > 0$ and $I(a,b) > 0$.
+  \item \emph{Remaining compact and semi-bounded regions:} The compact core $(0, 100]^2 \setminus (0, \frac{1}{10}]^2$ and the moderate-$b$ strip $a \ge 100$, $b \in [\frac{1}{10}, 100]$ are discharged by finite exact-rational interval covers using the monotonicity of $\De, f, \ph$ and the $b^4$-desingularized bracket~\eqref{eq:I-b4-identity} (documented completely in Table~\ref{tab:aux-manifest}, Appendix~\ref{app:manifest}, totaling $51{,}931$ exact-rational leaves across \texttt{SmallAScaledDataV23}, \texttt{SmallB4EndpointReplayV23}, \texttt{AnalyticTailAndSmallSquareRegionsV23}, and \texttt{DirectIScalarEndpointReplay}).
+\end{enumerate}
+\end{proof}
+
+\section{Unconditional Proof of the Global 2D Beta Curvature Bound}\label{sec:beta}
+
+For $a, b > 0$, the Gaussian curvature of the two-parameter Beta Fisher--Rao manifold $\B = \D_2$ is~\cite{LBPbeta}
+\begin{equation}\label{eq:beta-K}
+  K_{\B}(a,b) = -\frac{P(a,b)\,H(a,b)}{4\,\De(a,b)^2}, \qquad P(a,b) := \ph(a)\ph(b)\ph(a+b), \quad H(a,b) := r(a+b) - r(a) - r(b).
+\end{equation}
+Since $\De(a,b) > 0$, multiplying by $4\De(a,b)^2$ yields the exact equivalence
+\begin{equation}\label{eq:beta-gap-equiv}
+  K_{\B}(a,b) > -\frac{1}{2} \;\Longleftrightarrow\; G(a,b) := 2\De(a,b)^2 - P(a,b)\,H(a,b) > 0.
+\end{equation}
+
+\begin{theorem}[Global Two-Dimensional Beta Curvature Bound]\label{thm:beta-global}
+For all $a, b > 0$, $G(a,b) > 0$, and hence $K_{\B}(a,b) > -\frac{1}{2}$.
+\end{theorem}
+
+\begin{proof}
+By symmetry assume $0 < a \le b$. If $H(a,b) \le 0$, then $G(a,b) = 2\De^2 - P H \ge 2\De^2 > 0$ immediately; hence assume $H(a,b) > 0$. We partition $\{0 < a \le b\}$ into five regimes:
+
+\paragraph{Regime 1: Small strip $0 < a \le \frac{1}{100}$.}
+By the Mean Value Theorem on $[b, a+b]$, there exists $\xi \in (b, a+b)$ with $r(a+b) - r(b) = a r'(\xi)$. Since $r'(t) > \frac{1}{2}$ on $(0, a)$ and $\lim_{t\to 0^+} r(t) = 0$, we have $r(a) > \frac{a}{2}$, so
+\[
+  H(a,b) = a r'(\xi) - r(a) < a\Bigl(r'(\xi) - \frac{1}{2}\Bigr).
+\]
+By Proposition~\ref{prop:desingularized} (proved in Appendix~\ref{app:desing}), shifting $S_2, S_3, S_4$ by one step cancels all poles at $\xi = 0$ and gives the upper bound
+\begin{equation}\label{eq:desingularized}
+  r'(\xi) - \frac{1}{2} \le \frac{3}{2}\,\frac{\xi^2 S_2(\xi+1) - 2\xi^3 S_3(\xi+1) + \xi^4 S_4(\xi+1) + \xi^6 S_2(\xi+1)S_4(\xi+1)}{\bigl(1 + \xi^3 S_3(\xi+1)\bigr)^2}.
+\end{equation}
+Meanwhile, $P(a,b) \le 2a\ph(b)$ (since $\ph(a) < 2a$ and $\ph(a+b) < 1$) and $\De(a,b) > a(\ph(b) - a)$ by Lemma~\ref{lem:convex-inc}.
+\begin{itemize}
+  \item \emph{Subcase 1a ($b \le \frac{1}{100}$):} Here $\xi < a + b \le 2b \le \frac{1}{50}$, so $\xi^2 \le \frac{1}{2500}$. By the integral test,
+  \[
+    S_2(1) \le \sum_{n=1}^{10}\frac{1}{n^2} + \int_{10}^\infty \frac{\dd t}{t^2} = \frac{2095337}{1270080} < \frac{165}{100}, \qquad
+    S_4(1) \le 1 + \frac{1}{16} + \frac{1}{81} + \int_3^\infty \frac{\dd t}{t^4} = \frac{1409}{1296} < \frac{109}{100}.
+  \]
+  Dropping the negative term $-2\xi^3 S_3(\xi+1)$ and the denominator $\ge 1$ in~\eqref{eq:desingularized}, and using $S_2(\xi+1) \le S_2(1) < \frac{165}{100}$ and $S_4(\xi+1) \le S_4(1) < \frac{109}{100}$, yields
+  \[
+    r'(\xi) - \frac{1}{2} \le \frac{3}{2}\Bigl(\frac{165}{100} + \frac{109}{250000} + \frac{165\cdot 109}{62500000000}\Bigr)\xi^2 < \frac{5}{2}\xi^2 \le 10 b^2.
+  \]
+  Hence $H(a,b) < 10ab^2$ and $P(a,b) \le 4ab$, giving $P(a,b)H(a,b) \le 40 a^2 b^3 \le \frac{4}{10}a^2 b^2$. On the other hand, $\ph(b) > \frac{19}{10}b$ for $b \le \frac{1}{100}$ gives $\De(a,b) > a(\frac{19}{10}b - a) \ge \frac{9}{10}ab$, so $2\De(a,b)^2 > \frac{162}{100}a^2 b^2 > \frac{4}{10}a^2 b^2 \ge P(a,b)H(a,b)$.
+  \item \emph{Subcase 1b ($\frac{1}{100} < b \le \frac{35}{100}$):} On any rational interval $[b_0, b_1] \subset [\frac{1}{100}, \frac{35}{100}]$, we have $\xi \in [b_0, b_1 + \frac{1}{100}]$, so monotonicity of $S_2, S_3, S_4$ in~\eqref{eq:desingularized} gives an explicit rational upper bound $r'(\xi) - \frac{1}{2} \le R_{\mathrm{hi}}(b_0, b_1 + \frac{1}{100})$. Putting $z := \ph(b) \in [z_{\mathrm{lo}}, z_{\mathrm{hi}}]$ and dividing $G(a,b)$ by $2a^2 > 0$ gives
+  \[
+    \frac{G(a,b)}{2a^2} > \Bigl(z - \frac{1}{100}\Bigr)^2 - z\,R_{\mathrm{hi}}.
+  \]
+  Minimizing this convex quadratic over $[z_{\mathrm{lo}}, z_{\mathrm{hi}}]$ at $z_{\min} = \min(\max(\frac{1}{100} + \frac{1}{2}R_{\mathrm{hi}},\, z_{\mathrm{lo}}),\, z_{\mathrm{hi}})$ (Lemma~\ref{lem:quad-min} in Appendix~\ref{app:desing}) is strictly positive on all $5$ exact-rational leaves covering $[\frac{1}{100}, \frac{35}{100}]$ (\texttt{betaSmallStripLeavesV29}).
+  \item \emph{Subcase 1c ($b > \frac{35}{100} = \frac{7}{20}$):} At $x = \frac{7}{20}$, truncating $S_3$ after $k = 3$ gives $S_3(x) > \sum_{k=0}^3 (x+k)^{-3}$, while comparing the tail of $S_2$ with its integral gives $S_2(x) < \sum_{k=0}^3 (x+k)^{-2} + \int_3^\infty (x+t)^{-2}\dd t = \sum_{k=0}^3 (x+k)^{-2} + \frac{20}{67}$. Exact rational evaluation yields $\ph(\frac{7}{20}) > 2\bigl(\sum_{k=0}^3 (\frac{7}{20}+k)^{-3}\bigr)\big/\bigl(\sum_{k=0}^3 (\frac{7}{20}+k)^{-2} + \frac{20}{67}\bigr)^2 > 0.5534 > \frac{11}{20}$, so monotonicity of $\ph$ gives $z = \ph(b) > \frac{11}{20}$, while $r'(\xi) - \frac{1}{2} < \frac{1}{2}$ by~\eqref{eq:rprime-bounds}. Thus
+  \[
+    \frac{G(a,b)}{2a^2} > \Bigl(z - \frac{1}{100}\Bigr)^2 - \frac{1}{2} z = z^2 - \frac{52}{100} z + \frac{1}{10000} > 0
+  \]
+  because $z > \frac{11}{20} = 0.55 > 0.52$.
+\end{itemize}
+
+\paragraph{Regime 2: Compact core $\frac{1}{100} \le a \le b \le 10$.}
+By Lemma~\ref{lem:convex-inc}, on any rational rectangle $[a_0, a_1] \times [b_0, b_1]$ we have $\De(a,b) \ge \De^{\mathrm{lo}}(a_0, b_0)$, $P(a,b) \le \ph^{\mathrm{hi}}(a_1)\ph^{\mathrm{hi}}(b_1)\ph^{\mathrm{hi}}(a_1+b_1)$, and $H(a,b) \le (a_1 - r^{\mathrm{lo}}(a_1)) + (b_1 - r^{\mathrm{lo}}(b_1)) - (a_0+b_0 - r^{\mathrm{hi}}(a_0+b_0)) =: H^{\mathrm{hi}}$. Six binary partition trees totaling $2{,}839$ exact-rational leaves (\texttt{betaCompactTreeV29\_*}) certify $2(\De^{\mathrm{lo}})^2 > P^{\mathrm{hi}} \max(H^{\mathrm{hi}}, 0)$ across the entire compact wedge.
+
+\paragraph{Regime 3: Mixed bridge $\frac{1}{100} \le a \le 10$, $10 \le b \le 1000$.}
+The same monotone-corner enclosure certifies $G(a,b) > 0$ across twelve binary partition trees totaling $6{,}365$ exact-rational leaves (\texttt{betaMixedTreeV29\_*}).
+
+\paragraph{Regime 4: Mixed tail $\frac{1}{100} \le a \le 10$, $b \ge 1000$.}
+Define the one-dimensional limiting profile $G_\infty(a) := 2(a - f(a))^2 - \ph(a)(a - r(a))$. Using monotonicity of $a - f(a)$, $a - r(a)$, and $\ph(a)$, a contiguous cover of $86$ exact-rational leaves (\texttt{betaGInfLeavesV29}) certifies
+\begin{equation}\label{eq:Ginf-lb}
+  G_\infty(a) > \frac{1}{25000} \qquad \text{for all } a \in \Bigl[\frac{1}{100}, 10\Bigr].
+\end{equation}
+On the other hand, Proposition~\ref{prop:mixed-tail-err} (Appendix~\ref{app:tails}) establishes
+\begin{equation}\label{eq:mixed-tail-diff}
+  |G(a,b) - G_\infty(a)| \le \frac{355}{100 b^2} < \frac{1}{25000} \qquad (b \ge 1000).
+\end{equation}
+Combining~\eqref{eq:Ginf-lb} and~\eqref{eq:mixed-tail-diff} gives $G(a,b) > 0$.
+
+\paragraph{Regime 5: Large-large tail $10 \le a \le b$.}
+Set $s = a+b$, $C = \frac{1}{a} + \frac{1}{b} - \frac{1}{s}$, $J = \frac{1}{a^2} + \frac{1}{b^2} - \frac{1}{s^2}$, and let $D_0 = \frac{1}{2} - \frac{C}{12} - \frac{J}{24}$, $H_0 = \frac{1}{2} - \frac{C}{6} - \frac{J}{12}$, $\ph_0(x) = 1 - \frac{1}{12x^2} - \frac{1}{12x^3}$, $P_0 = \ph_0(a)\ph_0(b)\ph_0(s)$, and $G_0 = 2D_0^2 - P_0 H_0$. Putting $\delta := \frac{C}{6} + \frac{J}{12}$, we have $D_0 = \frac{1}{2} - \frac{\delta}{2}$ and $H_0 = \frac{1}{2} - \delta$, yielding the exact algebraic identity
+\begin{equation}\label{eq:G0-identity}
+  G_0 = 2\Bigl(\frac{1}{2} - \frac{\delta}{2}\Bigr)^2 - P_0\Bigl(\frac{1}{2} - \delta\Bigr)
+      = \Bigl(\frac{1}{2} - \delta\Bigr)(1 - P_0) + \frac{1}{2}\delta^2 = H_0(1 - P_0) + \frac{1}{2}\delta^2.
+\end{equation}
+By Proposition~\ref{prop:large-large-err} (Appendix~\ref{app:tails}), for all $10 \le a \le b$ we have $G_0(a,b) \ge \frac{19}{450 a^2}$ while $|G(a,b) - G_0(a,b)| < \frac{19}{450 a^2}$, whence $G(a,b) > 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The strict upper bound $K_{\D_n}(\alpha; v, w) < 0$ is proved in~\cite{LBPP}. For the strict lower bound, combining Theorem~\ref{thm:twofifths} (Hypothesis~\textup{(I)}), Theorem~\ref{thm:aux-I} (Hypothesis~\textup{(II)}), and Theorem~\ref{thm:beta-global} (Hypothesis~\textup{(III)}) inside Theorem~\ref{thm:schur-reduction}, and applying Proposition~\ref{prop:whitening}, yields $K_{\D_n}(\alpha; v, w) > -\frac{1}{2}$ for all $n \ge 2$, $\alpha \in (0,\infty)^n$, and linearly independent $v, w \in T_\alpha\D_n$.
+
+To verify sharpness~\eqref{eq:sharpness}, consider first $n = 2$ with $a = b = x \to \infty$. By Lemma~\ref{lem:large-quotient} (Appendix~\ref{app:quotient}), $f(x) = x - \frac{1}{2} + O(x^{-1})$, $\ph(x) = 1 - \frac{1}{12x^2} + O(x^{-3})$, and $r(x) = x - \frac{1}{2} + O(x^{-1})$, so $\De(x,x) = \frac{1}{2} + O(x^{-1})$, $H(x,x) = \frac{1}{2} + O(x^{-1})$, and $P(x,x) = 1 + O(x^{-2})$. Substituting into~\eqref{eq:beta-K} gives
+\[
+  K_{\B}(x,x) = -\frac{P(x,x) H(x,x)}{4 \De(x,x)^2} = -\frac{\frac{1}{2} + O(x^{-1})}{1 + O(x^{-1})} \longrightarrow -\frac{1}{2} \qquad (x \to \infty).
+\]
+For $n \ge 3$, set $\alpha = (x, x, \varepsilon, \ldots, \varepsilon)$ with $\varepsilon \to 0^+$ and $\Pi = \operatorname{span}(e_1, e_2)$. As $\varepsilon \to 0^+$, $f(\varepsilon) = O(\varepsilon^2) \to 0$ and $\ph(\varepsilon) = O(\varepsilon) \to 0$, so the leading $2 \times 2$ blocks of $g(\alpha)$ and $B(\alpha)$ converge to those of $\B$ at $(x,x)$, giving $\lim_{x\to\infty}\lim_{\varepsilon\to 0^+} K_{\D_n}(\alpha; e_1, e_2) = -\frac{1}{2}$.
+\end{proof}
+
+\section{End-to-End Lean~4 Formalization and Trust Boundary}\label{sec:lean}
+
+The new all-dimensional lower-bound proof in Theorem~\ref{thm:main} ($K_{\D_n} > -\frac{1}{2}$) and the proof of Theorem~\ref{thm:beta-global} ($K_{\B} > -\frac{1}{2}$) are formalized and machine-checked in Lean~4 (\texttt{leanprover/lean4:v4.19.0}) against Mathlib~\texttt{v4.19.0}. Every step from the convergent series~\eqref{eq:Sm-def} through the coordinate Gauss equation~\eqref{eq:gauss-eq}, explicit rank-one whitening~\eqref{eq:R-sqrt}, exterior-square Schur reduction, Euler--Maclaurin enclosures, and all $81{,}557$ exact-rational interval leaves plus $6$ additional exact-rational derivative/endpoint checks ($81{,}563$ verified items total: $12{,}419$ for the two-fifths and 2D Beta bounds, $51{,}931$ for the auxiliary coupling form $I > 0$, $17{,}207$ for global strict concavity $\ph'' < 0$, and $6$ small-square checks) compiles in a single continuous Lake build.
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of the core Lean~4 proof modules ($81{,}557$ interval leaves and $6$ additional derivative/endpoint checks; $81{,}563$ verified items total).}
+\label{tab:v29-modules}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.31\linewidth} r >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Lean~4 Module Family} & \textbf{Items} & \textbf{Formalized Content} \\
+\midrule
+\texttt{DirichletCurvature\allowbreak{}MainV29} & --- & Superadditivity of $f$, defect $A>0$, coordinate Gauss minor, explicit rank-one square root $R$, symmetric shape representative $C$, spectral reduction $\lambda_k\lambda_m < 2A$, second-tail transfer, Schur form, and scalar-to-Dirichlet assembly. \\
+\texttt{PhiSecondConcavity\allowbreak{}GlobalV23} / \texttt{Data} & $17{,}207$ & Global strict concavity $\ph''(x) < 0$ on $(0,\infty)$ (Proposition~\ref{prop:phi-concavity}; $34$ compact chunks on $[\frac{1}{20}, 10]$). \\
+\texttt{AnalyticTailAndSmall\allowbreak{}SquareRegionsV23} \& companion replays & $51{,}937$ & Global positivity $I(a,b) > 0$ (Theorem~\ref{thm:aux-I}) and small-square trapezoid bound (Proposition~\ref{prop:trapezoid}): $51{,}931$ interval leaves + $6$ derivative/endpoint checks (Table~\ref{tab:aux-manifest}). \\
+\texttt{TwoFifthsDataV29} / \texttt{AndDefectComparisonV29} & $3{,}124$ & $70$ 1D leaves for $\ph < \frac{12}{5}(x-f)$ and $10$ binary trees ($3{,}054$ 2D leaves) for $\De > \frac{2}{5}\ph\ph$ (Theorem~\ref{thm:twofifths}). \\
+\texttt{BetaCurvatureDataV29} / \texttt{GlobalV29} & $9{,}295$ & $r' \in (\frac{1}{2},1)$, one-step pole desingularization, Euler--Maclaurin quotient bounds~\eqref{eq:f-asymp}--\eqref{eq:phi-asymp}, and global $G(a,b) > 0$ (Theorem~\ref{thm:beta-global}; Table~\ref{tab:manifest}). \\
+\texttt{DirichletCurvature\allowbreak{}UnconditionalV29} & --- & Hypothesis-free exports: \texttt{beta\_sectional\_\allowbreak{}curvature\_gt\_neg\_half} and \texttt{dirichlet\_sectional\_\allowbreak{}curvature\_gt\_neg\_half}. \\
+\midrule
+\textbf{Total verified in Lean~4} & $\mathbf{81{,}563}$ & \textbf{$12{,}419$ primary (Table~\ref{tab:manifest}) + $69{,}144$ auxiliary/concavity (Table~\ref{tab:aux-manifest}).} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{remark}[Verification Status and Explicit Trust Boundary]\label{rem:trust}
+The cleaned artifact repository retains only the strict transitive import closure of \texttt{DirichletCurvatureUnconditionalV29} ($60$ Lean source files at the repository root, pinned to \texttt{leanprover/lean4:v4.19.0} and Mathlib~\texttt{v4.19.0}). In continuous integration, \texttt{lake build} compiles with zero errors and zero warnings, \texttt{python3 scripts/check\_lean\_hygiene.py} certifies zero occurrences of \texttt{sorry}, \texttt{admit}, or custom \texttt{axiom} declarations, and \texttt{\#print axioms} confirms that only standard Lean axioms plus \texttt{Lean.ofReduceBool} are used. For transparency in peer review, two standard formalization conventions define the trust boundary:
+\begin{enumerate}
+  \item \emph{Series definition of polygamma functions:} The functions $S_2, S_3, S_4, S_5, S_6$ are defined directly by their convergent reciprocal-power series~\eqref{eq:Sm-def} rather than by repeated differentiation of Mathlib's \texttt{Real.Gamma}; the classical polygamma identifications $S_m(x) = \frac{(-1)^m}{(m-1)!}\psi_{m-1}(x)$ ($m = 2, \ldots, 6$) hold identically on $(0,\infty)$.
+  \item \emph{Compiled rational tree checking:} The $81{,}557$ exact-rational interval leaves and $6$ additional exact-rational derivative/endpoint checks ($81{,}563$ verified items across Tables~\ref{tab:manifest}--\ref{tab:aux-manifest}) are discharged via Lean~4's \texttt{native\_decide}, which invokes Lean's standard compiled-evaluator axiom (\texttt{Lean.ofReduceBool}) alongside the standard logical axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
+\end{enumerate}
+\end{remark}
+
+\paragraph{Reproducing the verification.}
+From the repository archive (\url{https://github.com/inoxb198/curvature-lean-v23}, tag \texttt{v29-unconditional}), executing
+\begin{verbatim}
+lake update && lake exe cache get && lake build
+python3 scripts/check_lean_hygiene.py
+\end{verbatim}
+rebuilds the full minimal project from the repository root and audits hygiene; running \texttt{\#print axioms} on \texttt{beta\_sectional\_\allowbreak{}curvature\_gt\_neg\_half} and \texttt{dirichlet\_sectional\_\allowbreak{}curvature\_gt\_neg\_half} (in namespace \texttt{CurvatureFormalization}) inspects the exact axiom footprint.
+
+\appendix
+
+\section{Euler--Maclaurin Enclosures for \texorpdfstring{$S_2, S_3, S_4, S_5$}{S2, S3, S4, S5}}\label{app:em}
+
+\begin{lemma}[Euler--Maclaurin Bounds for $S_m(x)$]\label{lem:em-proof}
+For every $x \ge 1$,
+\begin{align}
+  \frac{1}{x} + \frac{1}{2x^2} + \frac{1}{6x^3} - \frac{1}{30x^5} \;\le\; S_2(x) &\;\le\; \frac{1}{x} + \frac{1}{2x^2} + \frac{1}{6x^3} - \frac{1}{30x^5} + \frac{1}{42x^7}, \label{eq:S2-em}\\
+  \frac{1}{2x^2} + \frac{1}{2x^3} + \frac{1}{4x^4} - \frac{1}{12x^6} \;\le\; S_3(x) &\;\le\; \frac{1}{2x^2} + \frac{1}{2x^3} + \frac{1}{4x^4} - \frac{1}{12x^6} + \frac{1}{12x^8}, \label{eq:S3-em}\\
+  \frac{1}{3x^3} + \frac{1}{2x^4} + \frac{1}{3x^5} - \frac{1}{6x^7} \;\le\; S_4(x) &\;\le\; \frac{1}{3x^3} + \frac{1}{2x^4} + \frac{1}{3x^5} - \frac{1}{6x^7} + \frac{2}{9x^9}, \label{eq:S4-em}\\
+  \frac{1}{4x^4} + \frac{1}{2x^5} + \frac{5}{12x^6} - \frac{7}{24x^8} \;\le\; S_5(x) &\;\le\; \frac{1}{4x^4} + \frac{1}{2x^5} + \frac{5}{12x^6} - \frac{7}{24x^8} + \frac{1}{2x^{10}}. \label{eq:S5-em}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+For any integer $m \ge 2$ and $x > 0$, apply the Euler--Maclaurin summation formula of order $2r$ ($r \ge 1$) to $g(t) := (x+t)^{-m}$ on $[0, \infty)$:
+\begin{equation}\label{eq:em-general}
+  S_m(x) = \int_0^\infty g(t)\dd t + \frac{1}{2}g(0) - \sum_{j=1}^{r} \frac{B_{2j}}{(2j)!}\, g^{(2j-1)}(0) + R_{2r}(x),
+\end{equation}
+where $B_2 = \frac{1}{6}$, $B_4 = -\frac{1}{30}$, $B_6 = \frac{1}{42}$, and $g^{(k)}(t) = (-1)^k \frac{(m+k-1)!}{(m-1)!}(x+t)^{-(m+k)}$. The remainder is
+\[
+  R_{2r}(x) = -\frac{1}{(2r)!}\int_0^\infty \widetilde{B}_{2r}(t)\,g^{(2r)}(t)\,\dd t,
+\]
+where $\widetilde{B}_{2r}(t) = B_{2r}(t - \lfloor t \rfloor)$ is the $1$-periodic Bernoulli polynomial. Advancing~\eqref{eq:em-general} by one even order and substituting $\int_0^\infty B_{2r+2}\,g^{(2r+2)}(t)\,\dd t = -B_{2r+2}\,g^{(2r+1)}(0)$ yields
+\[
+  R_{2r}(x) = -\frac{B_{2r+2}}{(2r+2)!}\,g^{(2r+1)}(0) + R_{2r+2}(x)
+            = -\frac{1}{(2r+2)!}\int_0^\infty \bigl(\widetilde{B}_{2r+2}(t) - B_{2r+2}\bigr)\,g^{(2r+2)}(t)\,\dd t.
+\]
+For every integer $k \ge 1$, the Bernoulli polynomial satisfies $(-1)^{k-1}\bigl(B_{2k}(u) - B_{2k}\bigr) \le 0$ on $[0,1]$ (strictly negative on $(0,1)$), while $g^{(2r+2)}(t) = \frac{(m+2r+1)!}{(m-1)!}(x+t)^{-(m+2r+2)} > 0$ on $[0,\infty)$. Setting $k = r + 1$ gives $(-1)^r\bigl(\widetilde{B}_{2r+2}(t) - B_{2r+2}\bigr) \le 0$, so the integral representation immediately implies $(-1)^r R_{2r}(x) > 0$. Applying the same positivity at $r+1$ gives $(-1)^r R_{2r+2}(x) < 0$, and since $-\frac{B_{2r+2}}{(2r+2)!}g^{(2r+1)}(0) = (-1)^r\frac{|B_{2r+2}|}{(2r+2)!}\frac{(m+2r)!}{(m-1)!}x^{-(m+2r+1)}$, we obtain the alternating-sign remainder enclosure (see also~\cite{Nemes})
+\[
+  0 < (-1)^{r}\, R_{2r}(x) < \frac{|B_{2r+2}|}{(2r+2)!}\frac{(m+2r)!}{(m-1)!}\,\frac{1}{x^{m+2r+1}}.
+\]
+Setting $r = 2$ gives $R_4(x) > 0$ and $R_4(x) < \frac{1}{42\cdot 720}\frac{(m+4)!}{(m-1)!}x^{-(m+5)}$. Evaluating for $m = 2, 3, 4, 5$ gives:
+\begin{itemize}
+  \item $m = 2$: $\frac{1}{x} + \frac{1}{2x^2} + \frac{1}{6x^3} - \frac{1}{30x^5}$, with $R_4(x) < \frac{720}{42\cdot 720} x^{-7} = \frac{1}{42x^7}$, proving~\eqref{eq:S2-em}.
+  \item $m = 3$: $\frac{1}{2x^2} + \frac{1}{2x^3} + \frac{1}{4x^4} - \frac{1}{12x^6}$, with $R_4(x) < \frac{2520}{42\cdot 720} x^{-8} = \frac{1}{12x^8}$, proving~\eqref{eq:S3-em}.
+  \item $m = 4$: $\frac{1}{3x^3} + \frac{1}{2x^4} + \frac{1}{3x^5} - \frac{1}{6x^7}$, with $R_4(x) < \frac{6720}{42\cdot 720} x^{-9} = \frac{2}{9x^9}$, proving~\eqref{eq:S4-em}.
+  \item $m = 5$: $\frac{1}{4x^4} + \frac{1}{2x^5} + \frac{5}{12x^6} - \frac{7}{24x^8}$, with $R_4(x) < \frac{15120}{42\cdot 720} x^{-10} = \frac{1}{2x^{10}}$, proving~\eqref{eq:S5-em}.
+\end{itemize}
+For any rational $x \in \Q_{>0}$ and shift integer $M \ge 1$ ($M = 10$ in v29), applying~\eqref{eq:S2-em}--\eqref{eq:S4-em} at $x + M > 1$ to $S_m(x) = \sum_{k=0}^{M-1}(x+k)^{-m} + S_m(x+M)$ produces exact rational evaluators $S_m^{\mathrm{lo}}(x; M) \le S_m(x) \le S_m^{\mathrm{hi}}(x; M)$, from which rational enclosures for $f, \ph, r, \De$ are formed by interval arithmetic.
+\end{proof}
+
+\section{Explicit Algebraic Proof of the Large-\texorpdfstring{$x$}{x} Quotient Bounds}\label{app:quotient}
+
+\begin{lemma}[Large-$x$ Quotient Enclosures]\label{lem:large-quotient}
+For every $x \ge 10$,
+\begin{align}
+  \Bigl|f(x) - \Bigl(x - \frac{1}{2} + \frac{1}{12x} + \frac{1}{24x^2}\Bigr)\Bigr| &\le \frac{1}{25x^3}, \label{eq:f-asymp}\\
+  \Bigl|r(x) - \Bigl(x - \frac{1}{2} + \frac{1}{6x} + \frac{1}{12x^2}\Bigr)\Bigr| &\le \frac{1}{20x^3}, \label{eq:r-asymp}\\
+  \Bigl|\ph(x) - \Bigl(1 - \frac{1}{12x^2} - \frac{1}{12x^3}\Bigr)\Bigr| &\le \frac{1}{16x^4}. \label{eq:phi-asymp}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Set $z := \frac{1}{x} \in (0, \frac{1}{10}]$, and define the polynomials in $z$:
+\begin{align*}
+  U &:= 1 + \frac{z}{2} + \frac{z^2}{6}, & P_- &:= U - \frac{z^4}{30},\\
+  V_- &:= 1 + z + \frac{z^2}{2} - \frac{z^4}{6}, & V_+ &:= V_- + \frac{z^6}{6},\\
+  F_a &:= 1 - \frac{z}{2} + \frac{z^2}{12} + \frac{z^3}{24}, & R_a &:= 1 - \frac{z}{2} + \frac{z^2}{6} + \frac{z^3}{12}, & Q_a &:= 1 - \frac{z^2}{12} - \frac{z^3}{12}.
+\end{align*}
+Since $x \ge 10 \implies \frac{1}{42x^7} \le \frac{1}{30x^5}$, Lemma~\ref{lem:em-proof} gives
+\begin{equation}\label{eq:S2-S3-poly}
+  z P_- \le S_2(x) \le z U, \qquad z^2 V_- \le 2 S_3(x) \le z^2 V_+,
+\end{equation}
+with $U, P_-, V_-, V_+ > 0$ on $(0, \frac{1}{10}]$.
+
+\emph{1. Proof of~\eqref{eq:f-asymp}.} Direct polynomial expansion gives
+\begin{align*}
+  1 - \Bigl(F_a - \frac{z^4}{25}\Bigr) U &= \frac{z^4(24 z^2 + 47 z + 19)}{3600} > 0,\\
+  \Bigl(F_a + \frac{z^4}{25}\Bigr) P_- - 1 &= \frac{z^4(745 + 785 z + 70 z^2 - 25 z^3 - 24 z^4)}{18000} > 0,
+\end{align*}
+since $25z^3 + 24z^4 \le 0.0274 < 745$ on $(0, \frac{1}{10}]$. Thus $(F_a - \frac{z^4}{25}) U \le 1 \le (F_a + \frac{z^4}{25}) P_-$. Dividing by $z U \ge S_2(x) \ge z P_-$ and multiplying by $x = 1/z$ gives~\eqref{eq:f-asymp}.
+
+\emph{2. Proof of~\eqref{eq:r-asymp}.} Direct expansion yields
+\begin{align*}
+  P_- - \Bigl(R_a - \frac{z^4}{20}\Bigr) V_+ &= \frac{z^4(6 - 27 z - 41 z^2 + 35 z^3 - 13 z^4 - 5 z^5 + 3 z^6)}{360} > 0,\\
+  \Bigl(R_a + \frac{z^4}{20}\Bigr) V_- - U &= \frac{z^4(18 + 63 z - z^2 - 5 z^3 - 3 z^4)}{360} > 0,
+\end{align*}
+since on $(0, \frac{1}{10}]$, $27z + 41z^2 + 13z^4 + 5z^5 < 3.12 < 6$ and $z^2 + 5z^3 + 3z^4 < 0.02 < 18$. Combining $(R_a - \frac{z^4}{20}) V_+ \le P_-$ and $U \le (R_a + \frac{z^4}{20}) V_-$ with~\eqref{eq:S2-S3-poly} gives
+\[
+  x\Bigl(R_a - \frac{z^4}{20}\Bigr) \le \frac{z P_-}{z^2 V_+} \le \frac{S_2(x)}{2 S_3(x)} = r(x) \le \frac{z U}{z^2 V_-} \le x\Bigl(R_a + \frac{z^4}{20}\Bigr),
+\]
+proving~\eqref{eq:r-asymp}.
+
+\emph{3. Proof of~\eqref{eq:phi-asymp}.} Direct expansion yields
+\begin{align*}
+  V_- - \Bigl(Q_a - \frac{z^4}{16}\Bigr) U^2 &= \frac{z^5(216 + 91 z + 22 z^2 + 3 z^3)}{1728} > 0,\\
+  \Bigl(Q_a + \frac{z^4}{16}\Bigr) P_-^2 - V_+ &= \frac{z^4}{43200}\bigl(2520 - 1440 z - 6565 z^2 + 710 z^3 \\
+  &\qquad\qquad\quad + 103 z^4 - 50 z^5 - 34 z^6 - 4 z^7 + 3 z^8\bigr) > 0,
+\end{align*}
+where on $(0, \frac{1}{10}]$ the negative terms in the second factor sum to at most $144 + 65.65 + 0.0006 < 2520$. Combining with~\eqref{eq:S2-S3-poly} gives
+\[
+  Q_a - \frac{z^4}{16} \le \frac{z^2 V_-}{z^2 U^2} \le \frac{2 S_3(x)}{S_2(x)^2} = \ph(x) \le \frac{z^2 V_+}{z^2 P_-^2} \le Q_a + \frac{z^4}{16},
+\]
+proving~\eqref{eq:phi-asymp}.
+\end{proof}
+
+\begin{lemma}[Large-$x$ Derivative Upper Bound for $\ph'$]\label{lem:phi-prime-tail}
+For every $x \ge 10$,
+\begin{equation}\label{eq:phi-prime-tail}
+  \ph'(x) \le \frac{4}{15 x^3} < \frac{8}{5 x^3}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Retaining $z = \frac{1}{x} \in (0, \frac{1}{10}]$ and $P_-, V_+$ from Lemma~\ref{lem:large-quotient}, let $W_- := \frac{1}{3} + \frac{z}{2} + \frac{z^2}{3} - \frac{z^4}{6}$, so that~\eqref{eq:S4-em} gives $S_4(x) \ge z^3 W_- > 0$. Since $S_2(x) \ge z P_-$ and $2 S_3(x) \le z^2 V_+$,~\eqref{eq:phi-r-derivs} yields
+\[
+  \ph'(x) = \frac{8 S_3(x)^2 - 6 S_2(x) S_4(x)}{S_2(x)^3} \le \frac{z^4\bigl(2 V_+^2 - 6 P_- W_-\bigr)}{z^3 P_-^3}.
+\]
+Direct polynomial expansion gives
+\[
+  2 V_+^2 - 6 P_- W_- = \frac{z^2}{90}\bigl(15 + 45 z + 51 z^2 - 6 z^3 + 51 z^4 + 60 z^5 + 32 z^6 - 10 z^8 + 5 z^{10}\bigr).
+\]
+On $(0, \frac{1}{10}]$, the parenthetical factor is strictly less than $15 + 4.5 + 0.51 + 0.006 < 24$, so $2 V_+^2 - 6 P_- W_- < \frac{24}{90}z^2 = \frac{4}{15}z^2$. Moreover, $P_- = 1 + \frac{z}{2} + \frac{z^2}{6} - \frac{z^4}{30} > 1$ on $(0, \frac{1}{10}]$, whence $P_-^3 > 1$ and $\ph'(x) \le \frac{4}{15} z^3 = \frac{4}{15 x^3} < \frac{8}{5 x^3}$.
+\end{proof}
+
+\section{Explicit Error-Propagation Proofs for Regimes 4 and 5}\label{app:tails}
+
+\begin{proposition}[Mixed-Tail Error Bound for Regime 4]\label{prop:mixed-tail-err}
+For all $a \in [\frac{1}{100}, 10]$ and $b \ge 1000$, $|G(a,b) - G_\infty(a)| \le \frac{355}{100 b^2} < \frac{1}{25000}$.
+\end{proposition}
+
+\begin{proof}
+Define $\delta_f := \De(a,b) - (a - f(a)) = \bigl(f(a+b) - (a+b)\bigr) - (f(b) - b)$ and $\delta_r := H(a,b) - (a - r(a)) = \bigl(r(a+b) - (a+b)\bigr) - (r(b) - b)$.
+Using~\eqref{eq:f-asymp} at $b$ and $a+b \ge b \ge 1000$ together with $0 < \frac{1}{b} - \frac{1}{a+b} = \frac{a}{b(a+b)} \le \frac{10}{b^2}$, $\frac{1}{b^2} - \frac{1}{(a+b)^2} = \frac{a(2b+a)}{b^2(a+b)^2} \le \frac{21}{1000 b^2}$, and $\frac{1}{25 b^3} \le \frac{1}{25000 b^2}$, the triangle inequality gives
+\[
+  |\delta_f| \le \frac{10}{12 b^2} + \frac{21}{24000 b^2} + \frac{2}{25000 b^2} \le \frac{84}{100 b^2},
+  \qquad
+  |\delta_r| \le \frac{10}{6 b^2} + \frac{21}{12000 b^2} + \frac{2}{20000 b^2} \le \frac{167}{100 b^2}.
+\]
+For $P(a,b) = \ph(a)\ph(b)\ph(a+b)$,~\eqref{eq:phi-asymp} implies $1 - \ph(x) \le \frac{1}{12x^2} + \frac{1}{12x^3} + \frac{1}{16x^4} \le \frac{1}{5x^2}$ for $x \ge 10$, so
+\[
+  0 \le \ph(a) - P(a,b) = \ph(a)\bigl(1 - \ph(b)\ph(a+b)\bigr) \le (1 - \ph(b)) + (1 - \ph(a+b)) \le \frac{2}{5 b^2}.
+\]
+Expanding identically as
+\[
+  G(a,b) - G_\infty(a) = 2\delta_f\bigl(\De(a,b) + (a - f(a))\bigr) - \bigl(P(a,b) - \ph(a)\bigr) H(a,b) - \ph(a)\delta_r,
+\]
+and using $0 < \De(a,b), a - f(a) < \frac{1}{2}$, $|H(a,b)| < \frac{1}{2}$, and $0 < \ph(a) < 1$ yields
+\[
+  |G(a,b) - G_\infty(a)| \le 2\cdot\frac{84}{100 b^2} + \frac{2}{5 b^2}\cdot\frac{1}{2} + \frac{167}{100 b^2} = \frac{355}{100 b^2} < \frac{1}{25000} \qquad (b \ge 1000).
+\]
+\end{proof}
+
+\begin{proposition}[Large-Large Tail Bounds for Regime 5]\label{prop:large-large-err}
+For all $10 \le a \le b$, in the notation of Section~\ref{sec:beta},
+\[
+  G_0(a,b) \ge \frac{19}{450 a^2} \qquad \text{and} \qquad |G(a,b) - G_0(a,b)| < \frac{19}{450 a^2}.
+\]
+\end{proposition}
+
+\begin{proof}
+Since $10 \le a \le b$ and $s = a+b \ge 2a$, we have:
+\begin{itemize}
+  \item $\frac{1}{2a} \le \frac{b}{a(a+b)} < C = \frac{1}{a} + \frac{1}{b} - \frac{1}{s} \le \frac{2}{a} \le \frac{1}{5}$, and $0 < J = \frac{1}{a^2} + \frac{1}{b^2} - \frac{1}{s^2} \le \frac{2}{a^2} \le \frac{1}{50}$;
+  \item $H_0 = \frac{1}{2} - \frac{C}{6} - \frac{J}{12} \ge \frac{1}{2} - \frac{1}{30} - \frac{1}{600} = \frac{465}{1000}$, and $\delta = \frac{C}{6} + \frac{J}{12} \ge \frac{1}{12a}$;
+  \item $0 < \ph_0(x) < 1$ for $x \ge 10$, so $P_0 = \ph_0(a)\ph_0(b)\ph_0(s) \le \ph_0(a)$ and $1 - P_0 \ge 1 - \ph_0(a) \ge \frac{1}{12a^2}$.
+\end{itemize}
+Substituting into~\eqref{eq:G0-identity} gives
+\[
+  G_0(a,b) = H_0(1 - P_0) + \frac{1}{2}\delta^2 \ge \frac{465}{1000}\cdot\frac{1}{12a^2} + \frac{1}{288 a^2} = \frac{19}{450 a^2}.
+\]
+For the remainders, Lemma~\ref{lem:large-quotient} together with $b^3 \ge a^3$, $s^3 \ge 8a^3$, $b^4 \ge a^4$, and $s^4 \ge 16a^4$ yields
+\[
+  |\De(a,b) - D_0| \le \frac{17}{200 a^3}, \qquad
+  |H(a,b) - H_0| \le \frac{17}{160 a^3}, \qquad
+  |P(a,b) - P_0| \le \frac{33}{256 a^4},
+\]
+where the last bound follows by telescoping $P - P_0$ and using $\ph, \ph_0 \in (0,1)$. Expanding
+\[
+  G - G_0 = 2(\De - D_0)(\De + D_0) - (P - P_0) H - P_0(H - H_0)
+\]
+and using $\De + D_0 < 1$, $0 < H < \frac{1}{2}$, $0 < P_0 < 1$, and $a \ge 10$ gives
+\[
+  |G - G_0| \le \frac{17}{100 a^3} + \frac{33}{512 a^4} + \frac{17}{160 a^3}
+  \le \Bigl(\frac{221}{8000} + \frac{33}{51200}\Bigr)\frac{1}{a^2}
+  < \frac{19}{450 a^2}.
+\]
+\end{proof}
+
+\section{Desingularization, Concavity of \texorpdfstring{$\ph$}{phi}, and Trapezoid Bounds}\label{app:desing}
+
+\begin{proposition}[Desingularized Shift Formula for $r'(x) - \frac{1}{2}$]\label{prop:desingularized}
+For every $x > 0$,
+\[
+  r'(x) - \frac{1}{2} = \frac{3}{2}\,\frac{x^2 S_2(x+1) - 2 x^3 S_3(x+1) + x^4 S_4(x+1) + x^6 S_2(x+1)S_4(x+1) - x^6 S_3(x+1)^2}{\bigl(1 + x^3 S_3(x+1)\bigr)^2},
+\]
+and dropping the nonpositive term $-x^6 S_3(x+1)^2$ yields the upper bound~\eqref{eq:desingularized}.
+\end{proposition}
+
+\begin{proof}
+Substituting the exact shifts $S_m(x) = x^{-m} + S_m(x+1)$ ($m = 2, 3, 4$) into~\eqref{eq:rprime-identities} gives
+\begin{align*}
+  S_2(x)S_4(x) - S_3(x)^2
+  &= \bigl(x^{-2} + S_2(x+1)\bigr)\bigl(x^{-4} + S_4(x+1)\bigr) - \bigl(x^{-3} + S_3(x+1)\bigr)^2\\
+  &= x^{-4} S_2(x+1) - 2 x^{-3} S_3(x+1) + x^{-2} S_4(x+1) \\
+  &\quad + S_2(x+1)S_4(x+1) - S_3(x+1)^2,
+\end{align*}
+where the leading $x^{-6}$ poles cancel identically. Multiplying numerator and denominator of $\frac{3(S_2 S_4 - S_3^2)}{2 S_3^2}$ by $x^6$ transforms $S_3(x)^2$ into $x^{-6}(1 + x^3 S_3(x+1))^2 \cdot x^6 = (1 + x^3 S_3(x+1))^2$ and produces the stated formula. Because $S_2, S_3, S_4$ are strictly decreasing on $(0,\infty)$, for any $0 \le x_0 \le x \le x_1$ the right-hand side of~\eqref{eq:desingularized} is bounded above by evaluating $S_2(x+1), S_4(x+1)$ at $x_0+1$, $S_3(x+1)$ at $x_1+1$, and $x$ in positive/negative terms at $x_1$/$x_0$ respectively.
+\end{proof}
+
+\begin{lemma}[Quadratic Minimization on a Closed Interval]\label{lem:quad-min}
+For any $a_h, R_{\mathrm{hi}} \in \R$ and $z_{\mathrm{lo}} \le z_{\mathrm{hi}}$, let $z^\star := a_h + \frac{1}{2} R_{\mathrm{hi}}$ and $z_{\min} := \min(\max(z^\star, z_{\mathrm{lo}}), z_{\mathrm{hi}})$. Then for all $z \in [z_{\mathrm{lo}}, z_{\mathrm{hi}}]$,
+\[
+  (z - a_h)^2 - z R_{\mathrm{hi}} \ge (z_{\min} - a_h)^2 - z_{\min} R_{\mathrm{hi}}.
+\]
+\end{lemma}
+
+\begin{proof}
+Completing the square gives $(u - a_h)^2 - u R_{\mathrm{hi}} = (u - z^\star)^2 + (a_h^2 - (z^\star)^2)$ for all $u \in \R$. Since $z_{\min}$ is the metric projection of $z^\star$ onto $[z_{\mathrm{lo}}, z_{\mathrm{hi}}]$, we have $|z_{\min} - z^\star| \le |z - z^\star|$ for all $z \in [z_{\mathrm{lo}}, z_{\mathrm{hi}}]$.
+\end{proof}
+
+\begin{proposition}[Global Strict Concavity of $\ph$]\label{prop:phi-concavity}
+For every $x > 0$,
+\begin{equation}\label{eq:phi-second-formula}
+  \ph''(x) = \frac{24\bigl(S_2(x)^2 S_5(x) - 3 S_2(x) S_3(x) S_4(x) + 2 S_3(x)^3\bigr)}{S_2(x)^4} < 0.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Differentiating $\ph'(x) = 8 S_3(x)^2 S_2(x)^{-3} - 6 S_4(x) S_2(x)^{-2}$ via $S_m'(x) = -m S_{m+1}(x)$ gives
+\begin{align*}
+  \ph''(x)
+  &= -48 S_3 S_4 S_2^{-3} + 48 S_3^3 S_2^{-4} + 24 S_5 S_2^{-2} - 24 S_3 S_4 S_2^{-3}\\
+  &= \frac{24\bigl(S_2^2 S_5 - 3 S_2 S_3 S_4 + 2 S_3^3\bigr)}{S_2^4}.
+\end{align*}
+We verify strict negativity of the numerator $W(x) := S_2^2 S_5 - 3 S_2 S_3 S_4 + 2 S_3^3$ on three regimes:
+\begin{enumerate}
+  \item \emph{Small regime ($0 < x \le \frac{1}{20}$):} Put $T_m := S_m(x+1)$ for $m \in \{2,3,4,5\}$. Substituting the exact one-step shifts $S_m(x) = x^{-m} + T_m$ into $W(x)$ cancels the $x^{-9}$ poles identically ($1 - 3 + 2 = 0$) and produces the exact polynomial identity
+  \begin{align*}
+    x^7 W(x) &= \Bigl(-T_2 + 3 T_3 x + T_2^2 x^2 + T_5 x^3 + 6 T_3^2 x^4 + 2 T_2 T_5 x^5 + (T_2^2 T_5 + 2 T_3^3) x^7\Bigr)\\
+             &\quad - x^2\bigl(3 T_4 + 3 T_2 T_3 x + 3 T_2 T_4 x^2 + 3 T_3 T_4 x^3 + 3 T_2 T_3 T_4 x^5\bigr).
+  \end{align*}
+  The second group is strictly positive. For $x \in (0, \frac{1}{20}]$, we have $T_2 > (x+1)^{-2} \ge (\frac{20}{21})^2 = \frac{400}{441}$ and $0 < T_2, T_3, T_5 \le 2$ (from Lemma~\ref{lem:em-proof} at $x+1 \ge 1$). Bounding every positive term in the first group by $x \le \frac{1}{20}$ and $T_m \le 2$ yields
+  \[
+    x^7 W(x) < -\frac{400}{441} + \frac{6}{20} + \frac{4}{400} + \frac{2}{8000} + \frac{24}{160000} + \frac{8}{3200000} + \frac{24}{1280000000} < -\frac{400}{441} + \frac{1}{3} < 0.
+  \]
+  \item \emph{Large regime ($x \ge 10$):} Substituting the two-sided Euler--Maclaurin enclosures~\eqref{eq:S2-em}--\eqref{eq:S5-em} of Lemma~\ref{lem:em-proof} into $W(x)$ (using upper bounds for $S_2^2 S_5 + 2 S_3^3$ and lower bounds for $3 S_2 S_3 S_4$) gives $W(x) \le -P_{16}(x)/(1058400\,x^{24})$, where
+  \begin{align*}
+    P_{16}(x) &= 22050 x^{16} + 88200 x^{15} + 132300 x^{14} - 711340 x^{12} - 828240 x^{11} - 595084 x^{10}\\
+              &\quad - 232848 x^9 + 42980 x^8 + 69930 x^7 - 16222 x^6 - 34950 x^5 - 20228 x^4 + 4690 x^2 - 1525.
+  \end{align*}
+  Expanding $P_{16}(10 + y)$ in powers of $y = x - 10 \ge 0$ yields strictly positive coefficients for every $y^k$ ($0 \le k \le 16$; verified algebraically in \texttt{phiSecondLargePolynomial\_pos}), proving $W(x) < 0$ for all $x \ge 10$.
+  \item \emph{Compact regime ($\frac{1}{20} \le x \le 10$):} A contiguous rational cover of $17{,}207$ leaves (\texttt{PhiSecondConcavityData}, Table~\ref{tab:aux-manifest}) certifies $W^{\mathrm{hi}}(x_0, x_1) < 0$ on every subinterval $[x_0, x_1]$.
+\end{enumerate}
+\end{proof}
+
+\begin{proposition}[Small-Square Trapezoid Error Bound]\label{prop:trapezoid}
+For all $0 < x \le \frac{1}{10}$ and $0 < b \le \frac{1}{10}$,
+\begin{equation}\label{eq:trapezoid-lb}
+  2\bigl(\ph(x+b) - \ph(x)\bigr) - b\bigl(\ph'(x+b) + \ph'(x)\bigr) \ge -\frac{21}{10}\,b^3.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Define the midpoint pairing function on $t \in [0, b/2]$:
+\[
+  \Psi(t) := \bigl(\ph(x+b-t) - \ph(x+t)\bigr) - \frac{b - 2t}{2}\bigl(\ph'(x+b-t) + \ph'(x+t)\bigr) + \frac{21}{20}(b - 2t)^3.
+\]
+Differentiating with respect to $t$ cancels the $\ph'$ terms identically and gives
+\[
+  \Psi'(t) = \frac{b - 2t}{2}\Bigl(\ph''(x+b-t) - \ph''(x+t)\Bigr) - \frac{63}{10}(b - 2t)^2.
+\]
+Set $u_1 := x + t$ and $u_2 := x + b - t$, so $0 < u_1 \le u_2 \le x + b \le \frac{1}{5}$ and $u_2 - u_1 = b - 2t \ge 0$. To bound $\ph''(u_2) - \ph''(u_1)$ on $(0, \frac{1}{5}]$, split~\eqref{eq:phi-second-formula} as $\ph''(u) = \ph''_{\mathrm{rem}}(u) + h(u)$, where $h(u) := 24 S_5(u+1)/S_2(u)^2$. Differentiating via $S_m'(u) = -m S_{m+1}(u)$ gives
+\[
+  h'(u) = 24\left(-\frac{5 S_6(u+1)}{S_2(u)^2} + \frac{4 S_5(u+1) S_3(u)}{S_2(u)^3}\right)
+        < \frac{96 S_5(u+1) S_3(u)}{S_2(u)^3}.
+\]
+By Lemma~\ref{lem:first-order}(1), $S_3(u) < u^{-1} S_2(u)$ and $S_2(u) > u^{-2}$, so $S_3(u)/S_2(u)^3 < u^3$. Moreover, $S_5(u+1) \le S_5(1) = 1 + \sum_{k=2}^\infty k^{-5} < 1 + \frac{1}{32} + \int_2^\infty t^{-5}\dd t = \frac{67}{64} < \frac{21}{20}$. Hence on $(0, \frac{1}{5}]$,
+\[
+  h'(u) < 96\cdot\frac{21}{20}\cdot u^3 \le 96\cdot\frac{21}{20}\cdot\frac{1}{125} = \frac{504}{625} < 1.
+\]
+For the remaining term $\ph''_{\mathrm{rem}}(u)$, multiplying numerator and denominator by $u^8$ cancels all poles at $u = 0$ and yields $(\ph''_{\mathrm{rem}})'(u) \le \frac{58}{5}$ across the four subintervals $(0, \frac{1}{15}]$, $(\frac{1}{15}, \frac{2}{15}]$, $(\frac{2}{15}, \frac{1}{6}]$, and $(\frac{1}{6}, \frac{1}{5}]$ (Table~\ref{tab:aux-manifest}; \texttt{phiSecondSeriesModel\_\allowbreak{}sub\_le\_on\_small}). By the Mean Value Theorem, $\ph''(u_2) - \ph''(u_1) \le (\frac{58}{5} + 1)(u_2 - u_1) = \frac{63}{5}(b - 2t)$. Therefore,
+\[
+  \Psi'(t) \le \frac{b - 2t}{2}\cdot\frac{63}{5}(b - 2t) - \frac{63}{10}(b - 2t)^2 = 0 \qquad \text{for all } t \in (0, b/2).
+\]
+Thus $\Psi$ is non-increasing on $[0, b/2]$, so $\Psi(0) \ge \Psi(b/2) = 0$. Multiplying by $2$ yields $2\Psi(0) = 2(\ph(x+b)-\ph(x)) - b(\ph'(x+b)+\ph'(x)) + \frac{21}{10}b^3 \ge 0$, which is~\eqref{eq:trapezoid-lb}.
+\end{proof}
+
+\section{Complete Certificate Manifest and Exact Leaf Counts}\label{app:manifest}
+
+Table~\ref{tab:manifest} lists every exact-rational interval cover verified inside Lean~4 (\texttt{native\_decide}) across \texttt{TwoFifthsDataV29.lean} and \texttt{BetaCurvatureDataV29.lean}. All $12{,}419$ leaves use the shift parameter $M = 10$ in the Euler--Maclaurin rational evaluators of Appendix~\ref{app:em}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Complete manifest of the $12{,}419$ Lean-verified exact-rational leaves in v29.}
+\label{tab:manifest}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.26\linewidth} >{\raggedright\arraybackslash}p{0.19\linewidth} r >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Certificate Family} & \textbf{Domain} & \textbf{Leaves} & \textbf{Verified Inequality / Tree Breakdown} \\
+\midrule
+1D comparison (\texttt{phiHLeavesV29}) & $[\frac{1}{100}, 100]$ & $70$ & $\ph^{\mathrm{hi}}(x_1) < \frac{12}{5}(x_0 - f^{\mathrm{hi}}(x_0))$ (1 contiguous cover). \\
+Two-fifths coupling (\texttt{twoFifths\allowbreak{}TreeV29\_*}) & $[\frac{1}{100}, 100]^2$ ($y \le x$) & $3{,}054$ & $\De^{\mathrm{lo}}(x_0, y_0) > \frac{2}{5}\ph^{\mathrm{hi}}(x_1)\ph^{\mathrm{hi}}(y_1)$ across $10$ trees ($362, 569, 668, 255, 537, 28, 227, 394, 13, 1$). \\
+Beta small strip (\texttt{betaSmall\allowbreak{}StripLeavesV29}) & $[\frac{1}{100}, \frac{35}{100}]$ & $5$ & $(z_{\min} - \frac{1}{100})^2 - z_{\min} R_{\mathrm{hi}} > 0$ (1 contiguous cover). \\
+Beta limiting profile (\texttt{betaGInf\allowbreak{}LeavesV29}) & $[\frac{1}{100}, 10]$ & $86$ & $2(a_0 - f^{\mathrm{hi}}(a_0))^2 - \ph^{\mathrm{hi}}(a_1)(a_1 - r^{\mathrm{lo}}(a_1)) > \frac{1}{25000}$ (1 cover). \\
+Beta compact core (\texttt{betaCompact\allowbreak{}TreeV29\_*}) & $[\frac{1}{100}, 10]^2$ ($a \le b$) & $2{,}839$ & $2(\De^{\mathrm{lo}})^2 > P^{\mathrm{hi}} \max(H^{\mathrm{hi}}, 0)$ across $6$ trees ($123, 891, 133, 800, 271, 621$). \\
+Beta mixed bridge (\texttt{betaMixed\allowbreak{}TreeV29\_*}) & $[\frac{1}{100}, 10] \times [10, 1000]$ & $6{,}365$ & $2(\De^{\mathrm{lo}})^2 > P^{\mathrm{hi}} \max(H^{\mathrm{hi}}, 0)$ across $12$ trees ($69, 91, 1475, 51, 108, 1842, 35, 86, 1304, 40, 108, 1156$). \\
+\midrule
+\textbf{Total (Lean~4)} & \textbf{All regimes} & $\mathbf{12{,}419}$ & \textbf{3 1D covers + 28 binary 2D trees.} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:aux-manifest} documents the companion exact-rational interval certificates discharging global strict concavity $\ph''(x) < 0$ (Proposition~\ref{prop:phi-concavity}) and the compact and semi-bounded regimes of the auxiliary coupling inequality $I(a,b) > 0$ (Theorem~\ref{thm:aux-I}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Complete manifest of the $69{,}144$ auxiliary-coupling ($I > 0$) and concavity ($\ph'' < 0$) verified items ($69{,}138$ interval leaves + $6$ derivative/endpoint checks).}
+\label{tab:aux-manifest}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.27\linewidth} >{\raggedright\arraybackslash}p{0.21\linewidth} r >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Lean~4 Module / Family} & \textbf{Domain} & \textbf{Items} & \textbf{Verified Inequality / Certificate Role} \\
+\midrule
+\texttt{PhiSecondConcavity\allowbreak{}Data} & $[\frac{1}{20}, 10]$ & $17{,}207$ & $W^{\mathrm{hi}}(x_0, x_1) < 0$ across $34$ chunks, proving $\ph''(x) < 0$ on the compact core. \\
+\texttt{SmallAScaledDataV23} (\texttt{smallA01}, \texttt{1To10}, \texttt{10To100}) & $(0, \frac{1}{10}] \times [\frac{1}{10}, 100]$ & $10{,}567$ & Rescaled $a$-strip lower bound for $I(a,b)/a^2 > 0$ ($10{,}533 + 33 + 1$ leaves). \\
+\texttt{SmallB4Endpoint\allowbreak{}ReplayV23} & $[\frac{1}{10}, 100] \times (0, \frac{1}{10}]$ & $58$ & $b^4$-desingularized bracket~\eqref{eq:I-b4-identity} positive ($22$ low + $36$ high records). \\
+\texttt{AnalyticTailAndSmall\allowbreak{}SquareRegionsV23} (\texttt{jLargeACover}) & $[100, \infty) \times [\frac{1}{10}, 100]$ & $77$ & Asymptotic $a \ge 100$ profile bound certifying $I(a,b) > 0$ across moderate $b$. \\
+\texttt{DirectIScalarEndpoint\allowbreak{}Replay} (\texttt{a005}, \texttt{mid100}) & $[\frac{1}{10}, 100]^2$ & $41{,}229$ & Direct monotone-box enclosure $\De^{\mathrm{lo}}(a_0,b_0)^2 > \ph^{\mathrm{hi}}(a_1)f^{\mathrm{hi}}(b_1)(\ph^{\mathrm{hi}}(a_1+b_1)-\ph^{\mathrm{lo}}(b_0))$ ($8{,}653 + 32{,}576$ leaves). \\
+\texttt{AnalyticTailAndSmall\allowbreak{}SquareRegionsV23} (small-square checks) & $(0, \frac{1}{5}]$ & $6$ & $4$ subintervals certifying $(\ph''_{\mathrm{rem}})' \le \frac{58}{5}$ (\texttt{phiSecondSeriesModel\_\allowbreak{}sub\_le\_on\_small}) + $2$ corner checks $Q(\frac{1}{10}) > \frac{7}{5}$ and $\ph'(\frac{1}{5}) > \frac{38}{25}$ (\texttt{b4Q\_mul\_\allowbreak{}phiPrime\_lower\_on\_smallSquare}). \\
+\midrule
+\textbf{Total (Auxiliary + $\ph''$)} & \textbf{All regimes} & $\mathbf{69{,}144}$ & \textbf{$51{,}931$ leaves + $6$ checks ($I > 0$) + $17{,}207$ leaves ($\ph'' < 0$).} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+
+\begin{thebibliography}{99}
+
+\bibitem{AlzerWells}
+H.~Alzer and J.~Wells, \emph{Inequalities for the polygamma functions}, SIAM Journal on Mathematical Analysis \textbf{29} (1998), no.~6, 1459--1466.
+
+\bibitem{Amari}
+S.~Amari, \emph{Information Geometry and Its Applications}, Applied Mathematical Sciences, vol.~194, Springer, Tokyo, 2016.
+
+\bibitem{LBPbeta}
+A.~Le~Brigant and S.~Puechmorel, \emph{The Fisher--Rao geometry of beta distributions applied to the study of canonical moments}, arXiv:1904.08247 (2019).
+
+\bibitem{LBPP}
+A.~Le~Brigant, S.~C.~Preston, and S.~Puechmorel, \emph{Fisher--Rao geometry of Dirichlet distributions}, Differential Geometry and its Applications \textbf{74} (2021), 101702.
+
+\bibitem{Nemes}
+G.~Nemes, \emph{Error bounds for the asymptotic expansion of the Hurwitz zeta function}, Proceedings of the Royal Society A \textbf{473} (2017), 20170363.
+
+\bibitem{Park2026}
+S.~Park et al., \emph{Adaptive gradient descent on Riemannian manifolds and its applications to Gaussian variational inference}, Proceedings of the International Conference on Learning Representations (ICLR), 2026.
+
+\bibitem{Qi2020}
+F.~Qi, \emph{Some properties of several functions involving polygamma functions and originating from the sectional curvature of the beta manifold}, S\~ao Paulo Journal of Mathematical Sciences \textbf{14} (2020), no.~2, 614--630.
+
+\bibitem{Qi2021}
+F.~Qi, \emph{Lower bound of sectional curvature of Fisher--Rao manifold of beta distributions and complete monotonicity of functions involving polygamma functions}, Results in Mathematics \textbf{76} (2021), Article 217.
+
+\bibitem{Qi2022}
+F.~Qi, \emph{Decreasing properties of two ratios defined by three and four polygamma functions}, Comptes Rendus Math\'ematique \textbf{360} (2022), 89--101.
+
+\bibitem{QiAgarwal2024}
+F.~Qi and R.~P.~Agarwal, \emph{Several functions originating from Fisher--Rao geometry of Dirichlet distributions and involving polygamma functions}, Mathematics \textbf{12} (2024), no.~1, Article 44.
+
+\bibitem{Qi2026}
+F.~Qi, \emph{The decrease in sectional curvature of the Fisher--Rao manifold of beta distributions}, arXiv:2609.10628 (2026).
+
+\bibitem{Yang}
+Z.-H.~Yang, \emph{Some properties of the divided difference of psi and polygamma functions}, Journal of Mathematical Analysis and Applications \textbf{455} (2017), no.~1, 761--777.
+
+\end{thebibliography}
+
+\end{document}
